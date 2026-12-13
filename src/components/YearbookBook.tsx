@@ -1,3 +1,4 @@
+import { Corner } from './Corner'
 import { curlPaper } from './paperCurl'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
@@ -101,9 +102,10 @@ function FaceContent({ face }: { face: Face }) {
       <div className="book-page book-intro">
         <span className="book-eyebrow">{society.affiliation}</span>
         <h3 className="book-name">The Yearbook</h3>
-        <p className="book-role">Demo organising team and core members.</p>
+        <img className="intro-fern" src="/assets/fern-plate.webp" alt="" />
+        <p className="book-role">The organising team</p>
         <span className="book-rule" aria-hidden="true" />
-        <p className="book-notes">{roster.length} members · turn the page</p>
+        <p className="book-notes">Demo edition · {roster.length} members</p>
       </div>
     )
   }
@@ -111,14 +113,14 @@ function FaceContent({ face }: { face: Face }) {
   const member = roster[face.index]
   const notes = articles.filter((article) => article.author === member.name)
   return (
-    <div className="book-page">
-      <div className="book-page-head"><span>{society.name}</span><span>Yearbook</span></div>
+    <div className="book-page profile-page">
+      <div className="book-page-head"><span>{society.name}</span><span>Portrait № 0{face.index+1}</span></div>
       <div className="book-portrait-frame"><Portrait member={member} /></div>
       <h3 className="book-name">{member.name}</h3>
       <p className="book-role">{member.role}</p>
       <span className="book-rule" aria-hidden="true" />
       <p className="book-group">{member.group}</p>
-      {notes.length > 0 && <p className="book-notes">Field notes · {notes.map((note) => note.title).join(' · ')}</p>}
+      {notes.length > 0 && <p className="book-notes">“{notes.map((note) => note.title).join(' · ')}”</p>}
       <span className="book-folio">{face.index + 1}</span>
     </div>
   )
@@ -211,6 +213,20 @@ export function YearbookBook({ trigger }: { trigger: RefObject<HTMLButtonElement
     if (next !== current) moveTo(next)
   }, [current, maxTurn, moveTo])
 
+  function finishTurn(delta: number, dragged: boolean) {
+    if (!dragged) return go(delta)
+    const next = Math.max(0, Math.min(maxTurn, current + delta))
+    const book = dialog.current!.querySelector<HTMLElement>('.book')!
+    book.classList.add('settled')
+    turnedRef.current = next
+    setMove(null)
+    setTurned(next)
+    requestAnimationFrame(() => {
+      void book.offsetWidth
+      book.classList.remove('settled')
+    })
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key === 'ArrowRight') { event.preventDefault(); go(1) }
     else if (event.key === 'ArrowLeft') { event.preventDefault(); go(-1) }
@@ -272,13 +288,13 @@ export function YearbookBook({ trigger }: { trigger: RefObject<HTMLButtonElement
                 <div key={k} className={'leaf' + (isTurned ? ' is-turned' : '') + (inFlip ? ' is-flipping' : '') + (k === 0 ? ' is-cover' : '')} style={leafStyle}>
                   <div className={'leaf-face leaf-front' + (k === current ? ' is-visible' : '')} aria-hidden={k === current ? undefined : true}>
                     <FaceContent face={leaf.front} />
-                    <button type="button" tabIndex={-1} aria-hidden="true" onMouseDown={(event) => event.preventDefault()} className="page-corner is-next" onClick={() => go(1)} />
-                    {k > 0 && !spread && <button type="button" tabIndex={-1} aria-hidden="true" onMouseDown={(event) => event.preventDefault()} className="page-corner is-prev" onClick={() => go(-1)} />}
+                    {k < maxTurn && <Corner book direction={1} turn={dragged => finishTurn(1,dragged)} />}
+                    {k > 0 && !spread && <Corner book direction={-1} turn={dragged => finishTurn(-1,dragged)} />}
                   </div>
                   {leaf.back && (
                     <div className={'leaf-face leaf-back' + (k === current - 1 ? ' is-visible' : '')} aria-hidden={k === current - 1 ? undefined : true}>
                       <FaceContent face={leaf.back} />
-                      <button type="button" tabIndex={-1} aria-hidden="true" onMouseDown={(event) => event.preventDefault()} className="page-corner is-prev" onClick={() => go(-1)} />
+                      <Corner book direction={-1} turn={dragged => finishTurn(-1,dragged)} />
                     </div>
                   )}
                 </div>

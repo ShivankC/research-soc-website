@@ -10,6 +10,7 @@ import './tokens.css'
 import './styles.css'
 import './motion.css'
 import './bindings.css'
+import './volumes.css'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(

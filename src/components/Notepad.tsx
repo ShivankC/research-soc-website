@@ -1,3 +1,4 @@
+import { Corner } from './Corner'
 import { BookOpenTextIcon } from '@phosphor-icons/react/dist/csr/BookOpenText'
 import { FeatherIcon } from '@phosphor-icons/react/dist/csr/Feather'
 import { ScrollIcon } from '@phosphor-icons/react/dist/csr/Scroll'
@@ -5,7 +6,7 @@ import * as Toolbar from '@radix-ui/react-toolbar'
 import { PageTurn } from './PageTurn'
 import { DeskTitle } from './DeskTitle'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, ChevronUp, MessageSquare, NotebookPen, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, Trash2, Download, ArrowRight, ChevronUp, MessageSquare, NotebookPen, X } from 'lucide-react'
 import { articles, departments, type Article } from '../content'
 import { deskTab, notesTab, useDesk } from '../store'
 
@@ -36,38 +37,83 @@ function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: 
   )
 }
 
+type Entry = { title: string; body: string; ink: string }
+const blank = (): Entry => ({ title: '', body: '', ink: 'Graphite' })
+const storageKey = 'giis.notebook.v1'
+let journal = { entries: [blank()], index: 0 }
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || 'null')
+  if (saved?.entries?.[saved.index] && saved.entries.every((entry: Entry) =>
+    typeof entry.title === 'string' && typeof entry.body === 'string')) journal = saved
+} catch { /* Storage can be disabled. Keep this visit's entries in memory. */ }
+
 function Notes({ focus }: { focus: boolean }) {
-  const value = useDesk((state) => state.notes)
-  const setNotes = useDesk((state) => state.setNotes)
+  const [{entries,index}, update] = useState(journal)
+  const [saved, setSaved] = useState(true)
+  const entry = entries[index]
   const setTyping = useDesk((state) => state.setTyping)
   const calendarOpen = useDesk((state) => state.activePanel === 'calendar')
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-
   useEffect(() => () => { clearTimeout(timer.current); setTyping(false) }, [setTyping])
-
+  function save(next: typeof journal) {
+    journal = next
+    update(next)
+    try { localStorage.setItem(storageKey, JSON.stringify(next)); setSaved(true) }
+    catch { setSaved(false) }
+  }
+  function edit(change: Partial<Entry>) {
+    save({ entries: entries.map((item,i) => i === index ? {...item,...change} : item), index })
+  }
+  function select(i: number) {
+    save({entries: i === entries.length ? [...entries,blank()] : entries, index: i})
+  }
+  function removeEntry() {
+    if (!window.confirm('Delete this notebook entry from this browser?')) return
+    const remaining = entries.filter((_,i)=>i !== index)
+    save({ entries: remaining.length ? remaining : [blank()], index: Math.max(0,index-1) })
+  }
+  function download() {
+    const text = entries.map((item,i) => (item.title || 'Entry '+(i+1))+'\n\n'+item.body).join('\n\n———\n\n')
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([text], {type:'text/plain'}))
+    link.download = 'Research notebook.txt'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  }
   return (
-    <div className={`notes-page ${focus ? 'notes-spread' : ''}`}>
-      <span className="paper-masthead">Research notebook</span>
-      <h2><label htmlFor="notes-field">My notes</label></h2>
-      <p id="notes-help">Reloading the page clears your notes.</p>
-      <textarea
-        id="notes-field"
-        aria-describedby="notes-help"
-        placeholder="Jot down an observation…"
-        value={value}
+    <div className={`notes-page ${focus ? 'notes-spread' : ''}`} data-ink={entry.ink}>
+      <div className="journal-head"><span>Research notebook</span>
+        <button onClick={removeEntry} aria-label="Delete entry" title="Delete entry"><Trash2 size={15}/></button>
+        <button onClick={download}>Export <Download size={15}/></button></div>
+      <input className="journal-title" aria-label="Entry title" placeholder="Untitled entry" value={entry.title} maxLength={100}
+        onChange={e=>edit({title:e.target.value})} />
+      <div className="ink-bar">
+        <span>Ink</span>
+        {['Graphite','Bordeaux','Indigo'].map(ink=><button key={ink} aria-label={ink+' ink'} data-ink={ink}
+          aria-pressed={entry.ink===ink} onClick={()=>edit({ink})}/>)}
+        <span id="notes-help">{!saved ? 'Memory only · Export to keep' : entry.body || entry.title ? 'Saved on this device' : 'Local notebook'}</span>
+      </div>
+      {!entry.body && <img className="journal-watermark" src="/assets/fern-plate.webp" alt="" />}
+      <textarea key={index} id="notes-field" aria-label="My notes" aria-describedby="notes-help"
+        placeholder="Observations…" value={entry.body}
         onBlur={() => { clearTimeout(timer.current); setTyping(false) }}
         onChange={(event) => {
-          setNotes(event.currentTarget.value)
+          edit({body:event.currentTarget.value})
           if (!calendarOpen) return
           clearTimeout(timer.current)
           setTyping(true)
           timer.current = setTimeout(() => setTyping(false), 1500)
         }}
       />
+      <div className="journal-foot">
+        <button disabled={!index} onClick={()=>select(index-1)} aria-label="Previous entry"><ChevronLeft size={18}/></button>
+        <span>Entry {index+1} of {entries.length}</span>
+        <button disabled={index===entries.length-1} onClick={()=>select(index+1)} aria-label="Next entry"><ChevronRight size={18}/></button>
+        <button onClick={()=>select(entries.length)}>New entry <Plus size={16}/></button>
+      </div>
     </div>
   )
 }
-
 type ArticleRecord = { page: number; comments: string[]; draft: string }
 const emptyRecord: ArticleRecord = { page: 0, comments: [], draft: '' }
 
@@ -79,6 +125,12 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
   const fieldRef = useRef<HTMLTextAreaElement>(null)
   const panelId = useId()
   const fieldId = useId()
+  const articleRef = useRef<HTMLElement>(null)
+  const paginate = (page: number, dragged = false) => {
+    if (dragged) articleRef.current?.closest('.paper-reading')?.setAttribute('data-dragged','')
+    onChange({ ...record, page })
+    requestAnimationFrame(() => articleRef.current?.querySelector('.article-scroll')?.scrollTo(0,0))
+  }
   const noteCount = record.comments.length + 1
 
   /* Opening moves focus to the note field; closing returns it to the toggle. */
@@ -101,7 +153,7 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
   }
 
   return (
-    <article
+    <article ref={articleRef} data-next={article.pages[isLast ? 0 : 1]}
       className={'article-page' + (notesOpen ? ' notes-open' : '')}
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || !notesOpen) return
@@ -109,18 +161,18 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
         closeNotes()
       }}
     >
-      <div className="paper-masthead"><span>{department?.name}</span><span>Demo field note</span></div>
+      <div className="paper-masthead"><span>{department?.name}</span><span>Field note № 0{articles.indexOf(article)+1}</span></div>
       <div className="article-scroll">
         <div className="article-sheet" key={article.id + record.page}>
           <h1 id="article-title" tabIndex={-1}>{article.title}</h1>
-          <div className="article-author">{article.author}{article.core && <span className="gold-text">Core member</span>}</div>
+          <div className="article-author">By {article.author}{article.core && <span className="gold-text">Core member</span>}</div>
           <p className="article-body">{article.pages[record.page]}</p>
-          <FieldSketch article={article} />
+          <figure className="article-plate"><FieldSketch article={article} /><figcaption>Fig. {record.page+1} &nbsp; · &nbsp; {department?.name}</figcaption></figure>
         </div>
         <div className="article-pagination" aria-label="Article pages">
-          <button type="button" className="text-button" disabled={record.page === 0} onClick={() => onChange({ ...record, page: record.page - 1 })}>Previous page</button>
+          <button type="button" className="text-button" disabled={record.page === 0} onClick={() => paginate(record.page-1)}>Previous page</button>
           <span aria-live="polite">Page {record.page + 1} of {article.pages.length}</span>
-          <button type="button" className="text-button" disabled={isLast} onClick={() => onChange({ ...record, page: record.page + 1 })}>Next page <ArrowRight size={14} /></button>
+          <button type="button" className="text-button" disabled={isLast} onClick={() => paginate(record.page+1)}>Next page <ArrowRight size={14} /></button>
         </div>
       </div>
       <section className="comments" aria-label="Reader notes">
@@ -160,6 +212,7 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
           </button>
         </div>
       </section>
+      {!notesOpen && <Corner direction={isLast ? -1 : 1} turn={dragged => paginate(isLast ? 0 : 1, dragged)} />}
     </article>
   )
 }

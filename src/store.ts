@@ -13,7 +13,6 @@ interface DeskState {
   readingTab: TabId
   focusMode: boolean
   isTypingUnderCalendar: boolean
-  notes: string
   finishIntro: () => void
   togglePanel: (panel: PanelId) => void
   dismissPanel: () => void
@@ -21,7 +20,6 @@ interface DeskState {
   closeTab: (tab: TabId) => void
   toggleFocus: () => void
   setTyping: (typing: boolean) => void
-  setNotes: (notes: string) => void
 }
 
 export const useDesk = create<DeskState>((set) => ({
@@ -32,7 +30,6 @@ export const useDesk = create<DeskState>((set) => ({
   readingTab: deskTab,
   focusMode: false,
   isTypingUnderCalendar: false,
-  notes: '',
   finishIntro: () => set({ introDone: true }),
   togglePanel: (panel) => set((state) => ({
     activePanel: state.activePanel === panel ? null : panel,
@@ -68,5 +65,4 @@ export const useDesk = create<DeskState>((set) => ({
     activeTab: state.readingTab,
   })),
   setTyping: (typing) => set({ isTypingUnderCalendar: typing }),
-  setNotes: (notes) => set({ notes }),
 }))

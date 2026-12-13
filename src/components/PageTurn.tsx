@@ -19,6 +19,10 @@ export class PageTurn extends Component<Props> {
   getSnapshotBeforeUpdate(previous: Props) {
     if (previous.page === this.props.page) return null
     this.cancel?.()
+    if (this.surface.current?.hasAttribute('data-dragged')) {
+      this.surface.current.removeAttribute('data-dragged')
+      return null
+    }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
     const surface = this.surface.current!
     const leaf = surface.cloneNode(true) as HTMLElement
