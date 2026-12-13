@@ -1,5 +1,8 @@
+import { SpeakerHighIcon } from '@phosphor-icons/react/dist/csr/SpeakerHigh'
+import { SpeakerSlashIcon } from '@phosphor-icons/react/dist/csr/SpeakerSlash'
 import { useEffect, useRef, useState } from 'react'
-import { Volume2, VolumeX } from 'lucide-react'
+import * as Toggle from '@radix-ui/react-toggle'
+import { Tool } from './DeskTools'
 
 // Shape a short burst of filtered noise into paper rustle or nib friction.
 function play(context: AudioContext, writing: boolean) {
@@ -63,7 +66,11 @@ export function DeskSound() {
   }
 
   if (!window.AudioContext) return null
-  return <button type="button" className="quiet-button sound-toggle" aria-label="Desk sounds" title={enabled ? 'Mute desk sounds' : 'Enable desk sounds'} aria-pressed={enabled} onClick={toggle}>
-    {enabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
-  </button>
+  return (
+    <Tool hint={enabled ? 'Mute desk sounds' : 'Enable desk sounds'}>
+      <Toggle.Root className="quiet-button sound-toggle" aria-label="Desk sounds" pressed={enabled} onPressedChange={toggle}>
+        {enabled ? <SpeakerHighIcon size={21} weight="duotone" /> : <SpeakerSlashIcon size={21} weight="duotone" />}
+      </Toggle.Root>
+    </Tool>
+  )
 }

@@ -1,11 +1,17 @@
+import { PlantIcon } from '@phosphor-icons/react/dist/csr/Plant'
+import { AtomIcon } from '@phosphor-icons/react/dist/csr/Atom'
+import { CircuitryIcon } from '@phosphor-icons/react/dist/csr/Circuitry'
+import { BankIcon } from '@phosphor-icons/react/dist/csr/Bank'
+import { BookBookmarkIcon } from '@phosphor-icons/react/dist/csr/BookBookmark'
+import * as Collapsible from '@radix-ui/react-collapsible'
 import { PageTurn } from './PageTurn'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { ArrowUpRight, Atom, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Cpu, Sprout, X } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { articles, departments, events, eventTypes, type PanelId } from '../content'
 import { notesTab, useDesk } from '../store'
 import { YearbookBook } from './YearbookBook'
 
-const folderIcons = { Sprout, Atom, Cpu, BookOpen }
+const folderIcons = { Sprout: PlantIcon, Atom: AtomIcon, Cpu: CircuitryIcon, BookOpen: BankIcon }
 const demoMonth = new Date(2027, 0, 1)
 const weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 const monthFormatter = new Intl.DateTimeFormat('en-SG', { month: 'long', year: 'numeric' })
@@ -71,11 +77,14 @@ function Folder({ item, onRead }: { item: typeof departments[number]; onRead: (i
   const Icon = folderIcons[item.icon]
 
   return (
-    <div className={`folder-object folder-${item.id}`}>
-      <button ref={trigger} className="folder-cover" type="button" aria-expanded={active} aria-controls={active ? `panel-${item.id}` : undefined} onClick={() => toggle(item.id)}>
-        <span className="folder-label"><Icon size={16} strokeWidth={1.45} /><span>{item.name}</span><ArrowUpRight className="folder-arrow" size={13} /></span>
-      </button>
-      {active && (
+    <Collapsible.Root className={`folder-object folder-${item.id}`} open={active} onOpenChange={() => toggle(item.id)}>
+      <Collapsible.Trigger ref={trigger} className="folder-cover">
+        <span className="folder-label">
+          <Icon className="division-mark" weight="duotone" size={29} />
+          <span>{item.name}</span>
+        </span>
+      </Collapsible.Trigger>
+      <Collapsible.Content>
         <Panel id={item.id} title={item.name} trigger={trigger}>
           <ul className="folder-articles">
             {articles.filter((article) => article.department === item.id).map((article) => (
@@ -88,8 +97,8 @@ function Folder({ item, onRead }: { item: typeof departments[number]; onRead: (i
             ))}
           </ul>
         </Panel>
-      )}
-    </div>
+      </Collapsible.Content>
+    </Collapsible.Root>
   )
 }
 
@@ -123,7 +132,7 @@ export function Calendar() {
     <div className="calendar-object">
       <button ref={trigger} type="button" className="calendar-cover" aria-label="Calendar" aria-expanded={active} aria-controls={active ? 'panel-calendar' : undefined} onClick={() => toggle('calendar')}>
         <span className="calendar-binding" aria-hidden="true"><i /><i /><i /><i /></span>
-        <span className="calendar-cover-title"><CalendarDays size={13} /><span>Society calendar</span><ArrowUpRight size={13} /></span>
+        <span className="calendar-cover-title"><CalendarDays size={13} /><span><span className="calendar-prefix">Society </span>Calendar</span><ArrowUpRight size={13} /></span>
         <span className="calendar-cover-content" aria-hidden="true">
           <span className="calendar-month">{monthFormatter.format(demoMonth)}</span>
           <MonthGrid month={demoMonth} />
@@ -143,7 +152,7 @@ export function Calendar() {
             {monthEvents.map((event) => <li key={event.date}><span className={`event-date event-${event.type}`}>{Number(event.date.slice(-2))}</span><div><strong>{event.label}</strong><small>{eventTypes[event.type]} · {event.detail}</small></div></li>)}
             {!monthEvents.length && <li>{selected ? 'No demo events on this date.' : 'No demo events this month.'}</li>}
           </ul>
-          <button className="text-button" type="button" onClick={() => { open(notesTab); requestAnimationFrame(() => document.getElementById('notes-field')?.focus({ preventScroll: true })) }}>Write notes <ArrowUpRight size={14} /></button>
+          <button className="text-button" type="button" onClick={() => { open(notesTab); requestAnimationFrame(() => document.getElementById('notes-field')?.focus({ preventScroll: window.innerWidth > 600 })) }}>Write notes <ArrowUpRight size={14} /></button>
         </Panel>
       )}
     </div>
@@ -159,7 +168,7 @@ export function Yearbook() {
     <div className="yearbook-object">
       <button ref={trigger} type="button" className="yearbook-cover" aria-label="Yearbook" aria-expanded={active} aria-controls={active ? 'panel-yearbook' : undefined} onClick={() => toggle('yearbook')}>
         <span className="yearbook-cover-type">GIIS Research Society</span>
-        <BookOpen size={27} strokeWidth={1.05} />
+        <BookBookmarkIcon size={28} weight="duotone" />
         <span className="yearbook-cover-title">Yearbook</span>
         <span className="yearbook-edition">Demo edition <ArrowUpRight size={12} /></span>
       </button>

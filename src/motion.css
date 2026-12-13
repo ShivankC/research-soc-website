@@ -64,7 +64,7 @@
 .desk-home .established { font: italic 500 16px var(--font-reading); }
 .paper-sheet { box-shadow: 0 2px 2px var(--shadow-close), 0 12px 24px var(--shadow-soft); }
 .folder-cover, .yearbook-cover { background-blend-mode: soft-light; }
-.folder-cover::after { border-block: 1px solid var(--light-glint); border-inline: none; opacity: .25; }
+
 .folder-cover[aria-expanded=true] { box-shadow: 0 4px 0 var(--paper-edge), 0 13px 24px var(--shadow-deep); }
 .folder-object:has(.desk-panel) { z-index: 4; }
 .desk-panel { max-height: min(78svh, 630px); overflow-y: auto; overscroll-behavior: contain; }
@@ -114,9 +114,9 @@
   .paper-button { transition: translate .2s, box-shadow .2s; }
   .paper-button:hover:enabled { translate: 0 -2px; box-shadow: 0 4px 8px var(--shadow-soft); }
   .paper-button:active:enabled { translate: 0 1px; }
-  .paper-button svg, .folder-label svg { transition: translate .25s; }
+  .paper-button svg { transition: translate .25s; }
   .paper-button:hover svg { translate: 3px 0; }
-  .folder-cover:hover .folder-arrow { translate: 2px -2px; }
+
   .desk-panel { animation-duration: .46s; }
   .desk-panel li { animation: list-in .32s .11s backwards; }
   .desk-panel li:nth-child(2) { animation-delay: .17s; }
@@ -174,7 +174,4 @@
   .header-seal { width: 48px; margin-right: 8px; }
   .header-actions { gap: 4px; white-space: nowrap; }
   .desk-header { gap: 8px; }
-}
-@media (max-width: 360px) {
-  .featured .paper-button { gap: 6px; padding-inline: 8px; font-size: 11px; }
 }

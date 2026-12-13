@@ -1,7 +1,11 @@
+import { BookOpenTextIcon } from '@phosphor-icons/react/dist/csr/BookOpenText'
+import { FeatherIcon } from '@phosphor-icons/react/dist/csr/Feather'
+import { ScrollIcon } from '@phosphor-icons/react/dist/csr/Scroll'
+import * as Toolbar from '@radix-ui/react-toolbar'
 import { PageTurn } from './PageTurn'
 import { DeskTitle } from './DeskTitle'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, BookOpen, ChevronUp, MessageSquare, Feather, FileText, NotebookPen, X } from 'lucide-react'
+import { ArrowRight, ChevronUp, MessageSquare, NotebookPen, X } from 'lucide-react'
 import { articles, departments, type Article } from '../content'
 import { deskTab, notesTab, useDesk } from '../store'
 
@@ -177,19 +181,19 @@ function PaperTabs({ onNotes }: { onNotes: () => void }) {
   }, [active])
 
   return (
-    <div ref={strip} className="paper-tabs" role="group" aria-label="Notepad tabs">
+    <Toolbar.Root ref={strip} className="paper-tabs" aria-label="Notepad tabs">
       {tabs.map((id) => {
         const name = id === deskTab ? 'Desk' : id === notesTab ? 'My notes' : articles.find((article) => article.id === id)?.title
-        const Icon = id === deskTab ? BookOpen : id === notesTab ? Feather : FileText
+        const Icon = id === deskTab ? BookOpenTextIcon : id === notesTab ? FeatherIcon : ScrollIcon
         return (
           <div className={`paper-tab ${active === id ? 'current-tab' : ''}`} key={id}>
-            <button className="tab-open" type="button" title={name} aria-pressed={active === id} onClick={() => id === notesTab ? onNotes() : open(id)}><Icon size={13} /><span>{name}</span></button>
-            {id !== deskTab && <button className="tab-close" type="button" aria-label={`Close ${name} tab`} onClick={() => close(id)}><X size={12} /></button>}
+            <Toolbar.Button className="tab-open" type="button" title={name} aria-pressed={active === id} onClick={() => id === notesTab ? onNotes() : open(id)}><Icon size={18} weight="duotone" /><span>{name}</span></Toolbar.Button>
+            {id !== deskTab && <Toolbar.Button className="tab-close" type="button" aria-label={`Close ${name} tab`} onClick={() => close(id)}><X size={12} /></Toolbar.Button>}
           </div>
         )
       })}
-      {!tabs.includes(notesTab) && <button className="paper-tab new-note-tab" type="button" onClick={onNotes}><Feather size={13} /> My notes</button>}
-    </div>
+      {!tabs.includes(notesTab) && <Toolbar.Button className="paper-tab new-note-tab" type="button" onClick={onNotes}><FeatherIcon size={18} weight="duotone" /> My notes</Toolbar.Button>}
+    </Toolbar.Root>
   )
 }
 
