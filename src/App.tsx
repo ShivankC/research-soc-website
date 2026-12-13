@@ -1,3 +1,4 @@
+import { WritingPen } from './components/Writing'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { ContactDialog, DeskFooter, DeskHeader } from './components/Chrome'
 import { Calendar, Folders, Yearbook } from './components/DeskObjects'
@@ -44,6 +45,7 @@ export function App() {
 
   return (
     <>
+      <WritingPen />
       {!introDone && <Preloader reducedMotion={reducedMotion} onReveal={setRevealing} onDone={finishIntro} />}
       <div className={`app-frame ${introDone || revealing ? 'entered' : ''} ${focus ? 'focus-mode' : ''}`} inert={!introDone}>
         <DeskHeader onContact={() => setContactOpen(true)} />

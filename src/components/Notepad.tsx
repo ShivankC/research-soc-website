@@ -1,3 +1,6 @@
+import { ReadingRoom, readDiscussion } from './ReadingRoom'
+import { lazy, Suspense } from 'react'
+import type { JSONContent } from '@tiptap/react'
 import { Corner } from './Corner'
 import { BookOpenTextIcon } from '@phosphor-icons/react/dist/csr/BookOpenText'
 import { FeatherIcon } from '@phosphor-icons/react/dist/csr/Feather'
@@ -5,10 +8,12 @@ import { ScrollIcon } from '@phosphor-icons/react/dist/csr/Scroll'
 import * as Toolbar from '@radix-ui/react-toolbar'
 import { PageTurn } from './PageTurn'
 import { DeskTitle } from './DeskTitle'
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { ChevronLeft, ChevronRight, Plus, Trash2, Download, ArrowRight, ChevronUp, MessageSquare, NotebookPen, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, Plus, Trash2, Download, ArrowRight, Maximize2, MessageSquare, NotebookPen, X } from 'lucide-react'
 import { articles, departments, type Article } from '../content'
 import { deskTab, notesTab, useDesk } from '../store'
+
+const WritingEditor = lazy(() => import('./JournalEditor'))
 
 function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: () => void }) {
   const featured = articles[0]
@@ -37,7 +42,7 @@ function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: 
   )
 }
 
-type Entry = { title: string; body: string; ink: string }
+type Entry = { title: string; body: string; rich?: JSONContent; ink: string }
 const blank = (): Entry => ({ title: '', body: '', ink: 'Graphite' })
 const storageKey = 'giis.notebook.v1'
 let journal = { entries: [blank()], index: 0 }
@@ -53,6 +58,7 @@ function Notes({ focus }: { focus: boolean }) {
   const entry = entries[index]
   const setTyping = useDesk((state) => state.setTyping)
   const calendarOpen = useDesk((state) => state.activePanel === 'calendar')
+  const [revision, reset] = useState(0)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => { clearTimeout(timer.current); setTyping(false) }, [setTyping])
   function save(next: typeof journal) {
@@ -69,6 +75,7 @@ function Notes({ focus }: { focus: boolean }) {
   }
   function removeEntry() {
     if (!window.confirm('Delete this notebook entry from this browser?')) return
+    reset(n=>n+1)
     const remaining = entries.filter((_,i)=>i !== index)
     save({ entries: remaining.length ? remaining : [blank()], index: Math.max(0,index-1) })
   }
@@ -94,17 +101,18 @@ function Notes({ focus }: { focus: boolean }) {
         <span id="notes-help">{!saved ? 'Memory only · Export to keep' : entry.body || entry.title ? 'Saved on this device' : 'Local notebook'}</span>
       </div>
       {!entry.body && <img className="journal-watermark" src="/assets/fern-plate.webp" alt="" />}
-      <textarea key={index} id="notes-field" aria-label="My notes" aria-describedby="notes-help"
-        placeholder="Observations…" value={entry.body}
-        onBlur={() => { clearTimeout(timer.current); setTyping(false) }}
-        onChange={(event) => {
-          edit({body:event.currentTarget.value})
+      <Suspense fallback={<div className="writing-area" role="status">Opening notebook…</div>}>
+      <WritingEditor autoFocus={!focus} key={index+"-"+revision} body={entry.body} rich={entry.rich}
+        blur={() => { clearTimeout(timer.current); setTyping(false) }}
+        change={(body,rich) => {
+          edit({body,rich})
           if (!calendarOpen) return
           clearTimeout(timer.current)
           setTyping(true)
           timer.current = setTimeout(() => setTyping(false), 1500)
         }}
       />
+      </Suspense>
       <div className="journal-foot">
         <button disabled={!index} onClick={()=>select(index-1)} aria-label="Previous entry"><ChevronLeft size={18}/></button>
         <span>Entry {index+1} of {entries.length}</span>
@@ -114,54 +122,28 @@ function Notes({ focus }: { focus: boolean }) {
     </div>
   )
 }
-type ArticleRecord = { page: number; comments: string[]; draft: string }
-const emptyRecord: ArticleRecord = { page: 0, comments: [], draft: '' }
+type ArticleRecord = { page: number }
+const emptyRecord = { page: 0 }
 
 function ArticlePage({ article, record, onChange }: { article: Article; record: ArticleRecord; onChange: (record: ArticleRecord) => void }) {
   const department = departments.find((item) => item.id === article.department)
   const isLast = record.page === article.pages.length - 1
-  const [notesOpen, setNotesOpen] = useState(false)
-  const toggleRef = useRef<HTMLButtonElement>(null)
-  const fieldRef = useRef<HTMLTextAreaElement>(null)
-  const panelId = useId()
-  const fieldId = useId()
+  const [room, setRoom] = useState<'read'|'comment'|null>(null)
+  const [discussion, update] = useState(()=>readDiscussion(article.id))
   const articleRef = useRef<HTMLElement>(null)
   const paginate = (page: number, dragged = false) => {
     if (dragged) articleRef.current?.closest('.paper-reading')?.setAttribute('data-dragged','')
     onChange({ ...record, page })
     requestAnimationFrame(() => articleRef.current?.querySelector('.article-scroll')?.scrollTo(0,0))
   }
-  const noteCount = record.comments.length + 1
-
-  /* Opening moves focus to the note field; closing returns it to the toggle. */
-  const openNotes = (focusField = true) => {
-    setNotesOpen(true)
-    if (focusField) requestAnimationFrame(() => fieldRef.current?.focus())
-  }
-  const closeNotes = () => {
-    setNotesOpen(false)
-    toggleRef.current?.focus()
-  }
-  useEffect(() => { setNotesOpen(false) }, [article.id])
-
-  function leaveComment(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const comment = record.draft.trim()
-    if (!comment) return
-    onChange({ ...record, comments: [...record.comments, comment], draft: '' })
-    fieldRef.current?.focus()
-  }
-
   return (
-    <article ref={articleRef} data-next={article.pages[isLast ? 0 : 1]}
-      className={'article-page' + (notesOpen ? ' notes-open' : '')}
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape' || !notesOpen) return
-        event.stopPropagation()
-        closeNotes()
-      }}
-    >
+    <article ref={articleRef} data-page={record.page} data-count={article.pages.length}
+      data-next={article.pages[record.page+1]} data-prev={article.pages[record.page-1]} className="article-page">
       <div className="paper-masthead"><span>{department?.name}</span><span>Field note № 0{articles.indexOf(article)+1}</span></div>
+      <div className="reader-bar">
+        <button onClick={()=>setRoom('read')}><Maximize2 size={16}/>Read continuously</button>
+        <button onClick={()=>setRoom('comment')}><MessageSquare size={16}/>Comments ({discussion.comments.length})</button>
+      </div>
       <div className="article-scroll">
         <div className="article-sheet" key={article.id + record.page}>
           <h1 id="article-title" tabIndex={-1}>{article.title}</h1>
@@ -169,50 +151,17 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
           <p className="article-body">{article.pages[record.page]}</p>
           <figure className="article-plate"><FieldSketch article={article} /><figcaption>Fig. {record.page+1} &nbsp; · &nbsp; {department?.name}</figcaption></figure>
         </div>
+      </div>
         <div className="article-pagination" aria-label="Article pages">
           <button type="button" className="text-button" disabled={record.page === 0} onClick={() => paginate(record.page-1)}>Previous page</button>
           <span aria-live="polite">Page {record.page + 1} of {article.pages.length}</span>
           <button type="button" className="text-button" disabled={isLast} onClick={() => paginate(record.page+1)}>Next page <ArrowRight size={14} /></button>
         </div>
-      </div>
-      <section className="comments" aria-label="Reader notes">
-        {notesOpen && (
-          <div className="comments-drawer" id={panelId} role="region" aria-label="Reader notes">
-            <div className="comments-drawer-head">
-              <h2>Reader notes <span className="comments-count">{noteCount}</span></h2>
-              <button type="button" className="comments-collapse" onClick={closeNotes} aria-label="Close reader notes"><ChevronUp size={14} /> Close</button>
-            </div>
-            <div className="comments-scroll">
-              <p className="sample-comment"><strong>Sample reader</strong> What would you change if you repeated this study?</p>
-              <ul className="comments-list" aria-live="polite">{record.comments.map((comment, i) => <li key={i}><strong>You</strong> {comment}</li>)}</ul>
-            </div>
-            <form onSubmit={leaveComment}>
-              <label htmlFor={fieldId}>Add a note</label>
-              <textarea ref={fieldRef} id={fieldId} value={record.draft} maxLength={700} required onChange={(event) => onChange({ ...record, draft: event.currentTarget.value })} />
-              <button type="submit" className="paper-button" disabled={!record.draft.trim()}>Post note</button>
-            </form>
-          </div>
-        )}
-        <div className="comments-strip">
-          <button
-            ref={toggleRef}
-            type="button"
-            className="comments-toggle"
-            aria-expanded={notesOpen}
-            aria-controls={notesOpen ? panelId : undefined}
-            onClick={() => (notesOpen ? closeNotes() : openNotes(false))}
-          >
-            <MessageSquare size={13} strokeWidth={1.6} aria-hidden="true" />
-            <span>Reader notes</span>
-            <span className="comments-count" aria-label={noteCount + (noteCount === 1 ? ' note' : ' notes')}>{noteCount}</span>
-            <ChevronUp size={13} className="comments-chevron" aria-hidden="true" />
-          </button>
-          <button type="button" className="comments-quick" onClick={() => openNotes(true)}>
-            {record.draft.trim() ? 'Continue your note…' : 'Add a note…'}
-          </button>
-        </div>
-      </section>
-      {!notesOpen && <Corner direction={isLast ? -1 : 1} turn={dragged => paginate(isLast ? 0 : 1, dragged)} />}
+      {!isLast && <Corner direction={1} turn={dragged => paginate(record.page+1, dragged)} />}
+      {!!record.page && <Corner direction={-1} turn={dragged => paginate(record.page-1, dragged)} />}
+      {room && <ReadingRoom article={article} page={record.page} commenting={room==='comment'}
+        discussion={discussion} update={update} illustration={<FieldSketch article={article}/>}
+        close={page=>{setRoom(null);if(page!==record.page)paginate(page,true)}}/>}
     </article>
   )
 }

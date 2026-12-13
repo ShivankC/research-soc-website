@@ -14,15 +14,35 @@ export interface Article {
   title: string
   author: string
   core?: boolean
-  pages: readonly [string, string]
+  pages: readonly string[]
+  sections?: readonly string[]
 }
 
 export const articles: readonly Article[] = [
   {
     id: 'quiet-life', department: 'life', title: 'The Quiet Life of a Fern', author: 'Maya Rao', core: true,
+    sections: ['At the shaded end', 'The return walk', 'A second visit', 'Reading the sketchbook'],
     pages: [
-      'Start at the shady end of the walkway. Pick a fern and draw one frond. Count the pairs of leaflets. Are the edges smooth or toothed? Mark the spot on a sketch of the path so you can photograph the same frond next week.',
-      'Walk back along the sunny side. Look for the same leaflet shape and record what each fern grows on. If you find more ferns in the shade, check the soil there. How could you separate the effects of damp soil and shade?',
+      `Start at the shady end of the walkway. Pick a fern and draw one frond. Count the pairs of leaflets. Are the edges smooth or toothed? Mark the spot on a sketch of the path so you can photograph the same frond next week.
+
+Draw the wall behind it, too. Include the drain, the nearest post and the line where the paving meets the soil. A close photograph makes it easy to see the shape of a leaflet. It can be a surprisingly poor guide to finding the same plant again.
+
+Leave half a page empty beside the drawing. That space is for the next visit.`,
+      `Walk back along the sunny side. Look for the same leaflet shape and record what each fern grows on. If you find more ferns in the shade, check the soil there. How could you separate the effects of damp soil and shade?
+
+One place to start is the edge of a roof. Look for two stretches of wall that face the same direction. On one, rain falls straight onto the bricks. On the other, the roof projects beyond them. Sketch where the wet patches stop.
+
+Before you count anything, decide what counts as one observation. Five fronds emerging from a crack could belong to a single plant. Try counting occupied cracks instead, and record how many empty ones you checked.`,
+      `A week later, stand where the path turns and use the first sketch to find the frond. Match the angle of the original photograph. The notch in the third leaflet may be more useful than the height of the plant.
+
+Use the blank half of the page for a second drawing. Put a small circle around each change you can see in both the photograph and the sketch. Use a question mark where the angle of the camera makes the comparison uncertain.
+
+Suppose the tip has disappeared. A broken edge, a folded leaflet and a shadow can produce much the same outline. Write down what you would need to see before choosing between them.`,
+      `Lay the drawings out in the order you made them. Now rearrange them by location. Which differences follow the date, and which follow the wall?
+
+A useful figure for this study might be a narrow strip of the walkway, drawn to scale. Mark the cracks you examined and use a second colour for those with ferns. Include a key and the length of wall you searched.
+
+End with one place you would revisit. Give enough detail for someone else to find it without you. If they come back with a drawing of the same frond, your map has passed its first test.`,
     ],
   },
   {

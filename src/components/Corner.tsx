@@ -38,12 +38,12 @@ function makeFold(front: HTMLElement, direction: number, book: boolean) {
   }
   if (!book) {
     const preview = copy(front)
-    preview.querySelector('.article-body')!.textContent = front.dataset.next!
-    const page = direction > 0 ? 2 : 1
-    preview.querySelector('.article-pagination span')!.textContent = 'Page '+page+' of 2'
+    preview.querySelector('.article-body')!.textContent = (direction > 0 ? front.dataset.next : front.dataset.prev)!
+    const page = Number(front.dataset.page) + 1 + direction
+    preview.querySelector('.article-pagination span')!.textContent = 'Page '+page+' of '+front.dataset.count
     const buttons = preview.querySelectorAll<HTMLButtonElement>('.article-pagination button')
     buttons[0].disabled = page === 1
-    buttons[1].disabled = page === 2
+    buttons[1].disabled = page === Number(front.dataset.count)
     const caption = preview.querySelector('figcaption')
     if (caption) caption.textContent = caption.textContent!.replace(/^Fig. \d/, 'Fig. '+page)
     sheet.append(preview)
