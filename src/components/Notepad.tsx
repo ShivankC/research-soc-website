@@ -10,7 +10,11 @@ function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: 
     <div className="desk-home">
       <div className="paper-masthead"><span>GIIS Research Society</span><span>January 2027 · Demo issue</span></div>
       <div className="paper-title">
-        <h1>The Research <br />Desk</h1>
+        <h1>The Research <br /><span className="desk-word">Desk
+          <svg viewBox="0 0 160 12" aria-hidden="true">
+            <path pathLength="1" d="M2 9 Q56 1 126 4 Q151 5 157 7 Q144 6 130 9" />
+          </svg>
+        </span></h1>
         <p>A place to follow a question.</p>
       </div>
       <figure className="botanical-plate">

@@ -17,7 +17,7 @@ Open [the local desk](http://localhost:5173). Use `npm run build` to type-check 
 
 - `src/content.ts` holds the sample articles, department names, events, yearbook and contact details.
 - `src/tokens.css` holds the fonts and colours.
-- `src/components/Preloader.tsx` owns the entrance overlay and its `onDone` callback. The original seal is packed into [the editable Blender scene](./artwork/Research%20Society.blend). The site plays the 105-frame render from `public/assets/seal-unfold.mp4`, with an SVG fallback and a reduced-motion still.
+- `src/components/Preloader.tsx` owns the entrance overlay and its `onDone` callback. The original seal is packed into [the editable Blender scene](./artwork/Research%20Society.blend). The web cut of `public/assets/seal-unfold.mp4` uses frames 13–50 with a pullback from the nib. It dissolves into the original JPEG before docking in the header. The same JPEG covers video playback failures. Reduced motion opens directly on the desk.
 - Notes and comments live in memory for the current visit. The contact form shows a demo confirmation.
 
 ## Deploy a preview

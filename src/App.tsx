@@ -24,6 +24,7 @@ function useReducedMotion() {
 
 export function App() {
   const reducedMotion = useReducedMotion()
+  const [revealing, setRevealing] = useState(false)
   const [contactOpen, setContactOpen] = useState(false)
   const activePanel = useDesk((state) => state.activePanel)
   const focus = useDesk((state) => state.focusMode)
@@ -43,8 +44,8 @@ export function App() {
 
   return (
     <>
-      {!introDone && <Preloader reducedMotion={reducedMotion} onDone={finishIntro} />}
-      <div className={`app-frame ${introDone ? 'entered' : ''} ${focus ? 'focus-mode' : ''}`} inert={!introDone}>
+      {!introDone && <Preloader reducedMotion={reducedMotion} onReveal={setRevealing} onDone={finishIntro} />}
+      <div className={`app-frame ${introDone || revealing ? 'entered' : ''} ${focus ? 'focus-mode' : ''}`} inert={!introDone}>
         <DeskHeader onContact={() => setContactOpen(true)} />
         <div className={`desk-stage ${activePanel ? 'panel-open' : ''} ${activePanel === 'calendar' ? 'calendar-open' : ''}`}>
           <Suspense fallback={null}><Atmosphere reducedMotion={reducedMotion} /></Suspense>
@@ -58,7 +59,7 @@ export function App() {
               <Yearbook />
             </TuckItem>
           </aside>
-          <FountainPen onWrite={openEditor} />
+          <FountainPen animate={revealing && !reducedMotion} onWrite={openEditor} />
         </div>
         <DeskFooter onContact={() => setContactOpen(true)} />
         <ContactDialog open={contactOpen} onClose={() => setContactOpen(false)} />
