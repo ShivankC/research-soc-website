@@ -55,7 +55,7 @@ export function App() {
             <TuckItem kind="calendar" holdOut={activePanel === 'calendar'} hint={<DeskHint className="hint-calendar" text="what's on" arrow="down-left" />}>
               <Calendar />
             </TuckItem>
-            <TuckItem kind="yearbook" hint={<DeskHint className="hint-yearbook" text="flip through us" arrow="up-left" />}>
+            <TuckItem kind="yearbook" hint={<DeskHint className="hint-yearbook" text="yearbook" arrow="up-left" />}>
               <Yearbook />
             </TuckItem>
           </aside>

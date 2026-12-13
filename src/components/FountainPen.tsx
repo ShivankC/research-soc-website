@@ -6,38 +6,53 @@ export function FountainPen({ animate, onWrite }: { animate: boolean; onWrite: (
   useLayoutEffect(() => {
     const button = pen.current!
     const image = button.querySelector('img')!
-    const line = document.querySelector<SVGPathElement>('.desk-word path')
-    if (!animate || !line) return
+    const strokes = Array.from(document.querySelectorAll<SVGGElement>('.desk-script g'))
+    if (!animate || !strokes.length) return
 
     const ctx = gsap.context(() => {
-      gsap.set(line, { strokeDasharray: 1, strokeDashoffset: 1 })
+      gsap.set(strokes, { strokeDashoffset: 1 })
       gsap.set(image, { opacity: 0 })
-      // Measure after the paper lands. Pivot at the actual nib of the cutout.
+      // Wait for the paper to land before measuring the nib against the ink.
       gsap.delayedCall(.56, () => {
-        const matrix = line.getScreenCTM()
-        if (!matrix) return
         const box = button.getBoundingClientRect()
-        const length = line.getTotalLength()
-        const point = (progress: number) => {
-          const p = line.getPointAtLength(progress * length).matrixTransform(matrix)
-          return { x: p.x - box.left - box.width * .018, y: p.y - box.top - box.height / 2 }
-        }
-        const start = point(0)
-        const progress = { value: 0 }
         const rest = Number(gsap.getProperty(image, 'rotation'))
         const angle = rest * Math.PI / 180
         const radius = box.width * .482
-        gsap.timeline({ onComplete: () => gsap.set(image, { clearProps: 'all' }) })
-          .set(image, { transformOrigin: '1.8% 50%', x: start.x + 65, y: start.y - 92, rotation: -52 })
-          .to(image, { ...start, rotation: -36, opacity: 1, duration: .38, ease: 'power2.out' })
-          .to(progress, {
-            value: 1, duration: .52, ease: 'power1.inOut',
+        const timeline = gsap.timeline({ onComplete: () => gsap.set(image, { clearProps: 'all' }) })
+        let previous = { x: 0, y: 0 }
+
+        strokes.forEach((group, index) => {
+          const path = group.querySelector<SVGPathElement>('[data-nib]')!
+          const matrix = path.getScreenCTM()!
+          const length = path.getTotalLength()
+          const point = (progress: number) => {
+            const p = path.getPointAtLength(progress * length).matrixTransform(matrix)
+            return { x: p.x - box.left - box.width * .018, y: p.y - box.top - box.height / 2 }
+          }
+          const start = point(0)
+          if (!index) {
+            timeline.set(image, { transformOrigin: '1.8% 50%', x: start.x + 45, y: start.y - 74, rotation: -50 })
+              .to(image, { ...start, rotation: -35, opacity: 1, duration: .32, ease: 'power2.out' })
+          } else {
+            const distance = Math.hypot(start.x - previous.x, start.y - previous.y)
+            if (distance > 4) {
+              const half = Math.min(.16, .035 + distance / 1600)
+              timeline.to(image, { x: (previous.x + start.x) / 2, y: Math.min(previous.y, start.y) - 15, duration: half, ease: 'sine.in' })
+                .to(image, { ...start, duration: half, ease: 'sine.out' })
+            }
+          }
+          const ink = { value: 0 }
+          timeline.to(ink, {
+            value: 1, duration: length / 710, ease: 'sine.inOut',
             onUpdate: () => {
-              gsap.set(image, { ...point(progress.value), rotation: -36 + progress.value * 9 })
-              gsap.set(line, { strokeDashoffset: 1 - progress.value })
+              const { x, y } = point(ink.value)
+              gsap.set(image, { x, y, rotation: -35 + 5 * Math.sin(x / box.width) })
+              group.style.strokeDashoffset = String(1 - ink.value)
             },
           })
-          .to(image, { y: '-=34', rotation: -34, duration: .17, ease: 'power1.in' })
+          previous = point(1)
+        })
+        timeline.to(image, { y: '-=34', rotation: -34, duration: .17, ease: 'power1.in' })
           .to(image, {
             x: radius * (1 - Math.cos(angle)), y: -radius * Math.sin(angle),
             rotation: rest, duration: .59, ease: 'power3.out',

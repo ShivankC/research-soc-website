@@ -1,3 +1,5 @@
+import { PageTurn } from './PageTurn'
+import { DeskTitle } from './DeskTitle'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, BookOpen, ChevronUp, MessageSquare, Feather, FileText, NotebookPen, X } from 'lucide-react'
 import { articles, departments, type Article } from '../content'
@@ -8,23 +10,18 @@ function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: 
 
   return (
     <div className="desk-home">
-      <div className="paper-masthead"><span>GIIS Research Society</span><span>January 2027 · Demo issue</span></div>
+      <div className="paper-masthead"><span>Field notes</span><span>January 2027 · Demo issue</span></div>
       <div className="paper-title">
-        <h1>The Research <br /><span className="desk-word">Desk
-          <svg viewBox="0 0 160 12" aria-hidden="true">
-            <path pathLength="1" d="M2 9 Q56 1 126 4 Q151 5 157 7 Q144 6 130 9" />
-          </svg>
-        </span></h1>
-        <p>A place to follow a question.</p>
+        <DeskTitle />
       </div>
       <figure className="botanical-plate">
         <img src="/assets/fern-plate.webp" alt="An ink engraving of a fern frond" width="760" height="507" fetchPriority="high" />
-        <figcaption>Fig. 01 <span /> Fern frond</figcaption>
+        <figcaption>Fern frond</figcaption>
       </figure>
       <div className="featured">
-        <p className="featured-label"><span aria-hidden="true">✦</span> Featured field note</p>
         <h2>{featured.title}</h2>
-        <p className="featured-author">Maya Rao · Life Sciences</p>
+        <p className="featured-author">{featured.author} · Life Sciences</p>
+        <p className="featured-question">How many different ferns grow along one school walkway?</p>
         <button type="button" className="paper-button" onClick={() => onRead(featured.id)}>Read field note <ArrowRight size={15} /></button>
       </div>
       <div className="paper-bottom">
@@ -48,11 +45,11 @@ function Notes({ focus }: { focus: boolean }) {
     <div className={`notes-page ${focus ? 'notes-spread' : ''}`}>
       <span className="paper-masthead">Research notebook</span>
       <h2><label htmlFor="notes-field">My notes</label></h2>
-      <p id="notes-help">Your notes stay on this desk until you reload.</p>
+      <p id="notes-help">Reloading the page clears your notes.</p>
       <textarea
         id="notes-field"
         aria-describedby="notes-help"
-        placeholder="What question are you following?"
+        placeholder="Jot down an observation…"
         value={value}
         onBlur={() => { clearTimeout(timer.current); setTyping(false) }}
         onChange={(event) => {
@@ -110,9 +107,9 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
     >
       <div className="paper-masthead"><span>{department?.name}</span><span>Demo field note</span></div>
       <div className="article-scroll">
-        <div className={`article-sheet side-${record.page}`} key={article.id + record.page}>
+        <div className="article-sheet" key={article.id + record.page}>
           <h1 id="article-title" tabIndex={-1}>{article.title}</h1>
-          <div className="article-author">{article.author}{article.core && <span className="gold-text"> ✦ Core member</span>}</div>
+          <div className="article-author">{article.author}{article.core && <span className="gold-text">Core member</span>}</div>
           <p className="article-body">{article.pages[record.page]}</p>
           <FieldSketch article={article} />
         </div>
@@ -201,8 +198,10 @@ export function Notepad({ onRead, onNotes }: { onRead: (id: string) => void; onN
   const active = useDesk((state) => state.activeTab)
   const reading = useDesk((state) => state.readingTab)
   const focus = useDesk((state) => state.focusMode)
+  const tabs = useDesk((state) => state.openTabs)
   const current = focus ? reading : active
   const article = articles.find((item) => item.id === current)
+  const page = records[current]?.page ?? 0
 
   return (
     <main className="notepad" id="notepad">
@@ -211,12 +210,14 @@ export function Notepad({ onRead, onNotes }: { onRead: (id: string) => void; onN
         <div aria-hidden="true" className="paper-under paper-under-one" />
         <div aria-hidden="true" className="paper-under paper-under-two" />
         <div className={`paper-sheet ${focus ? 'paper-spread' : ''}`}>
-          <div className="paper-reading" key={current}>
-            <span className="staples" aria-hidden="true"><i /><i /></span>
-            {article && <ArticlePage article={article} record={records[article.id] ?? emptyRecord} onChange={(record) => setRecords((existing) => ({ ...existing, [article.id]: record }))} />}
-            {current === deskTab && <DeskHome onRead={onRead} onNotes={onNotes} />}
-            {current === notesTab && <Notes focus={false} />}
-          </div>
+          <PageTurn page={current + '/' + page} position={tabs.indexOf(current) + page / (article?.pages.length ?? 1)}>
+            <div key={current}>
+              <span className="staples" aria-hidden="true"><i /><i /></span>
+              {article && <ArticlePage article={article} record={records[article.id] ?? emptyRecord} onChange={(record) => setRecords((existing) => ({ ...existing, [article.id]: record }))} />}
+              {current === deskTab && <DeskHome onRead={onRead} onNotes={onNotes} />}
+              {current === notesTab && <Notes focus={false} />}
+            </div>
+          </PageTurn>
           {focus && <Notes focus />}
         </div>
       </div>

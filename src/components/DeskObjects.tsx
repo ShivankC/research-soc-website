@@ -1,9 +1,9 @@
+import { PageTurn } from './PageTurn'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { ArrowDownRight, ArrowUpRight, Atom, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Cpu, Sprout, X } from 'lucide-react'
+import { ArrowUpRight, Atom, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Cpu, Sprout, X } from 'lucide-react'
 import { articles, departments, events, eventTypes, type PanelId } from '../content'
 import { notesTab, useDesk } from '../store'
 import { YearbookBook } from './YearbookBook'
-import { DeskHint } from './DeskHint'
 
 const folderIcons = { Sprout, Atom, Cpu, BookOpen }
 const demoMonth = new Date(2027, 0, 1)
@@ -96,11 +96,10 @@ function Folder({ item, onRead }: { item: typeof departments[number]; onRead: (i
 export function Folders({ onRead }: { onRead: (id: string) => void }) {
   return (
     <aside className="folders-side desk-side" aria-labelledby="folders-heading">
-      <div className="folders-heading"><h2 id="folders-heading">The departments</h2><ArrowDownRight size={15} strokeWidth={1.35} /></div>
+      <div className="folders-heading"><h2 id="folders-heading">Departments</h2></div>
       <div className="folder-stack">
         {departments.map((item) => <Folder key={item.id} item={item} onRead={onRead} />)}
       </div>
-      <DeskHint className="hint-folders" text="open a department" arrow="up-right" />
     </aside>
   )
 }
@@ -137,7 +136,9 @@ export function Calendar() {
             <strong aria-live="polite">{monthFormatter.format(month)}</strong>
             <button className="icon-button" type="button" aria-label="Next month" onClick={() => changeMonth(1)}><ChevronRight size={18} /></button>
           </div>
-          <MonthGrid month={month} selected={selected} onSelect={(date) => setSelected((current) => current === date ? '' : date)} />
+          <PageTurn calendar page={monthPrefix} position={month.getTime()}>
+            <MonthGrid month={month} selected={selected} onSelect={(date) => setSelected((current) => current === date ? '' : date)} />
+          </PageTurn>
           <ul className="event-list" aria-label="Demo events" aria-live="polite">
             {monthEvents.map((event) => <li key={event.date}><span className={`event-date event-${event.type}`}>{Number(event.date.slice(-2))}</span><div><strong>{event.label}</strong><small>{eventTypes[event.type]} · {event.detail}</small></div></li>)}
             {!monthEvents.length && <li>{selected ? 'No demo events on this date.' : 'No demo events this month.'}</li>}

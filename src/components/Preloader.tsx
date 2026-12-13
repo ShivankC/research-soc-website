@@ -30,7 +30,8 @@ export function Preloader({ reducedMotion, onReveal, onDone }: Props) {
     if (!finished) {
       let active = true
       const fallback = () => { if (active) setFinished(true) }
-      const timer = window.setTimeout(fallback, 3000)
+      const timer = window.setTimeout(fallback, 4200)
+      player.playbackRate = .76
       player.play().catch(fallback)
       return () => {
         active = false

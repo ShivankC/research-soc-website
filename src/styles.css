@@ -100,14 +100,13 @@ svg { flex: none; vertical-align: middle; }
 .desk-home { position: relative; min-height: 630px; padding: 30px 42px 22px; display: flex; flex-direction: column; }
 .paper-masthead {
   display: flex; justify-content: space-between; gap: 12px; padding-bottom: 11px; border-bottom: 1px solid var(--paper-line);
-  color: var(--muted); font: 650 9px/1.4 var(--font-label); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); font: 500 16px/1.25 var(--font-reading);
 }
 .paper-title { position: relative; margin-top: 22px; }
 .paper-title h1 {
   color: var(--oxblood); font: 650 clamp(50px, 4.7vw, 72px)/.86 var(--font-display);
   letter-spacing: -.073em;
 }
-.paper-title p { margin-top: 9px; color: var(--muted); font: italic 450 19px/1.25 var(--font-reading); }
 .botanical-plate {
   position: absolute; width: 48%; right: 5%; bottom: 64px;
   mix-blend-mode: multiply; opacity: .93;
@@ -115,18 +114,17 @@ svg { flex: none; vertical-align: middle; }
 .botanical-plate img { display: block; width: 100%; height: auto; aspect-ratio: 1.40; object-fit: contain; }
 .botanical-plate figcaption {
   text-align: center; margin-top: 3px; padding-right: 10%;
-  color: var(--muted); font: 500 10px/1.2 var(--font-label);
+  color: var(--muted); font: italic 450 16px/1.2 var(--font-reading);
 }
-.botanical-plate figcaption span { display: inline-block; width: 11px; vertical-align: middle; margin: 0 3px; border-top: 1px solid var(--paper-line); }
 .featured { position: relative; width: 46%; margin-top: 30px; padding-bottom: 12px; }
-.featured-label { color: var(--gold-ink); font: 670 9px/1.45 var(--font-label); letter-spacing: .13em; text-transform: uppercase; }
-.featured-label span { color: var(--gold-ink); margin-right: 2px; font-size: 12px; }
-.featured h2 { margin-top: 5px; color: var(--ink); font: 690 clamp(25px, 2.5vw, 37px)/1.03 var(--font-display); letter-spacing: -.032em; }
+.featured-question { margin-bottom: 17px; font: 420 18px/1.3 var(--font-reading); }
+.paper-spread .featured-question { display: none; }
+.featured h2 { text-wrap: balance; margin-top: 5px; color: var(--ink); font: 690 clamp(25px, 2.5vw, 37px)/1.03 var(--font-display); letter-spacing: -.032em; }
 .featured-author { margin: 6px 0 13px; color: var(--muted); font: italic 450 16px/1.2 var(--font-reading); }
 .paper-button {
   display: inline-flex; align-items: center; gap: 13px; justify-content: center; width: fit-content;
   color: var(--white); background: var(--maroon); border: 1px solid var(--maroon); border-radius: 2px;
-  padding: 9px 12px; font: 600 11px/1.25 var(--font-label);
+  padding: 9px 12px; font: 600 12px/1.25 var(--font-label);
 }
 .paper-button:hover:not(:disabled) { background: var(--oxblood); }
 .paper-button:disabled { opacity: .52; }
@@ -394,12 +392,7 @@ svg { flex: none; vertical-align: middle; }
 .article-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
 .article-scroll .article-sheet { flex: 1 0 auto; }
 .article-sheet {
-  animation: turn-page .38s ease-out both; transform-origin: left;
   min-height: 219px; padding-block: 21px 12px;
-}
-@keyframes turn-page {
-  from { opacity: .35; transform: perspective(950px) rotateY(-13deg) translateX(-5px); }
-  to { opacity: 1; transform: none; }
 }
 .article-sheet h1 { font: 690 clamp(32px, 3.6vw, 50px)/.95 var(--font-display); color: var(--oxblood); letter-spacing: -.045em; }
 .article-sheet h1:focus { outline: none; }
@@ -572,11 +565,8 @@ svg { flex: none; vertical-align: middle; }
 .hint-yearbook { left: calc(var(--sliver) - var(--tuck-edge) - 20px); top: calc(100% + 6px); flex-direction: column-reverse; align-items: flex-start; rotate: 3deg; }
 .hint-yearbook .desk-hint-text { padding-left: 30px; }
 .hint-yearbook .desk-hint-arrow { transform: scaleY(-1); margin-bottom: -2px; }
-.hint-folders { right: 4px; top: calc(100% + 10px); flex-direction: column-reverse; align-items: flex-end; rotate: -3deg; }
-.hint-folders .desk-hint-text { padding-right: 26px; }
-.hint-folders .desk-hint-arrow { transform: scale(-1, -1); margin-bottom: -2px; }
 .tuck-slot.is-out .desk-hint, .tuck-slot:focus-within .desk-hint, .tuck-slot:has(.desk-panel) .desk-hint,
-.folders-side:has(.desk-panel) .hint-folders, .focus-mode .desk-hint { opacity: 0; }
+.focus-mode .desk-hint { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .comments-drawer { animation: none; }
@@ -641,7 +631,7 @@ svg { flex: none; vertical-align: middle; }
   .folders-side { grid-column: 1; grid-row: 1; }
   .folder-stack { display: grid; grid-template-columns: repeat(4, 1fr); }
   .folder-cover { width: 100%; box-shadow: 0 2px 5px var(--shadow-close); }
-  .folder-label { padding: 5px 4px; margin-inline: auto; font-size: 9px; }
+  .folder-label { padding: 5px 3px; margin-inline: auto; font-size: clamp(9px, 2.7vw, 12px); }
   .folder-label svg { display: none; }
   .right-side { grid-row: 2; grid-column: 1; }
   .calendar-cover, .yearbook-cover, .calendar-cover-title { min-height: 32px; }
@@ -655,15 +645,15 @@ svg { flex: none; vertical-align: middle; }
   .paper-under-two { transform: rotate(1.8deg) translate(2px, 4px); }
   .desk-home, .notes-page, .article-page { padding: 28px 15px 15px; }
   .desk-home { min-height: 468px; }
-  .paper-masthead { font-size: 8px; letter-spacing: .045em; }
+  .paper-masthead { font-size: 13px; }
   .paper-title { margin-top: 28px; }
   .paper-title h1 { font-size: clamp(42px, 11vw, 56px); }
-  .paper-title p { font-size: 16px; }
   .featured { width: 54%; margin-top: 42px; }
   .featured h2 { font-size: 27px; }
   .featured-author { font-size: 14px; }
+  .featured-question { display: none; }
   .botanical-plate { width: 45%; bottom: 67px; right: 1%; }
-  .botanical-plate figcaption { font-size: 8px; }
+  .botanical-plate figcaption { font-size: 13px; }
   .paper-bottom { padding-top: 8px; }
   .paper-bottom > span { font-size: 8px; }
   .paper-bottom .text-button { font-size: 10px; }

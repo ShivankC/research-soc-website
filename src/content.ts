@@ -21,8 +21,8 @@ export const articles: readonly Article[] = [
   {
     id: 'quiet-life', department: 'life', title: 'The Quiet Life of a Fern', author: 'Maya Rao', core: true,
     pages: [
-      'How many different ferns can you find along a single school walkway? This sample field study begins with one shaded corner and a notebook. Sketch a frond, count its leaflets, and note the light, moisture, and surface around it. Photograph the same plant from the same spot each week.',
-      'A shaded walkway can make observation easier, but it cannot tell us on its own why a particular fern grows there. Compare several sites and record the conditions in the same way at each one. What changes when you stop looking for a single explanation?',
+      'Start at the shady end of the walkway. Pick a fern and draw one frond. Count the pairs of leaflets. Are the edges smooth or toothed? Mark the spot on a sketch of the path so you can photograph the same frond next week.',
+      'Walk back along the sunny side. Look for the same leaflet shape and record what each fern grows on. If you find more ferns in the shade, check the soil there. How could you separate the effects of damp soil and shade?',
     ],
   },
   {
