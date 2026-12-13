@@ -79,20 +79,19 @@
 .field-fern { width: min(58%, 270px); }
 .month-leaf { position: relative; }
 .turning-leaf {
-  position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none;
-  backface-visibility: hidden; background: var(--texture), var(--paper);
-  box-shadow: 4px 10px 22px var(--shadow-soft);
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  perspective: 2200px;
 }
-.turning-leaf::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(105deg, var(--shadow-soft), transparent 37%, var(--light-glint) 68%, var(--shadow-close));
-  animation: crease .57s both;
+.turning-leaf > :not(.curl-layer), .leaf.curling > .leaf-face { visibility: hidden; }
+.curl-layer, .curl-band, .curl-slice, .curl-print {
+  position: absolute; inset: 0; pointer-events: none !important;
 }
-.turning-leaf * { animation: none !important; }
-@keyframes crease {
-  from { opacity: 0; translate: 20% 0; }
-  to { opacity: 1; translate: -12% 0; }
-}
+.curl-layer, .curl-band { transform-style: preserve-3d; }
+.curl-band { transform-origin: top left; }
+.curl-slice { overflow: hidden; backface-visibility: hidden; }
+.curl-print { transform: none; }
+.turning-leaf .curl-print { background: var(--texture), var(--paper); }
+.curl-print, .curl-print * { animation: none !important; }
 @media (prefers-reduced-motion: no-preference) {
   .app-frame:not(.entered) { opacity: 0; }
   .entered .notepad { animation: land .54s cubic-bezier(.18,.78,.23,1) both; }

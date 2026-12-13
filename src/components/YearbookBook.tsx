@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
-import { BookOpen, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { curlPaper } from './paperCurl'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { articles, members, society } from '../content'
 import { useDesk } from '../store'
 
@@ -89,7 +90,7 @@ function FaceContent({ face }: { face: Face }) {
     return (
       <div className="book-cover-art">
         <span className="book-cover-type">{society.name}</span>
-        <BookOpen size={38} strokeWidth={1.05} />
+        <img className="book-seal" src="/assets/society-seal.jpg" alt="" />
         <span className="book-cover-title">Yearbook</span>
         <span className="book-cover-edition">Demo edition</span>
       </div>
@@ -140,6 +141,15 @@ export function YearbookBook({ trigger }: { trigger: RefObject<HTMLButtonElement
   const leaves = leavesFor(spread)
   const maxTurn = spread ? leaves.length : leaves.length - 1
   const current = Math.min(turned, maxTurn)
+
+  useLayoutEffect(() => {
+    if (!move || reduced || move.fast) return
+    const leaf = dialog.current?.querySelector<HTMLElement>('.leaf.is-flipping:not(.is-cover)')
+    if (!leaf) return
+    return curlPaper(leaf, leaf.querySelector<HTMLElement>('.leaf-front')!, {
+      duration: flipMs, reverse: move.to < move.from, back: leaf.querySelector<HTMLElement>('.leaf-back') ?? undefined,
+    })
+  }, [move, reduced, spread])
 
   const turnedRef = useRef(0)
   const moveTo = useCallback((to: number, fast = false) => {

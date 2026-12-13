@@ -1,3 +1,4 @@
+import { curlPaper } from './paperCurl'
 import { Component, createRef, type ReactNode } from 'react'
 
 interface Props {
@@ -11,11 +12,13 @@ interface Props {
 // sheet is interactive, even during a turn or a rapid sequence of tab changes.
 export class PageTurn extends Component<Props> {
   private surface = createRef<HTMLDivElement>()
-  private leaf?: HTMLElement
+  private cancel?: () => void
+
+  componentWillUnmount() { this.cancel?.() }
 
   getSnapshotBeforeUpdate(previous: Props) {
     if (previous.page === this.props.page) return null
-    this.leaf?.remove()
+    this.cancel?.()
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
     const surface = this.surface.current!
     const leaf = surface.cloneNode(true) as HTMLElement
@@ -30,26 +33,15 @@ export class PageTurn extends Component<Props> {
   componentDidUpdate(previous: Props, _: unknown, snapshot: { leaf: HTMLElement; scroll: number } | null) {
     if (!snapshot) return
     const { leaf, scroll } = snapshot
-    this.leaf = leaf
-    this.surface.current!.append(leaf)
-    const article = leaf.querySelector('.article-scroll')
-    if (article) article.scrollTop = scroll
-    const forward = this.props.position >= previous.position
+    const surface = this.surface.current!
+    surface.append(leaf)
     const calendar = this.props.calendar
-    leaf.style.transformOrigin = calendar ? (forward ? 'top' : 'bottom') : (forward ? 'left' : 'right')
-    const axis = calendar ? 'X' : 'Y'
-    const sign = (calendar ? 1 : -1) * (forward ? 1 : -1)
-    const tilt = (degrees: number) => `perspective(2450px) rotate${axis}(${degrees * sign}deg)`
-    const animation = leaf.animate([
-      { transform: tilt(0), opacity: 1 },
-      { transform: tilt(36), opacity: 1, offset: .44 },
-      { transform: tilt(82), opacity: 1, offset: .85 },
-      { transform: tilt(94), opacity: 0 },
-    ], { duration: calendar ? 380 : 570, easing: 'cubic-bezier(.38,.02,.29,1)', fill: 'forwards' })
-    animation.onfinish = () => {
-      leaf.remove()
-      if (this.leaf === leaf) this.leaf = undefined
-    }
+    const duration = calendar ? 490 : 660
+    const stop = curlPaper(leaf, leaf, {
+      duration, vertical: calendar, reverse: this.props.position < previous.position, scroll,
+    })
+    const timer = window.setTimeout(() => leaf.remove(), duration + 10)
+    this.cancel = () => { clearTimeout(timer); stop(); leaf.remove() }
   }
 
   render() {

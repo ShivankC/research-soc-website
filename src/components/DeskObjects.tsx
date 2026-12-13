@@ -51,7 +51,7 @@ function Panel({ id, title, children, trigger }: { id: PanelId; title: string; c
   useEffect(() => {
     closeButton.current?.focus({ preventScroll: true })
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return
+      if (closeButton.current?.closest('[inert]') || event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return
       close()
       trigger.current?.focus({ preventScroll: true })
     }
@@ -79,12 +79,15 @@ function Folder({ item, onRead }: { item: typeof departments[number]; onRead: (i
   return (
     <Collapsible.Root className={`folder-object folder-${item.id}`} open={active} onOpenChange={() => toggle(item.id)}>
       <Collapsible.Trigger ref={trigger} className="folder-cover">
-        <span className="folder-label">
-          <Icon className="division-mark" weight="duotone" size={29} />
-          <span>{item.name}</span>
+        <span className="folder-lining" aria-hidden="true"><i /><i /></span>
+        <span className="folder-flap">
+          <span className="folder-label">
+            <Icon className="division-mark" weight="duotone" size={29} />
+            <span>{item.name}</span>
+          </span>
         </span>
       </Collapsible.Trigger>
-      <Collapsible.Content>
+      <Collapsible.Content className="file-contents" inert={!active}>
         <Panel id={item.id} title={item.name} trigger={trigger}>
           <ul className="folder-articles">
             {articles.filter((article) => article.department === item.id).map((article) => (

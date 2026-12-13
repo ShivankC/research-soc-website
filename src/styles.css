@@ -429,9 +429,9 @@ svg { flex: none; vertical-align: middle; }
   padding: 12px 18px 12px; border: 1px solid var(--paper-line); border-bottom: 0; border-radius: 3px 3px 0 0;
   background-color: var(--paper); background-image: var(--texture), radial-gradient(ellipse at 40% 20%, var(--paper-light), var(--paper-edge) 140%);
   box-shadow: 0 -10px 26px var(--shadow-soft);
-  animation: comments-rise .28s cubic-bezier(.22, .9, .3, 1) both;
+  transform-origin: bottom; animation: comments-rise .48s cubic-bezier(.22, .9, .3, 1) both;
 }
-@keyframes comments-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes comments-rise { from { opacity: 0; transform: perspective(1000px) rotateX(-71deg) translateY(12px); } to { opacity: 1; transform: none; } }
 .comments-drawer-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--paper-line); }
 .comments-drawer h2 { color: var(--muted); font: 640 10px/1.2 var(--font-label); letter-spacing: .14em; text-transform: uppercase; }
 .comments-drawer h2 .comments-count { margin-left: 3px; }
