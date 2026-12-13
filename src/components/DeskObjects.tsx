@@ -1,26 +1,26 @@
-import { PlantIcon } from '@phosphor-icons/react/dist/csr/Plant'
-import { AtomIcon } from '@phosphor-icons/react/dist/csr/Atom'
-import { CircuitryIcon } from '@phosphor-icons/react/dist/csr/Circuitry'
-import { BankIcon } from '@phosphor-icons/react/dist/csr/Bank'
+import { Calendar as DateGrid, AnimatedList, dayKey } from './ui/Almanac'
+import { lazy, Suspense } from 'react'
+import gsap from 'gsap'
 import { BookBookmarkIcon } from '@phosphor-icons/react/dist/csr/BookBookmark'
 import * as Collapsible from '@radix-ui/react-collapsible'
 import { PageTurn } from './PageTurn'
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { articles, departments, events, eventTypes, type PanelId } from '../content'
 import { notesTab, useDesk } from '../store'
 import { YearbookBook } from './YearbookBook'
 
-const folderIcons = { Sprout: PlantIcon, Atom: AtomIcon, Cpu: CircuitryIcon, BookOpen: BankIcon }
+const Landscape = lazy(() => import('./ui/RangePlate'))
+
+function RangePlate({ month }: { month: number }) {
+  return <Suspense fallback={<span className="range-plate" />}><Landscape month={month} /></Suspense>
+}
+
 const demoMonth = new Date(2027, 0, 1)
 const weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 const monthFormatter = new Intl.DateTimeFormat('en-SG', { month: 'long', year: 'numeric' })
 
-function dateKey(year: number, month: number, day: number) {
-  return [year, String(month + 1).padStart(2, '0'), String(day).padStart(2, '0')].join('-')
-}
-
-function MonthGrid({ month, selected, onSelect }: { month: Date; selected?: string; onSelect?: (date: string) => void }) {
+function MonthGrid({ month }: { month: Date }) {
   const year = month.getFullYear()
   const monthIndex = month.getMonth()
   const offset = (new Date(year, monthIndex, 1).getDay() + 6) % 7
@@ -32,12 +32,9 @@ function MonthGrid({ month, selected, onSelect }: { month: Date; selected?: stri
       {Array.from({ length: offset }, (_, i) => <span key={`blank-${i}`} />)}
       {Array.from({ length: days }, (_, i) => {
         const day = i + 1
-        const key = dateKey(year, monthIndex, day)
+        const key = dayKey(new Date(year, monthIndex, day))
         const event = events.find((item) => item.date === key)
-        const className = `month-day ${event ? `event-${event.type}` : ''} ${selected === key ? 'selected-day' : ''}`
-        return onSelect
-          ? <button key={key} type="button" className={className} aria-label={`${monthFormatter.format(month)} ${day}${event ? `, ${event.label}` : ''}`} aria-pressed={selected === key} onClick={() => onSelect(key)}>{day}</button>
-          : <span className={className} key={key}>{day}</span>
+        return <span className={`month-day ${event ? 'event-' + event.type : ''}`} key={key}>{day}</span>
       })}
     </span>
   )
@@ -74,15 +71,27 @@ function Folder({ item, onRead }: { item: typeof departments[number]; onRead: (i
   const active = useDesk((state) => state.activePanel === item.id)
   const toggle = useDesk((state) => state.togglePanel)
   const trigger = useRef<HTMLButtonElement>(null)
-  const Icon = folderIcons[item.icon]
+  const index = departments.indexOf(item) + 1
+  useLayoutEffect(() => {
+    const cover = trigger.current!
+    const ctx = gsap.context(() => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      gsap.to('.folder-flap', { rotationX: active ? -108 : 0, duration: .64,
+        delay: active ? 0 : .1, ease: 'power3.inOut', overwrite: true })
+      gsap.to('.folder-lining i', { yPercent: active ? -12 : 0, stagger: .055,
+        duration: .46, ease: 'power2.out', delay: active ? .19 : 0 })
+    }, cover)
+    return () => ctx.kill(false)
+  }, [active])
 
   return (
     <Collapsible.Root className={`folder-object folder-${item.id}`} open={active} onOpenChange={() => toggle(item.id)}>
       <Collapsible.Trigger ref={trigger} className="folder-cover">
+        <span aria-hidden="true" className="file-index">0{index}</span>
         <span className="folder-lining" aria-hidden="true"><i /><i /></span>
         <span className="folder-flap">
           <span className="folder-label">
-            <Icon className="division-mark" weight="duotone" size={29} />
+            <i className="file-stud" aria-hidden="true" />
             <span>{item.name}</span>
           </span>
         </span>
@@ -123,11 +132,11 @@ export function Calendar() {
   const trigger = useRef<HTMLButtonElement>(null)
   const [month, setMonth] = useState(demoMonth)
   const [selected, setSelected] = useState('')
-  const monthPrefix = dateKey(month.getFullYear(), month.getMonth(), 1).slice(0, 7)
+  const monthPrefix = dayKey(month).slice(0, 7)
   const monthEvents = events.filter((event) => event.date.startsWith(monthPrefix) && (!selected || selected === event.date))
 
-  function changeMonth(offset: number) {
-    setMonth(new Date(month.getFullYear(), month.getMonth() + offset, 1))
+  function showMonth(date: Date) {
+    setMonth(date)
     setSelected('')
   }
 
@@ -135,26 +144,39 @@ export function Calendar() {
     <div className="calendar-object">
       <button ref={trigger} type="button" className="calendar-cover" aria-label="Calendar" aria-expanded={active} aria-controls={active ? 'panel-calendar' : undefined} onClick={() => toggle('calendar')}>
         <span className="calendar-binding" aria-hidden="true"><i /><i /><i /><i /></span>
-        <span className="calendar-cover-title"><CalendarDays size={13} /><span><span className="calendar-prefix">Society </span>Calendar</span><ArrowUpRight size={13} /></span>
+        <RangePlate month={month.getMonth()} />
+        <span className="calendar-cover-title"><span><span className="calendar-prefix">Society </span>Calendar</span><ArrowUpRight size={13} /></span>
         <span className="calendar-cover-content" aria-hidden="true">
-          <span className="calendar-month">{monthFormatter.format(demoMonth)}</span>
-          <MonthGrid month={demoMonth} />
+          <span className="calendar-month">{monthFormatter.format(month)}</span>
+          <MonthGrid month={month} />
         </span>
       </button>
       {active && (
         <Panel id="calendar" title="Society calendar" trigger={trigger}>
+          <RangePlate month={month.getMonth()} />
           <div className="month-nav">
-            <button className="icon-button" type="button" aria-label="Previous month" onClick={() => changeMonth(-1)}><ChevronLeft size={18} /></button>
+            <button className="icon-button" type="button" aria-label="Previous month" onClick={() => showMonth(new Date(month.getFullYear(), month.getMonth()-1, 1))}><ChevronLeft size={18} /></button>
             <strong aria-live="polite">{monthFormatter.format(month)}</strong>
-            <button className="icon-button" type="button" aria-label="Next month" onClick={() => changeMonth(1)}><ChevronRight size={18} /></button>
+            <button className="icon-button" type="button" aria-label="Next month" onClick={() => showMonth(new Date(month.getFullYear(), month.getMonth()+1, 1))}><ChevronRight size={18} /></button>
           </div>
           <PageTurn calendar page={monthPrefix} position={month.getTime()}>
-            <MonthGrid month={month} selected={selected} onSelect={(date) => setSelected((current) => current === date ? '' : date)} />
+            <DateGrid mode="single" month={month} onMonthChange={showMonth}
+              selected={selected ? new Date(selected + 'T12:00:00') : undefined}
+              onSelect={date => setSelected(date ? dayKey(date) : '')} />
           </PageTurn>
-          <ul className="event-list" aria-label="Demo events" aria-live="polite">
-            {monthEvents.map((event) => <li key={event.date}><span className={`event-date event-${event.type}`}>{Number(event.date.slice(-2))}</span><div><strong>{event.label}</strong><small>{eventTypes[event.type]} · {event.detail}</small></div></li>)}
-            {!monthEvents.length && <li>{selected ? 'No demo events on this date.' : 'No demo events this month.'}</li>}
-          </ul>
+          <AnimatedList>
+            {monthEvents.map(event => (
+              <div className="agenda-entry" key={event.date}>
+                <span className={`event-date event-${event.type}`}>{event.date.slice(-2)}</span>
+                <div><strong>{event.label}</strong><small>{eventTypes[event.type]} · {event.detail}</small></div>
+              </div>
+            ))}
+            {!monthEvents.length && <span key="empty">{selected ? 'No events on this date.' : 'No events this month.'}</span>}
+          </AnimatedList>
+          {month.getTime() !== demoMonth.getTime() || selected ?
+            <button type="button" className="text-button reset-month" onClick={() => showMonth(selected ? month : demoMonth)}>
+              {selected ? 'Show all dates' : 'January 2027'}
+            </button> : null}
           <button className="text-button" type="button" onClick={() => { open(notesTab); requestAnimationFrame(() => document.getElementById('notes-field')?.focus({ preventScroll: window.innerWidth > 600 })) }}>Write notes <ArrowUpRight size={14} /></button>
         </Panel>
       )}

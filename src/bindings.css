@@ -43,33 +43,13 @@
 }
 .tool-tip-arrow { fill: var(--enamel); }
 
-/* Four cloth folders with a turned-in edge and a stamped device. */
+/* Department index colours. */
 .folder-life { --folder-color: #6c2020; }
 .folder-physical { --folder-color: #4a1017; }
 .folder-computing { --folder-color: #38101c; }
 .folder-humanities { --folder-color: #782e32; }
-.folder-stack { gap: 17px; }
 .folders-heading { padding-bottom: 23px; gap: 12px; }
 .folders-heading::after { content: ''; height: 1px; background: var(--edge); flex: 1; }
-.folder-cover {
-  min-height: 78px; padding: 9px 12px;
-  background: var(--binding), var(--folder-color);
-  border-radius: 1px 4px 4px 2px; border: 1px solid #310b0d99;
-  box-shadow: inset 0 1px #fff0c536, inset 0 -3px #20070744, 0 2px #d6b98b, 0 4px #441516, 2px 8px 12px #421c1238;
-  color: #fff1ce;
-}
-.folder-cover::before {
-  display: block; left: -1px; top: -9px; height: 9px; width: 43%;
-  background: linear-gradient(180deg, #ffdaad36, transparent), var(--folder-color);
-  border-top: 1px solid var(--edge);
-}
-.folder-cover::after {
-  display: block; inset: 5px; border: 1px solid #daa963ba;
-  outline: 1px solid #e7b66738; outline-offset: 2px; opacity: 1;
-}
-.folder-label { padding: 6px 3px; gap: 12px; color: inherit; text-shadow: 0 1px 2px #140303; text-wrap: balance; }
-.division-mark { color: var(--gilt); filter: drop-shadow(0 1px 1px #260705); }
-.folder-cover[aria-expanded=true] { border-color: var(--edge); box-shadow: 0 3px var(--edge), 0 8px 18px var(--shadow-close); }
 .yearbook-cover {
   background: linear-gradient(90deg,#1a030559 0,transparent 6%,#15020577 8%,transparent 10%), var(--binding), #470f14;
   color: var(--gilt); border-radius: 2px 4px 4px 2px; box-shadow: var(--leaf-edge), 3px 10px 14px var(--shadow-close);
@@ -112,8 +92,6 @@
 .folder-articles small { font: italic 500 16px/1.25 var(--font-reading); }
 .folder-articles button:hover { text-decoration: none; }
 .folder-articles button:hover svg { translate: 2px -2px; }
-.panel-calendar .month-day { border-radius: 45%; min-height: 29px; font-size: 16px; }
-.panel-calendar .selected-day { background: var(--burgundy); color: var(--gilt); }
 .contact-dialog::backdrop { background: #200706a6; backdrop-filter: blur(4px); }
 .contact-content { padding: 30px; }
 .contact-form { gap: 15px; }
@@ -137,21 +115,12 @@
 
 @media (max-width: 920px) {
   .desk-stage { padding-top: 31px; row-gap: 21px; }
-  .folder-stack { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(6px,1.65vw,15px); }
-  .folder-cover { width: 100%; padding: 8px 4px; min-height: 93px; }
-  .folder-label {
-    display: grid; justify-items: center; align-content: center; text-align: center;
-    font: 650 clamp(13px,3.7vw,20px)/1.03 var(--font-display); letter-spacing: -.02em;
-    padding: 2px; gap: 6px; margin: 0;
-  }
-  .folder-label svg { display: block; width: 27px; height: 27px; }
-  .folder-life .folder-label span { max-width: 4.1em; }
-  .folder-label span { display: grid; align-items: center; min-height: 2.1em; max-width: 5.1em; justify-self: center; }
+  .folder-stack { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 26px 13px; }
+  .folder-cover { width: 100%; }
   .right-side { gap: 12px; }
   .calendar-cover, .yearbook-cover { min-height: 54px; }
   .calendar-cover { border: 0; width: 89px; }
   .calendar-cover-title { height: 100%; background: transparent; color: var(--enamel); padding: 10px 3px 4px; flex-direction: column; gap: 2px; }
-  .calendar-cover-title svg:first-child { width: 17px; height: 17px; }
   .calendar-prefix { display: none; }
   .calendar-binding { left: 6%; right: 6%; top: -4px; }
   .calendar-binding i { border-width: 1px; height: 10px; width: 5px; }
@@ -162,7 +131,6 @@
   .yearbook-cover-title { font: 550 15px/1 var(--font-reading); letter-spacing: 0; }
   .desk-pen { width: min(255px,100% - 208px); }
   .folders-side .desk-panel, .right-side .desk-panel { top: 132px; width: min(100%, 380px); }
-  .right-side .panel-calendar { top: 200px; }
   .desk-stage:has(.panel-calendar) .desk-pen { z-index: 1; }
 }
 @media (max-width: 760px) {
@@ -178,7 +146,6 @@
   .header-seal { width: 43px; }
   .desk-stage { padding-top: 26px; row-gap: 18px; }
   .folders-side .desk-panel, .right-side .desk-panel { margin-inline: auto; right: 0; left: 0; }
-  .right-side .panel-calendar { max-height: clamp(310px, 100svh - 290px, 600px); }
   .calendar-open:has(.notes-page) .right-side {
     display: grid; grid-template-columns: auto 1fr; align-items: start;
   }
@@ -190,13 +157,9 @@
   .tab-open, .new-note-tab { padding: 8px 10px; gap: 5px; }
   .paper-button { padding: 10px 12px; font-size: 15px; gap: 7px; }
   .article-pagination .text-button, .paper-bottom .text-button { font-size: 14px; }
-  .folder-cover::after { inset: 4px; }
-  .folder-cover::before { top: -7px; height: 7px; width: 58%; }
 }
 @media (max-width: 380px) {
   .desk-stage { width: calc(100% - 22px); }
-  .folder-label { font-size: 13px; letter-spacing: -.033em; }
-  .folder-cover { padding-inline: 3px; }
   .calendar-cover { width: 76px; }
   .yearbook-cover { width: 88px; }
   .desk-pen { width: calc(100% - 183px); }
@@ -207,14 +170,11 @@
 }
 @media (max-width: 350px) {
   .wordmark .header-title { font-size: 18px; max-width: 7em; }
-  .folder-label { font-size: 12px; }
-  .folder-cover::after { inset: 3px; }
   .desk-stage { width: calc(100% - 18px); }
   .featured .paper-button { font-size: 14px; padding-inline: 9px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .division-mark, .folder-articles button svg { transition: transform .32s, translate .32s; }
-  .folder-cover:is(:hover, :focus-visible) .division-mark { transform: translateY(-2px) scale(1.09); }
+  .folder-articles button svg { transition: transform .32s, translate .32s; }
   .tool-tip { animation: appear .15s; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -286,15 +246,10 @@
   from { transform: perspective(900px) rotateX(-74deg); opacity: 0; transform-origin: top; }
 }
 @media (max-width: 920px) {
-  .folder-flap { padding: 8px 3px; }
   .folder-flap::before { inset: 4px; }
   .folders-side .desk-panel { top: 152px; width: min(96%, 360px); margin-inline: auto; left: 0; right: 0; }
   .folder-cover[aria-expanded=true] .folder-flap { transform: rotateX(-102deg); }
   .folders-side .panel-heading, .folders-side .desk-panel li { animation-name: extract-down; }
-  .folder-life { --start: -39%; }
-  .folder-physical { --start: -13%; }
-  .folder-computing { --start: 13%; }
-  .folder-humanities { --start: 39%; }
 }
 @keyframes extract-down {
   from { translate: var(--start) -125px; scale: .23; opacity: 0; rotate: 6deg; }
@@ -306,7 +261,6 @@
 .blank-verso { background: var(--texture), var(--paper); transform: rotateY(180deg); }
 @media (min-width: 921px) {
   .folder-object { transition: translate .5s ease; }
-  .folder-object[data-state=open] ~ .folder-object { translate: 0 42px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .file-contents[data-state=closed] { animation: store-files .31s ease-in both; }
@@ -314,7 +268,6 @@
     animation: return-files .31s ease-in both;
   }
   .file-contents[data-state=closed] .desk-panel :is(li,.panel-heading) { animation: none; }
-  .folder-cover[aria-expanded=false] .folder-flap { transition-delay: .12s; }
 }
 @keyframes store-files { to { opacity: 0; } }
 @keyframes return-files { to { translate: calc(100% + 60px) 0; scale: .38; } }
@@ -328,11 +281,166 @@
 .book-seal { width: 34cqw; aspect-ratio: 1; clip-path: circle(49.7%); }
 .leaf.is-cover .leaf-front { background: var(--binding), var(--enamel); color: var(--gilt); }
 .book-cover-art::before { opacity: .8; outline: 1px solid #d5af6977; outline-offset: 4px; }
-.panel-calendar .month-nav {
-  margin-top: 15px; padding: 3px 7px; background: var(--binding), var(--burgundy); color: var(--gilt);
-}
 .panel-calendar .month-nav :is(strong,button) { color: inherit; }
 .panel-calendar .month-nav button { border: none; }
 .panel-calendar .month-leaf { border-bottom: 3px double var(--paper-line); padding-block: 4px; }
-.panel-calendar .curl-print { padding-block: 4px; }
 .comments-drawer h2 { font: 630 23px var(--font-display); color: var(--burgundy); letter-spacing: normal; text-transform: none; }
+
+/* Cut stock, exposed leaves, press studs and cloth tabs. */
+@media (min-width: 921px) { .folder-stack { gap: 36px; } }
+.folders-heading { padding-bottom: 42px; }
+.folder-object { --stock: #d6ad71; --tab-left: 4%; }
+.folder-physical { --stock: #c99c62; --tab-left: 28%; }
+.folder-computing { --stock: #d8b880; --tab-left: 50%; }
+.folder-humanities { --stock: #e0bc82; --tab-left: 71%; }
+.folder-cover, .folder-cover[aria-expanded=true] {
+  min-height: 111px; border: 1px solid #91653c; border-radius: 3px 6px 3px 3px;
+  background: var(--texture), linear-gradient(#a97741, var(--stock));
+  box-shadow: 0 2px #92663c, 0 5px 4px #3b180c35, 3px 11px 14px #381b1238;
+  overflow: visible;
+}
+.folder-cover::before { content: none; }
+.file-index {
+  position: absolute; top: -19px; left: var(--tab-left); width: 25%; height: 23px;
+  color: var(--paper-light); background: var(--binding), var(--folder-color);
+  border-radius: 4px 4px 0 0; font: 600 13px/20px var(--font-reading);
+  font-variant-numeric: lining-nums; letter-spacing: .12em;
+  clip-path: polygon(7% 0,89% 0,100% 100%,0 100%);
+}
+.folder-lining { overflow: visible; inset: 0 3%; }
+.folder-lining i, .folder-lining i + i {
+  inset: 3px 2% 3px; transform: rotate(2deg); border-radius: 1px;
+  background: var(--texture), #f3e6cc; box-shadow: 0 -1px 2px #3d200b59;
+}
+.folder-lining i + i {
+  inset: 7px 4% 3px; transform: rotate(-2deg);
+  background: repeating-linear-gradient(transparent 0 6px,#aa9f88 7px,transparent 8px) center / 85% 85% no-repeat, var(--texture), #fff9e9;
+}
+.folder-cover .folder-flap {
+  margin-top: 17px; transition: none; padding: 10px 7%; align-content: center;
+  background: var(--texture), linear-gradient(168deg,#fff1bf70,transparent 70%,#60371521), var(--stock);
+  border-radius: 4px 4px 2px 2px; border-top: 1px solid #fff1c6;
+  box-shadow: 0 -2px 4px #47270635, inset 0 -4px #67431d18, inset 0 -5px #fff1ca66;
+}
+.folder-flap::before {
+  inset: auto 0 7px; height: 2px; border: none; outline: none;
+  border-block: 1px solid #67421a45;
+}
+.folder-flap::after { background: linear-gradient(#83522c66, transparent),var(--texture),var(--stock); box-shadow:none; }
+.folder-label {
+  display: flex; gap: 12px; padding: 0; margin: 0; justify-content: flex-start;
+  text-align: left; text-wrap: balance; color: #3e2219; text-shadow: none;
+}
+.folder-label span {
+  flex: 1; background: var(--texture), #f6e7c8; font: 600 clamp(17px,1.62vw,23px)/1 var(--font-reading);
+  border-left: 4px solid var(--folder-color); box-shadow: 0 1px 2px #5e392456;
+  padding: 7px 8px; transform: rotate(-1.6deg);
+}
+.folder-physical .folder-label span, .folder-humanities .folder-label span { transform: rotate(1.2deg); }
+.file-stud {
+  width: 19px; aspect-ratio: 1; flex: none; border-radius: 50%; position: relative;
+  background: radial-gradient(circle at 48% 50%,#52250f 0 10%,#edc78c 13%,#825120 26%,#c29756 31%,#563616 38%,#872a27 41%,#621b17 66%,#3b180e 69%);
+  box-shadow: 1px 2px 3px #45220986;
+}
+.file-stud::after {
+  content: ''; position: absolute; width: 4px; height: 32px; top: -29px; left: 7px;
+  border-inline: 1px solid #75311d; transform: rotate(-4deg);
+}
+.file-contents .folder-articles li { padding-left: 29px; }
+.file-contents .folder-articles li::before {
+  position: absolute; content: ''; inset: 0 auto 0 17px; border-left: 1px solid #b566565c;
+}
+.file-contents .folder-articles button { color: var(--ink); }
+@media (min-width:921px) {
+  .folder-object[data-state=open] ~ .folder-object { translate: 0 30px; }
+}
+@media (max-width:920px) {
+  .desk-stage { padding-top: 39px; }
+  .folder-cover, .folder-cover[aria-expanded=true] { min-height: 76px; transform: rotate(-1.5deg); }
+  .folder-physical .folder-cover, .folder-humanities .folder-cover { transform: rotate(1.5deg); }
+  .folder-cover .folder-flap { margin-top: 12px; padding: 7px 6% 11px; }
+  .folder-label { gap: 7px; }
+  .folder-label span, .folder-life .folder-label span {
+    max-width: none; min-height: 0; display: block; font-size: clamp(15px,4.35vw,20px); padding: 5px;
+  }
+  .file-stud { width: 14px; }
+  .file-stud::after { height: 20px; top: -17px; left: 5px; }
+  .file-index { top: -15px; font: 600 12px/17px var(--font-reading); }
+  .folder-life, .folder-computing { --start: -25%; }
+  .folder-physical, .folder-humanities { --start: 25%; }
+  .folder-life, .folder-physical { --file-y: 148px; }
+  .folder-computing, .folder-humanities { --file-y: 248px; }
+  .folders-side .desk-panel { top: var(--file-y); }
+}
+@media (max-width:350px) {
+  .folder-stack { column-gap: 8px; }
+  .folder-label span, .folder-life .folder-label span { font-size: 14px; }
+}
+
+/* A monthly engraved plate above a tear-off pad. */
+.range-plate { display: block; width: 100%; height: 76px; pointer-events: none; }
+.calendar-cover { background: #fff9eb; }
+.calendar-cover .range-plate { height: 58px; }
+.calendar-cover-title { position: absolute; top: 11px; left: 7%; padding: 0; text-align: left; background: transparent; color: var(--enamel); }
+.calendar-cover-title svg { display: none; }
+.calendar-binding { z-index: 1; }
+.right-side .panel-calendar {
+  padding: 0 0 12px; border: 1px solid #81553288; background: var(--texture), #fff9ea;
+  box-shadow: var(--leaf-edge), 0 16px 28px #37210e42;
+  scrollbar-width: thin; scrollbar-color: var(--brass) transparent;
+}
+.panel-calendar .panel-heading {
+  position: relative; z-index: 1; padding: 9px 15px; border: none;
+  background: var(--texture), var(--enamel);
+}
+.panel-calendar .panel-heading h2 { font: 500 17px/1.1 var(--font-reading); color: var(--gilt); }
+.panel-calendar .panel-close { color: var(--gilt); width: 28px; height: 28px; }
+.panel-calendar .range-plate { height: 106px; }
+.panel-calendar .month-nav { position: absolute; top: 57px; left: 16px; margin: 0; padding: 0; background: none; color: var(--enamel); gap: 0; }
+.panel-calendar .month-nav strong { order: -1; font: 650 29px/1 var(--font-display); letter-spacing: -.04em; margin-right: 5px; }
+.panel-calendar .month-nav button:hover { color: var(--paper-light); }
+.panel-calendar .month-leaf { padding: 8px 15px; background: var(--texture), var(--paper-light); }
+.panel-calendar .curl-print { padding: 8px 15px; }
+.almanac .rdp-month_caption { display:none; }
+.almanac table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.almanac th { color: var(--maroon); font: 600 11px var(--font-label); padding-block: 3px; }
+.almanac td { padding: 0; border-top: 1px solid #ad86562b; }
+.almanac button {
+  border: none; display: grid; place-items: center; background: none; margin: auto;
+  color: var(--ink); width: 32px; height: 32px; position: relative;
+  font: 520 17px/1 var(--font-reading); font-variant-numeric: lining-nums;
+}
+.almanac button[data-event]::before {
+  position: absolute; inset: 3px 0; content: ''; border: 1.6px solid var(--wine);
+  border-radius: 60% 45% 53% 40%; transform: rotate(-12deg);
+}
+.almanac button[data-event=workshop]::before { border-color: var(--olive); transform: rotate(8deg); }
+.almanac button[data-event=deadline]::before { border-color: var(--edge); background: #e8b02536; }
+.almanac button:hover, .almanac button[data-selected-single=true] { color: var(--paper); border-radius: 50%; background: var(--burgundy); }
+.panel-calendar .event-list { position: relative; gap: 0; margin: 0 16px 6px; }
+.agenda-entry { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+.event-list li + li { border-top: 1px dotted var(--paper-line); }
+.agenda-entry .event-date { font: 600 24px/1 var(--font-display); width: 35px; height: 37px; border-radius: 50%; }
+.agenda-entry strong { font: 630 18px var(--font-reading); }
+.agenda-entry small { font: 450 14px/1.14 var(--font-reading); }
+.panel-calendar .text-button { margin-inline-start: 17px; }
+@media(max-width:920px) {
+  .calendar-cover .range-plate { height: 54px; }
+  .calendar-cover-title { top: 5px; left: 0; right: 0; height: 22px; min-height: 22px; padding: 0; font-weight: 650; }
+}
+
+@media(min-width:921px) {
+  .folder-humanities .desk-panel, .folder-computing .desk-panel { top: auto; bottom: 0; }
+  .right-side .panel-calendar { top: -82px; max-height: min(680px, 100svh - 144px); }
+  .calendar-cover .range-plate { height: 76px; }
+}
+@media(max-width:920px) {
+  .right-side .panel-calendar { top: 10px; inset-inline: 0; margin-inline: auto; max-height: min(730px, 100svh - 100px); }
+  .desk-stage.calendar-open:not(:has(.notes-page)) .right-side { z-index: 8; }
+  .calendar-cover .range-plate { height: 54px; }
+}
+.panel-calendar .month-nav { top: 55px; }
+.panel-calendar .month-nav strong { font-size: clamp(22px, 6.65vw, 27px); }
+.panel-calendar .month-nav button { width: 28px; }
+.calendar-cover-title { top: 6px; }
+.panel-calendar .month-nav strong, .calendar-cover-title { text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper-light); }
