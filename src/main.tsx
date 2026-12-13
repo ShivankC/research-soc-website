@@ -1,3 +1,7 @@
+import '@astryxdesign/core/reset.css'
+import '@astryxdesign/core/astryx.css'
+import { Theme } from '@astryxdesign/core/theme'
+import { themes, defaultThemeSlug } from './astryx-themes'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/cormorant-garamond'
@@ -16,6 +20,6 @@ import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Theme theme={themes[defaultThemeSlug]}><App /></Theme>
   </StrictMode>,
 )

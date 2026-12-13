@@ -46,11 +46,11 @@
 .article-pagination { position:sticky; bottom:0; background:var(--texture),var(--paper-light); }
 .notes-page { position:relative; min-width:0; padding-block:25px; }
 .notes-page::before { content:''; position:absolute; top:-4px; right:9%; width:22px; height:63px; background:linear-gradient(90deg,#3f080d,#83232c,#540810); clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%); }
-.journal-head,.journal-foot,.ink-bar,.notes-page button { display:flex; align-items:center; gap:7px; }
+.journal-head,.journal-foot,.ink-bar,.notes-page :where(.ink-bar button,.journal-foot button:not(:last-child)) { display:flex; align-items:center; gap:7px; }
 .journal-head { justify-content:space-between; padding-right:15%; }
-.notes-page button { border:0; background:transparent; color:var(--burgundy); font:550 16px var(--font-reading); padding:4px; }
-.notes-page button:disabled { opacity:.28; }
-.notes-page button:enabled:hover { color:var(--edge); }
+.notes-page :where(.ink-bar button,.journal-foot button:not(:last-child)) { border:0; background:transparent; color:var(--burgundy); font:550 16px var(--font-reading); padding:4px; }
+.notes-page :where(.ink-bar button,.journal-foot button:not(:last-child)):disabled { opacity:.28; }
+.notes-page :where(.ink-bar button,.journal-foot button:not(:last-child)):enabled:hover { color:var(--edge); }
 .journal-title { display:block; margin-top:22px; width:100%; background:none; border:none; font:650 clamp(36px,4vw,58px)/1.1 var(--font-display); letter-spacing:-.045em; padding:0; color:var(--enamel); }
 .journal-title::placeholder { color:var(--burgundy); opacity:.94; }
 .ink-bar { margin:12px 0 25px; font:italic 16px var(--font-reading); color:var(--muted); }
@@ -76,13 +76,13 @@
   .comments-strip { padding-inline:32px; }
   .comments-toggle { font-size:13px; }
   .article-pagination { font-size:12px; }
-  .journal-foot,.notes-page button { font-size:14px; }
+  .journal-foot,.notes-page :where(.ink-bar button,.journal-foot button:not(:last-child)) { font-size:14px; }
   .ink-bar { gap:3px; }
   .article-sheet h1 { font-size:35px; }
   .article-body { font-size:18px; }
 }
 .journal-head { justify-content:start; }
-.journal-head span { margin-right:auto; }
+.journal-head>span { margin-right:auto; }
 .journal-watermark { position:absolute; pointer-events:none; width:41%; bottom:15%; right:7%; opacity:.14; mix-blend-mode:multiply; }
 .hand-fold .page-corner { visibility:hidden; }
 .hand-fold .leaf-face { backface-visibility:visible; }

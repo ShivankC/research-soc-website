@@ -6,11 +6,7 @@
 .writing-pen.writing { opacity:1; transition:transform 90ms ease-out,opacity .09s; }
 .ink-active .desk-pen { opacity:0; pointer-events:none; }
 .notes-page .ink-bar { margin-bottom:12px; }
-.editor-tools {display:flex;align-items:center;gap:3px;border-block:1px solid var(--paper-line);padding:5px 0;margin-bottom:12px;}
-.editor-tools button {justify-content:center;min-width:0;width:35px;height:32px;border-radius:3px;}
-.editor-tools button:nth-last-child(2) {margin-left:auto}
-.editor-tools button[aria-pressed=true] {background:var(--burgundy);color:var(--gilt)}
-.editor-tools button:hover:enabled {background:var(--paper-edge);color:var(--enamel);}
+.editor-tools {border-block:1px solid var(--paper-line);padding:5px 0;margin-bottom:12px;}
 .writing-area { flex:1; position:relative; min-height:310px; }
 .writing-area .tiptap {
   position:absolute;inset:0;overflow:auto;overflow-wrap:anywhere;padding:0 10px 0 24px;
@@ -26,11 +22,7 @@
 .article-body { white-space:pre-line; }
 .article-page .article-pagination { margin:0 0 6px; padding:5px 22px; background:transparent; }
 .article-page .page-corner {max-width:46px;}
-.reader-bar,.reader-bar button,.reading-room button,.reading-room header,.margin-heading {display:flex;align-items:center;gap:8px}
-.reader-bar {justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--paper-line)}
-.reader-bar button,.reading-room button {background:none;padding:6px;color:var(--burgundy);border:0;font:570 16px var(--font-reading)}
-.reader-bar button:first-child,.reading-room .end-discussion,.margin-panel form>button {background:var(--burgundy);color:var(--paper-light);padding:8px 12px;border-radius:3px}
-.reader-bar button:hover,.reading-room button:hover {text-decoration:underline;text-underline-offset:4px;}
+.reader-bar {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--paper-line)}
 body:has(.reading-room[open]) {overflow:hidden}
 .reading-room[open] {
   position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
@@ -38,26 +30,21 @@ body:has(.reading-room[open]) {overflow:hidden}
   margin:0;padding:0;border:none;background:var(--texture),#faf5e9;color:var(--ink);overflow:hidden;
 }
 .reading-room header {
-  position:relative;grid-column:1/-1;background:var(--texture),var(--enamel);color:var(--gilt);
+  position:relative;grid-column:1/-1;background:var(--texture),var(--paper-light);color:var(--burgundy);
   padding:12px clamp(12px,4vw,80px);gap:10px;box-shadow:0 3px 8px var(--shadow-close)
 }
 .reading-room header strong {flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 24px var(--font-display);}
-.reading-room header button {color:inherit;min-height:40px;padding-inline:10px}
-.reading-room header button:focus-visible {outline-color:var(--gilt)}
-.reading-room header button[aria-pressed=true] {background:#ffffff20}
 .reading-room header i {height:3px;position:absolute;left:0;bottom:0;background:var(--brass)}
 .reading-room svg:not(.field-sketch) {width:18px;height:18px}
 .reading-flow {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;}
 .manuscript {width:min(100% - 128px, 680px);margin:auto;padding:70px 0 120px;line-height:1.7}
 .issue-line {font:italic 19px var(--font-reading);color:var(--muted)}
-.manuscript h1 {font:660 clamp(46px,5.4vw,84px)/.98 var(--font-display);letter-spacing:-.046em;color:var(--oxblood);margin:16px 0;text-wrap:balance}
+.manuscript h1 {font:660 clamp(2.6rem,4.3vw,4rem)/.98 var(--font-display);letter-spacing:-.046em;color:var(--oxblood);margin:16px 0;text-wrap:balance}
 .byline {padding-bottom:28px;border-bottom:3px double var(--edge);font:500 18px var(--font-reading)}
 .manuscript h2 {font:650 1.8em/1.1 var(--font-display);margin:1.4em 0 .7em;color:var(--burgundy)}
 .passage {position:relative;margin:1em 0;text-wrap:pretty}
 .passage button {position:absolute;top:0;left:calc(100% + 14px);gap:2px;opacity:.7}
 .passage:hover button {opacity:1}
-.manuscript figure {margin:30px auto;}
-.manuscript .field-fern {width:min(88%,390px)}
 .margin-panel {
   display:flex;flex-direction:column;width:clamp(325px,30vw,440px);padding:22px;gap:20px;
   background:var(--texture),#f1e7d4;border-left:1px solid var(--paper-line);min-height:0;
@@ -65,16 +52,12 @@ body:has(.reading-room[open]) {overflow:hidden}
 .margin-heading {justify-content:space-between;border-bottom:3px double var(--edge);padding-bottom:12px}
 .margin-heading h2 {color:var(--burgundy);font:650 32px var(--font-display)}
 .margin-panel nav,.thread {overflow:auto;flex:1;overflow-wrap:anywhere}
-.margin-panel nav button {text-align:left;font-size:19px;padding:13px;width:100%}
-.margin-panel nav button[aria-current=true] {background:#e6d4b8}
 .thread small {font:italic 16px var(--font-reading);color:var(--muted)}
 .thread p {margin-top:12px;white-space:pre-wrap}
 .thread section {border-bottom:1px solid var(--edge);padding:18px 0}
 .thread section>button:last-child {margin-left:auto;}
 .margin-panel blockquote {margin:8px 0;padding:4px 12px;border-left:2px solid var(--edge);font:italic 16px/1.4 var(--font-reading);overflow:auto;max-height:110px;overflow-wrap:anywhere;}
 .margin-panel blockquote button {float:right}
-.margin-panel textarea {display:block;resize:vertical;width:100%;height:120px;max-height:26dvh;margin-bottom:12px;background:var(--paper-light);color:var(--ink);border:1px solid var(--edge);padding:10px;}
-.margin-panel form>button {margin-left:auto}
 .reading-room button:disabled {opacity:.5}
 .reading-room .quote-action {position:fixed;bottom:26px;left:50%;transform:translateX(-50%);color:var(--gilt);background:var(--enamel);padding:12px 18px;box-shadow:0 4px 14px var(--shadow-soft);white-space:nowrap;}
 @media(max-width:899px) {
@@ -83,15 +66,11 @@ body:has(.reading-room[open]) {overflow:hidden}
   .manuscript {width:auto;padding:36px 50px 110px 22px;}
   .passage button {left:calc(100% + 4px)}
   .reading-room header {padding:8px;gap:2px}
-  .reading-room header button {padding:6px}
-  .reading-room header button span {display:none}
   .reading-room header strong {font-size:0}
 }
 @media(max-width:600px){
-  .reader-bar button,.reader-bar button:first-child {font-size:14px;padding:7px 5px;gap:4px}
   .article-page .article-pagination {padding-inline:12px}
   .editor-tools {gap:0}
-  .notes-page .editor-tools button {padding:4px}
   .article-pagination .text-button {font-size:13px}
 }
 .passage button.annotated {color:var(--burgundy);background:#e6d4b8;border-radius:3px;opacity:1;}
@@ -99,5 +78,47 @@ body:has(.reading-room[open]) {overflow:hidden}
 .manuscript .passage p {overflow-wrap:anywhere;}
 @media(max-width:480px){
   .reading-room .quote-action {font-size:15px;}
-  .reading-room header button {min-width:36px;}
 }
+.reading-room {font-family:var(--font-reading)}
+.chapter-index {
+  display:flex;flex-direction:column;align-items:flex-start;gap:1.4rem;
+  padding:3rem clamp(1rem,2.6vw,3rem);overflow:auto;
+  background:var(--texture),var(--paper);border-right:thin solid var(--paper-line);
+}
+.reading-room[open]:has(.chapter-index) {grid-template-columns:clamp(15rem,22vw,21rem) minmax(0,1fr)}
+.chapter-index img {width:3.6rem;border-radius:50%;box-shadow:0 .15rem .25rem var(--shadow-close)}
+.chapter-index h2,.margin-panel h2 {font:650 2rem/1 var(--font-display);color:var(--burgundy)}
+.reading-room nav {width:100%;border-top:medium double var(--edge)}
+.reading-room nav button,.passage button {
+  display:flex;align-items:center;background:none;border:0;color:var(--muted);
+  font:500 1.15rem/1.25 var(--font-reading);padding:.4rem;
+}
+.reading-room nav button {
+  width:100%;gap:.8rem;text-align:left;padding:1rem .5rem;border-bottom:thin solid var(--paper-line);
+}
+.reading-room nav em {font-size:.86em;color:var(--burgundy)}
+.reading-room nav button:hover,.passage button:hover {background:var(--paper-edge)}
+.reading-room nav button[aria-current=true] {color:var(--burgundy);font-weight:700;box-shadow:inset .17rem 0 currentColor}
+.chapter-index small {font:italic 1.1rem var(--font-reading);color:var(--muted)}
+.frontispiece {display:flow-root;border-bottom:medium double var(--edge);padding-bottom:1.6rem}
+.frontispiece figure {float:right;width:34%;margin:0 0 0 1em;}
+.frontispiece figure :is(img,svg,.field-fern) {width:100%;max-height:14rem;object-fit:contain}
+.frontispiece .byline {border:0;padding:0}
+.margin-panel form {display:grid;gap:.8rem}
+.margin-panel textarea {max-height:26dvh}
+@media(max-width:899px){
+  .chapter-index {display:none}
+  .reading-room[open]:has(.chapter-index) {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .frontispiece figure {width:28%;margin-left:.4em}
+  .frontispiece h1 {font-size:2.2rem}
+  .editor-tools {overflow-x:auto}
+}
+.manuscript .passage p {font:inherit;user-select:text;-webkit-user-select:text}
+.manuscript {font-family:var(--font-reading)}
+.thread p {font:1.15rem/1.45 var(--font-reading)}
+.thread button,.margin-panel blockquote button {border:none;background:none;color:var(--burgundy);display:flex;align-items:center;gap:.35rem}
+/* Leave button contrast to the active Astryx theme. */
+:is(.reader-bar,.editor-tools,.reading-room header,.margin-panel form,.journal-head) button,
+.journal-foot button:last-child,.chapter-index>button {color:revert-layer}

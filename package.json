@@ -17,6 +17,9 @@
   "homepage": "https://github.com/ShivankC/research-soc-website#readme",
   "private": true,
   "dependencies": {
+    "@astryxdesign/cli": "0.7.23",
+    "@astryxdesign/core": "0.7.23",
+    "@astryxdesign/theme-chocolate": "0.7.23",
     "@fontsource-variable/caveat": "^5.3.1",
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
     "@fontsource-variable/eb-garamond": "^5.3.1",

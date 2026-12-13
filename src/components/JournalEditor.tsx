@@ -1,3 +1,6 @@
+import { Toolbar } from '@astryxdesign/core/Toolbar'
+import { IconButton } from '@astryxdesign/core/IconButton'
+import { HStack } from '@astryxdesign/core/HStack'
 import { useRef } from 'react'
 import { useEditor, EditorContent, useEditorState, type JSONContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
@@ -31,12 +34,17 @@ export default function JournalEditor({ body, rich, change, blur, autoFocus }: {
     ['Undo',Undo2,undefined,()=>editor.chain().focus().undo().run()],
     ['Redo',Redo2,undefined,()=>editor.chain().focus().redo().run()],
   ] as const
+  const tools = actions.map(([name,Icon,active,run]) => (
+    <IconButton key={name} label={name} tooltip={name} icon={<Icon size={17}/>}
+      variant={active ? 'primary' : 'ghost'} isDisabled={(name==='Undo'&&!state.undo)||(name==='Redo'&&!state.redo)}
+      onClick={run}/>
+  ))
   return <>
-    <div className="editor-tools" role="group" aria-label="Text formatting">
-      {actions.map(([name,Icon,active,run])=><button key={name} aria-label={name} title={name}
-        disabled={(name==='Undo'&&!state.undo)||(name==='Redo'&&!state.redo)}
-        aria-pressed={active} onMouseDown={e=>e.preventDefault()} onClick={run}><Icon size={17}/></button>)}
-    </div>
+    <section className="editor-tools" onMouseDown={e=>e.preventDefault()}>
+      <Toolbar label="Text formatting" size="sm" gap={0}
+        startContent={<HStack gap={0}>{tools.slice(0,6)}</HStack>}
+        endContent={<HStack gap={0}>{tools.slice(6)}</HStack>} />
+    </section>
     <EditorContent className="writing-area" editor={editor}/>
   </>
 }

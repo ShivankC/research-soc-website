@@ -1,3 +1,6 @@
+import { Button } from '@astryxdesign/core/Button'
+import { IconButton } from '@astryxdesign/core/IconButton'
+import { HStack } from '@astryxdesign/core/HStack'
 import { ReadingRoom, readDiscussion } from './ReadingRoom'
 import { lazy, Suspense } from 'react'
 import type { JSONContent } from '@tiptap/react'
@@ -90,8 +93,8 @@ function Notes({ focus }: { focus: boolean }) {
   return (
     <div className={`notes-page ${focus ? 'notes-spread' : ''}`} data-ink={entry.ink}>
       <div className="journal-head"><span>Research notebook</span>
-        <button onClick={removeEntry} aria-label="Delete entry" title="Delete entry"><Trash2 size={15}/></button>
-        <button onClick={download}>Export <Download size={15}/></button></div>
+        <IconButton size="sm" variant="ghost" label="Delete entry" tooltip="Delete entry" onClick={removeEntry} icon={<Trash2 size={15}/>}/>
+        <Button size="sm" variant="ghost" label="Export" icon={<Download size={15}/>} onClick={download}/></div>
       <input className="journal-title" aria-label="Entry title" placeholder="Untitled entry" value={entry.title} maxLength={100}
         onChange={e=>edit({title:e.target.value})} />
       <div className="ink-bar">
@@ -117,7 +120,7 @@ function Notes({ focus }: { focus: boolean }) {
         <button disabled={!index} onClick={()=>select(index-1)} aria-label="Previous entry"><ChevronLeft size={18}/></button>
         <span>Entry {index+1} of {entries.length}</span>
         <button disabled={index===entries.length-1} onClick={()=>select(index+1)} aria-label="Next entry"><ChevronRight size={18}/></button>
-        <button onClick={()=>select(entries.length)}>New entry <Plus size={16}/></button>
+        <Button size="sm" label="New entry" onClick={()=>select(entries.length)} icon={<Plus size={16}/>}/>
       </div>
     </div>
   )
@@ -140,10 +143,12 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
     <article ref={articleRef} data-page={record.page} data-count={article.pages.length}
       data-next={article.pages[record.page+1]} data-prev={article.pages[record.page-1]} className="article-page">
       <div className="paper-masthead"><span>{department?.name}</span><span>Field note № 0{articles.indexOf(article)+1}</span></div>
-      <div className="reader-bar">
-        <button onClick={()=>setRoom('read')}><Maximize2 size={16}/>Read continuously</button>
-        <button onClick={()=>setRoom('comment')}><MessageSquare size={16}/>Comments ({discussion.comments.length})</button>
-      </div>
+      <section className="reader-bar">
+        <HStack hAlign="between" vAlign="center" gap={1} wrap="wrap">
+          <Button size="sm" label="Read continuously" icon={<Maximize2 size={15}/>} onClick={()=>setRoom('read')}/>
+          <Button size="sm" variant="ghost" label={'Comments ('+discussion.comments.length+')'} icon={<MessageSquare size={15}/>} onClick={()=>setRoom('comment')}/>
+        </HStack>
+      </section>
       <div className="article-scroll">
         <div className="article-sheet" key={article.id + record.page}>
           <h1 id="article-title" tabIndex={-1}>{article.title}</h1>
