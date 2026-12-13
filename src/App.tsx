@@ -4,6 +4,8 @@ import { Calendar, Folders, Yearbook } from './components/DeskObjects'
 import { Notepad } from './components/Notepad'
 import { Preloader } from './components/Preloader'
 import { notesTab, useDesk } from './store'
+import { TuckItem } from './components/TuckItem'
+import { DeskHint } from './components/DeskHint'
 
 const motionQuery = '(prefers-reduced-motion: reduce)'
 const Atmosphere = lazy(() => import('./components/Atmosphere'))
@@ -48,8 +50,12 @@ export function App() {
           <Folders onRead={readArticle} />
           <Notepad onNotes={openEditor} onRead={readArticle} />
           <aside className="desk-side right-side" aria-label="Society calendar and yearbook">
-            <Calendar />
-            <Yearbook />
+            <TuckItem kind="calendar" holdOut={activePanel === 'calendar'} hint={<DeskHint className="hint-calendar" text="what's on" arrow="down-left" />}>
+              <Calendar />
+            </TuckItem>
+            <TuckItem kind="yearbook" hint={<DeskHint className="hint-yearbook" text="flip through us" arrow="up-left" />}>
+              <Yearbook />
+            </TuckItem>
           </aside>
           <div className="desk-pen" aria-hidden="true"><i /><b /></div>
         </div>

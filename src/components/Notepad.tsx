@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowDownRight, ArrowRight, BookOpen, Feather, FileText, NotebookPen, X } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { ArrowDownRight, ArrowRight, BookOpen, ChevronUp, MessageSquare, Feather, FileText, NotebookPen, X } from 'lucide-react'
 import { articles, departments, type Article } from '../content'
 import { deskTab, notesTab, useDesk } from '../store'
 
@@ -69,36 +69,90 @@ const emptyRecord: ArticleRecord = { page: 0, comments: [], draft: '' }
 function ArticlePage({ article, record, onChange }: { article: Article; record: ArticleRecord; onChange: (record: ArticleRecord) => void }) {
   const department = departments.find((item) => item.id === article.department)
   const isLast = record.page === article.pages.length - 1
+  const [notesOpen, setNotesOpen] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const fieldRef = useRef<HTMLTextAreaElement>(null)
+  const panelId = useId()
+  const fieldId = useId()
+  const noteCount = record.comments.length + 1
+
+  /* Opening moves focus to the note field; closing returns it to the toggle. */
+  const openNotes = (focusField = true) => {
+    setNotesOpen(true)
+    if (focusField) requestAnimationFrame(() => fieldRef.current?.focus())
+  }
+  const closeNotes = () => {
+    setNotesOpen(false)
+    toggleRef.current?.focus()
+  }
+  useEffect(() => { setNotesOpen(false) }, [article.id])
 
   function leaveComment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const comment = record.draft.trim()
     if (!comment) return
     onChange({ ...record, comments: [...record.comments, comment], draft: '' })
+    fieldRef.current?.focus()
   }
 
   return (
-    <article className="article-page">
+    <article
+      className={'article-page' + (notesOpen ? ' notes-open' : '')}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !notesOpen) return
+        event.stopPropagation()
+        closeNotes()
+      }}
+    >
       <div className="paper-masthead"><span>{department?.name}</span><span>Demo field note</span></div>
-      <div className="article-sheet" key={record.page}>
-        <h1 id="article-title" tabIndex={-1}>{article.title}</h1>
-        <div className="article-author">{article.author}{article.core && <span className="gold-text"> ✦ Core member</span>}</div>
-        <p className="article-body">{article.pages[record.page]}</p>
+      <div className="article-scroll">
+        <div className="article-sheet" key={record.page}>
+          <h1 id="article-title" tabIndex={-1}>{article.title}</h1>
+          <div className="article-author">{article.author}{article.core && <span className="gold-text"> ✦ Core member</span>}</div>
+          <p className="article-body">{article.pages[record.page]}</p>
+        </div>
+        <div className="article-pagination" aria-label="Article pages">
+          <button type="button" className="text-button" disabled={record.page === 0} onClick={() => onChange({ ...record, page: record.page - 1 })}>Previous page</button>
+          <span aria-live="polite">Page {record.page + 1} of {article.pages.length}</span>
+          <button type="button" className="text-button" disabled={isLast} onClick={() => onChange({ ...record, page: record.page + 1 })}>Next page <ArrowRight size={14} /></button>
+        </div>
       </div>
-      <div className="article-pagination" aria-label="Article pages">
-        <button type="button" className="text-button" disabled={record.page === 0} onClick={() => onChange({ ...record, page: record.page - 1 })}>Previous page</button>
-        <span aria-live="polite">Page {record.page + 1} of {article.pages.length}</span>
-        <button type="button" className="text-button" disabled={isLast} onClick={() => onChange({ ...record, page: record.page + 1 })}>Next page <ArrowRight size={14} /></button>
-      </div>
-      <section className="comments" aria-label="Article comments">
-        <h2>Reader notes</h2>
-        <p className="sample-comment"><strong>Sample reader</strong> What would you change if you repeated this study?</p>
-        <ul className="comments-list" aria-live="polite">{record.comments.map((comment, i) => <li key={i}><strong>You</strong> {comment}</li>)}</ul>
-        <form onSubmit={leaveComment}>
-          <label htmlFor="comment">Add a comment</label>
-          <textarea id="comment" value={record.draft} maxLength={700} required onChange={(event) => onChange({ ...record, draft: event.currentTarget.value })} />
-          <button type="submit" className="paper-button" disabled={!record.draft.trim()}>Post comment</button>
-        </form>
+      <section className="comments" aria-label="Reader notes">
+        {notesOpen && (
+          <div className="comments-drawer" id={panelId} role="region" aria-label="Reader notes">
+            <div className="comments-drawer-head">
+              <h2>Reader notes <span className="comments-count">{noteCount}</span></h2>
+              <button type="button" className="comments-collapse" onClick={closeNotes} aria-label="Close reader notes"><ChevronUp size={14} /> Close</button>
+            </div>
+            <div className="comments-scroll">
+              <p className="sample-comment"><strong>Sample reader</strong> What would you change if you repeated this study?</p>
+              <ul className="comments-list" aria-live="polite">{record.comments.map((comment, i) => <li key={i}><strong>You</strong> {comment}</li>)}</ul>
+            </div>
+            <form onSubmit={leaveComment}>
+              <label htmlFor={fieldId}>Add a note</label>
+              <textarea ref={fieldRef} id={fieldId} value={record.draft} maxLength={700} required onChange={(event) => onChange({ ...record, draft: event.currentTarget.value })} />
+              <button type="submit" className="paper-button" disabled={!record.draft.trim()}>Post note</button>
+            </form>
+          </div>
+        )}
+        <div className="comments-strip">
+          <button
+            ref={toggleRef}
+            type="button"
+            className="comments-toggle"
+            aria-expanded={notesOpen}
+            aria-controls={notesOpen ? panelId : undefined}
+            onClick={() => (notesOpen ? closeNotes() : openNotes(false))}
+          >
+            <MessageSquare size={13} strokeWidth={1.6} aria-hidden="true" />
+            <span>Reader notes</span>
+            <span className="comments-count" aria-label={noteCount + (noteCount === 1 ? ' note' : ' notes')}>{noteCount}</span>
+            <ChevronUp size={13} className="comments-chevron" aria-hidden="true" />
+          </button>
+          <button type="button" className="comments-quick" onClick={() => openNotes(true)}>
+            {record.draft.trim() ? 'Continue your note…' : 'Add a note…'}
+          </button>
+        </div>
       </section>
     </article>
   )
