@@ -224,8 +224,8 @@ svg { flex: none; vertical-align: middle; }
 .panel-calendar { transition: opacity .22s ease; }
 .panel-calendar.calendar-dim { opacity: .31; pointer-events: none; }
 @keyframes set-panel {
-  from { opacity: 0; transform: perspective(750px) rotateY(-22deg) rotate(-6deg) translateY(6px); }
-  to { opacity: 1; transform: none; }
+  from { transform: perspective(750px) rotateY(-22deg) rotate(-6deg) translateY(6px); }
+  to { transform: none; }
 }
 /* Side swap: the calendar panel now opens from the left, so it uses the base set-panel animation. */
 @keyframes set-calendar {
@@ -390,14 +390,6 @@ svg { flex: none; vertical-align: middle; }
 .book-reduced .leaf-back { transform: translateX(-100%); }
 .book-reduced .leaf-face::after { display: none; }
 
-.desk-pen {
-  position: absolute; right: 6.2%; bottom: 87px; width: 162px; height: 9px; border-radius: 9px 7px 7px 9px;
-  background: linear-gradient(var(--light-glint), transparent 38%), var(--folder-computing);
-  transform: rotate(-25deg); box-shadow: 1px 5px 7px var(--shadow-close); pointer-events: none;
-}
-.desk-pen i { position: absolute; left: -20px; top: 1px; width: 24px; height: 7px; background: var(--metal); clip-path: polygon(0 50%, 75% 0, 100% 15%, 100% 85%, 75% 100%); }
-.desk-pen b { position: absolute; right: 43px; top: 0; width: 5px; height: 100%; background: var(--metal); }
-
 .article-page { position: relative; height: 630px; padding: 30px 42px 0; display: flex; flex-direction: column; }
 .article-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
 .article-scroll .article-sheet { flex: 1 0 auto; }
@@ -497,10 +489,6 @@ svg { flex: none; vertical-align: middle; }
 .footer-identity { display: flex; align-items: center; gap: 12px; }
 .footer-identity strong { display: block; color: var(--oxblood); font: 710 19px/1 var(--font-display); }
 .footer-identity div > span { display: block; margin-top: 4px; font: 550 9px/1.2 var(--font-label); }
-.seal-slot {
-  width: 39px; height: 39px; display: grid; place-items: center; border-radius: 50%; border: 1px dashed var(--line);
-  color: var(--maroon); font: 550 8px/1.05 var(--font-label); text-align: center;
-}
 .footer-links { display: flex; gap: 17px; align-items: center; font: 550 10px/1.25 var(--font-label); }
 .footer-sponsors { min-width: 17%; height: 30px; }
 
@@ -521,18 +509,6 @@ svg { flex: none; vertical-align: middle; }
   position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; gap: 12px;
   padding: 24px; background: var(--texture), var(--oxblood); color: var(--paper); pointer-events: all;
 }
-.intro-mark { font: 650 clamp(31px, 6vw, 68px)/1 var(--font-display); letter-spacing: -.05em; text-align: center; }
-.intro-rule-left, .intro-rule-right { width: clamp(14px, 7vw, 80px); height: 1px; background: var(--gold-pale); }
-.app-frame:not(.entered) .notepad, .app-frame:not(.entered) .desk-side, .app-frame:not(.entered) .desk-footer { opacity: 0; }
-.entered .notepad { animation: desk-enter .55s cubic-bezier(.2,.8,.36,1) both; }
-.entered .folders-side { animation: objects-enter .56s .12s cubic-bezier(.2,.8,.36,1) both; }
-.entered .right-side { animation: folders-enter .56s .17s cubic-bezier(.2,.8,.36,1) both; }
-.entered .desk-footer { animation: footer-enter .43s .39s ease-out both; }
-@keyframes desk-enter { from { opacity: 0; translate: 0 -28px; } to { opacity: 1; translate: 0 0; } }
-@keyframes folders-enter { from { opacity: 0; translate: -24px; } to { opacity: 1; translate: 0; } }
-@keyframes objects-enter { from { opacity: 0; translate: 24px; } to { opacity: 1; translate: 0; } }
-@keyframes footer-enter { from { opacity: 0; } to { opacity: 1; } }
-
 /* Left tuck: calendar and yearbook each rest partly off the left edge on wide layouts and slide out on their own. */
 @media (min-width: 921px) {
   .right-side { --tuck-edge: 5.05cqw; }
@@ -620,7 +596,7 @@ svg { flex: none; vertical-align: middle; }
   .folders-side { right: 4%; }
   .right-side { left: 3.8%; }
   .desk-home, .notes-page, .article-page { padding-inline: 29px; }
-  .desk-pen { right: 4.5%; width: 126px; }
+
 }
 @media (max-width: 920px) {
   .desk-header, .desk-footer { width: calc(100% - 42px); }

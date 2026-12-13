@@ -4,6 +4,7 @@ import { Calendar, Folders, Yearbook } from './components/DeskObjects'
 import { Notepad } from './components/Notepad'
 import { Preloader } from './components/Preloader'
 import { notesTab, useDesk } from './store'
+import { FountainPen } from './components/FountainPen'
 import { TuckItem } from './components/TuckItem'
 import { DeskHint } from './components/DeskHint'
 
@@ -57,7 +58,7 @@ export function App() {
               <Yearbook />
             </TuckItem>
           </aside>
-          <div className="desk-pen" aria-hidden="true"><i /><b /></div>
+          <FountainPen onWrite={openEditor} />
         </div>
         <DeskFooter onContact={() => setContactOpen(true)} />
         <ContactDialog open={contactOpen} onClose={() => setContactOpen(false)} />

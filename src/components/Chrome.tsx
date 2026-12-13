@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowUpRight, Focus, Mail, Minimize2, X } from 'lucide-react'
+import { DeskSound } from './DeskSound'
 import { society } from '../content'
 import { deskTab, useDesk } from '../store'
 
@@ -17,10 +18,12 @@ export function DeskHeader({ onContact }: { onContact: () => void }) {
   return (
     <header className="desk-header">
       <button type="button" className="wordmark" onClick={returnToDesk}>
+        <img className="header-seal" src="/assets/society-seal.jpg" alt="" />
         <span className="header-affiliation">Global Indian International School</span>
         <span className="header-title">GIIS Research Society</span>
       </button>
       <div className="header-actions">
+        <DeskSound />
         <button type="button" className="quiet-button contact-trigger" onClick={onContact}><Mail size={15} /> <span>Contact</span></button>
         <button type="button" className="quiet-button focus-toggle" aria-pressed={focus} onClick={toggleFocus}>
           {focus ? <Minimize2 size={16} /> : <Focus size={16} />} <span>{focus ? 'Exit focus' : 'Focus mode'}</span>
@@ -34,7 +37,7 @@ export function DeskFooter({ onContact }: { onContact: () => void }) {
   return (
     <footer className="desk-footer">
       <div className="footer-identity">
-        <div className="seal-slot">Seal<br />pending</div>
+        <img className="footer-seal" src="/assets/society-seal.jpg" alt="" />
         <div><strong>{society.name}</strong><span>{society.affiliation}</span></div>
       </div>
       <div className="footer-links">

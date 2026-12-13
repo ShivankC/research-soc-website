@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { ArrowDownRight, ArrowRight, BookOpen, ChevronUp, MessageSquare, Feather, FileText, NotebookPen, X } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronUp, MessageSquare, Feather, FileText, NotebookPen, X } from 'lucide-react'
 import { articles, departments, type Article } from '../content'
 import { deskTab, notesTab, useDesk } from '../store'
 
@@ -25,7 +25,7 @@ function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: 
       </div>
       <div className="paper-bottom">
         <button type="button" className="text-button" onClick={onNotes}><NotebookPen size={16} strokeWidth={1.5} /> Open my notes</button>
-        <span>Demo reading room <ArrowDownRight size={13} /></span>
+        <span className="established">Est. 2025</span>
       </div>
     </div>
   )
@@ -106,10 +106,11 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
     >
       <div className="paper-masthead"><span>{department?.name}</span><span>Demo field note</span></div>
       <div className="article-scroll">
-        <div className="article-sheet" key={record.page}>
+        <div className={`article-sheet side-${record.page}`} key={article.id + record.page}>
           <h1 id="article-title" tabIndex={-1}>{article.title}</h1>
           <div className="article-author">{article.author}{article.core && <span className="gold-text"> ✦ Core member</span>}</div>
           <p className="article-body">{article.pages[record.page]}</p>
+          <FieldSketch article={article} />
         </div>
         <div className="article-pagination" aria-label="Article pages">
           <button type="button" className="text-button" disabled={record.page === 0} onClick={() => onChange({ ...record, page: record.page - 1 })}>Previous page</button>
@@ -163,9 +164,19 @@ function PaperTabs({ onNotes }: { onNotes: () => void }) {
   const active = useDesk((state) => state.activeTab)
   const open = useDesk((state) => state.openTab)
   const close = useDesk((state) => state.closeTab)
+  const strip = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const bar = strip.current
+    const tab = bar?.querySelector<HTMLElement>('.current-tab')
+    if (!bar || !tab) return
+    if (tab.offsetLeft < bar.scrollLeft) bar.scrollLeft = tab.offsetLeft
+    if (tab.offsetLeft + tab.offsetWidth > bar.scrollLeft + bar.clientWidth) {
+      bar.scrollLeft = tab.offsetLeft + tab.offsetWidth - bar.clientWidth
+    }
+  }, [active])
 
   return (
-    <div className="paper-tabs" role="group" aria-label="Notepad tabs">
+    <div ref={strip} className="paper-tabs" role="group" aria-label="Notepad tabs">
       {tabs.map((id) => {
         const name = id === deskTab ? 'Desk' : id === notesTab ? 'My notes' : articles.find((article) => article.id === id)?.title
         const Icon = id === deskTab ? BookOpen : id === notesTab ? Feather : FileText
@@ -196,7 +207,7 @@ export function Notepad({ onRead, onNotes }: { onRead: (id: string) => void; onN
         <div aria-hidden="true" className="paper-under paper-under-one" />
         <div aria-hidden="true" className="paper-under paper-under-two" />
         <div className={`paper-sheet ${focus ? 'paper-spread' : ''}`}>
-          <div className="paper-reading">
+          <div className="paper-reading" key={current}>
             <span className="staples" aria-hidden="true"><i /><i /></span>
             {article && <ArticlePage article={article} record={records[article.id] ?? emptyRecord} onChange={(record) => setRecords((existing) => ({ ...existing, [article.id]: record }))} />}
             {current === deskTab && <DeskHome onRead={onRead} onNotes={onNotes} />}
@@ -207,4 +218,24 @@ export function Notepad({ onRead, onNotes }: { onRead: (id: string) => void; onN
       </div>
     </main>
   )
+}
+
+const sketches: Record<string, string> = {
+  'campus-canopy': 'M20 110H300 M111 110L116 60L87 38M116 60L147 27M122 110L120 74L157 47 M85 78C25 82 32 38 64 39C54 9 97 0 121 23C152 -4 191 27 180 42C215 56 185 90 155 77 M125 110L258 96L280 104L154 110',
+  pendulums: 'M55 14H265M160 14V114M160 14L97 92M160 14L223 92M89 92a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M215 92a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M97 92Q160 143 223 92M137 43Q160 61 183 43',
+  'window-light': 'M40 15H128V103H40ZM84 15V103M40 59H128M128 15L290 98M128 59L231 110M84 103L192 121M128 103L231 119M159 38L180 45L170 31',
+  wayfinding: 'M30 100H84V46H162V90H222V22H281M30 110H94V56H152V100H232V32H281M265 10L283 27L265 43M20 105a5 5 0 1 0 10 0a5 5 0 1 0 -10 0',
+  'small-interfaces': 'M39 24H281V109H39ZM39 47H281M55 35H62M70 35H77M85 35H92M59 65H140V90H59ZM181 65H262V90H181ZM211 85L240 112L224 113L217 124Z',
+  'ordinary-objects': 'M63 38L154 12L257 41L163 70ZM63 38V90L163 119L257 91V41M163 70V119M64 53L163 83L257 55M133 96L97 86V69L133 79ZM110 78L125 82',
+  sound: 'M12 63H38L44 48L52 85L61 30L72 96L82 59L96 65L107 48L117 87L134 13L146 118L159 28L174 93L188 49L193 73L202 63H217L225 51L239 81L250 35L262 91L269 61L278 65H308',
+}
+
+function FieldSketch({ article }: { article: Article }) {
+  if (article.id === 'quiet-life') {
+    return <img className="field-fern" src="/assets/fern-plate.webp" alt="Fern frond" />
+  }
+  const drawing = sketches[article.id]
+  return drawing ? <svg className="field-sketch" viewBox="0 0 320 135" aria-hidden="true">
+    <path pathLength="1" d={drawing} />
+  </svg> : null
 }

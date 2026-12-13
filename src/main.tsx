@@ -8,6 +8,7 @@ import '@fontsource-variable/inter'
 import '@fontsource-variable/caveat'
 import './tokens.css'
 import './styles.css'
+import './motion.css'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(

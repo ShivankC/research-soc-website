@@ -41,3 +41,10 @@
   --line: #8f654447;
   --texture: url('/assets/grain.svg');
 }
+
+:root {
+  --foil: #edc65b;
+  --intro-dark: #160908;
+  --intro-warm: #431411;
+  --paper-shade: #76432730;
+}
