@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ArrowDownRight, ArrowUpRight, Atom, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Cpu, Sprout, X } from 'lucide-react'
-import { articles, departments, events, eventTypes, members, type PanelId } from '../content'
+import { articles, departments, events, eventTypes, type PanelId } from '../content'
 import { notesTab, useDesk } from '../store'
+import { YearbookBook } from './YearbookBook'
+import { DeskHint } from './DeskHint'
 
 const folderIcons = { Sprout, Atom, Cpu, BookOpen }
 const demoMonth = new Date(2027, 0, 1)
@@ -98,6 +100,7 @@ export function Folders({ onRead }: { onRead: (id: string) => void }) {
       <div className="folder-stack">
         {departments.map((item) => <Folder key={item.id} item={item} onRead={onRead} />)}
       </div>
+      <DeskHint className="hint-folders" text="open a department" arrow="up-right" />
     </aside>
   )
 }
@@ -159,20 +162,7 @@ export function Yearbook() {
         <span className="yearbook-cover-title">Yearbook</span>
         <span className="yearbook-edition">Demo edition <ArrowUpRight size={12} /></span>
       </button>
-      {active && (
-        <Panel id="yearbook" title="Yearbook" trigger={trigger}>
-          <p className="panel-intro">Demo organising team and core members.</p>
-          <ul className="member-grid">
-            {members.map((member) => (
-              <li key={member.name}>
-                <span className="member-portrait" style={{ backgroundPosition: member.position }} aria-hidden="true" />
-                <strong>{member.name}</strong>
-                <span>{member.role} · {member.group}</span>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      )}
+      {active && <YearbookBook trigger={trigger} />}
     </div>
   )
 }
