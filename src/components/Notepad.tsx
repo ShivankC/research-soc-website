@@ -1,7 +1,7 @@
 import { Button } from '@astryxdesign/core/Button'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { HStack } from '@astryxdesign/core/HStack'
-import { ReadingRoom, readDiscussion } from './ReadingRoom'
+import { ReadingRoom, readDiscussion, type Discussion } from './ReadingRoom'
 import { lazy, Suspense } from 'react'
 import type { JSONContent } from '@tiptap/react'
 import { Corner } from './Corner'
@@ -11,8 +11,8 @@ import { ScrollIcon } from '@phosphor-icons/react/dist/csr/Scroll'
 import * as Toolbar from '@radix-ui/react-toolbar'
 import { PageTurn } from './PageTurn'
 import { DeskTitle } from './DeskTitle'
-import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Plus, Trash2, Download, ArrowRight, Maximize2, MessageSquare, NotebookPen, X } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { ChevronLeft, ChevronRight, ChevronUp, Plus, Trash2, Download, ArrowRight, ArrowUpRight, Maximize2, MessageSquare, NotebookPen, X } from 'lucide-react'
 import { articles, departments, type Article } from '../content'
 import { deskTab, notesTab, useDesk } from '../store'
 
@@ -23,15 +23,16 @@ function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: 
 
   return (
     <div className="desk-home">
-      <div className="paper-masthead"><span>Field notes</span><span>January 2027 · Demo issue</span></div>
+      <div className="paper-masthead"><span>GIIS Research Society</span><span>January 2027 · Demo issue</span></div>
       <div className="paper-title">
         <DeskTitle />
       </div>
       <figure className="botanical-plate">
         <img src="/assets/fern-plate.webp" alt="An ink engraving of a fern frond" width="760" height="507" fetchPriority="high" />
-        <figcaption>Fern frond</figcaption>
+        <figcaption>Fig. 01 <span aria-hidden="true" /> Fern frond</figcaption>
       </figure>
       <div className="featured">
+        <p className="featured-label">Featured field note</p>
         <h2>{featured.title}</h2>
         <p className="featured-author">{featured.author} · Life Sciences</p>
         <p className="featured-question">How many different ferns grow along one school walkway?</p>
@@ -134,6 +135,33 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
   const [room, setRoom] = useState<'read'|'comment'|null>(null)
   const [discussion, update] = useState(()=>readDiscussion(article.id))
   const articleRef = useRef<HTMLElement>(null)
+  /* Reader notes: a small strip along the bottom edge that unfolds into a drawer. Notes share the
+     reading room's per-article store, so a note posted here also appears in its margin. */
+  const [notesOpen, setNotesOpen] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const fieldRef = useRef<HTMLTextAreaElement>(null)
+  const panelId = useId()
+  const fieldId = useId()
+  const noteCount = discussion.comments.length
+  function keep(next: Discussion) {
+    update(next)
+    try { localStorage.setItem('giis.discussion.' + article.id, JSON.stringify(next)) } catch { /* Storage can be disabled. */ }
+  }
+  const openNotes = (focusField = true) => {
+    setNotesOpen(true)
+    if (focusField) requestAnimationFrame(() => fieldRef.current?.focus())
+  }
+  const closeNotes = () => {
+    setNotesOpen(false)
+    toggleRef.current?.focus()
+  }
+  function postNote(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const text = discussion.draft.trim()
+    if (!text) return
+    keep({ draft: '', comments: [{ page: record.page, paragraph: 0, quote: '', text, id: crypto.randomUUID() }, ...discussion.comments] })
+    fieldRef.current?.focus()
+  }
   const paginate = (page: number, dragged = false) => {
     if (dragged) articleRef.current?.closest('.paper-reading')?.setAttribute('data-dragged','')
     onChange({ ...record, page })
@@ -141,12 +169,17 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
   }
   return (
     <article ref={articleRef} data-page={record.page} data-count={article.pages.length}
-      data-next={article.pages[record.page+1]} data-prev={article.pages[record.page-1]} className="article-page">
+      data-next={article.pages[record.page+1]} data-prev={article.pages[record.page-1]} className={'article-page' + (notesOpen ? ' notes-open' : '')}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !notesOpen) return
+        event.stopPropagation()
+        closeNotes()
+      }}>
       <div className="paper-masthead"><span>{department?.name}</span><span>Field note № 0{articles.indexOf(article)+1}</span></div>
       <section className="reader-bar">
         <HStack hAlign="between" vAlign="center" gap={1} wrap="wrap">
-          <Button size="sm" label="Read continuously" icon={<Maximize2 size={15}/>} onClick={()=>setRoom('read')}/>
-          <Button size="sm" variant="ghost" label={'Comments ('+discussion.comments.length+')'} icon={<MessageSquare size={15}/>} onClick={()=>setRoom('comment')}/>
+          <Button size="sm" variant="ghost" label="Read continuously" icon={<Maximize2 size={15}/>} onClick={()=>setRoom('read')}/>
+          <Button size="sm" variant="ghost" label="Notes in the margin" icon={<MessageSquare size={15}/>} onClick={()=>setRoom('comment')}/>
         </HStack>
       </section>
       <div className="article-scroll">
@@ -162,6 +195,43 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
           <span aria-live="polite">Page {record.page + 1} of {article.pages.length}</span>
           <button type="button" className="text-button" disabled={isLast} onClick={() => paginate(record.page+1)}>Next page <ArrowRight size={14} /></button>
         </div>
+      <section className="comments" aria-label="Reader notes">
+        {notesOpen && (
+          <div className="comments-drawer" id={panelId} role="region" aria-label="Reader notes">
+            <div className="comments-drawer-head">
+              <h2>Reader notes <span className="comments-count">{noteCount}</span></h2>
+              <button type="button" className="comments-collapse" onClick={closeNotes} aria-label="Close reader notes"><ChevronUp size={14} /> Close</button>
+            </div>
+            <div className="comments-scroll">
+              {!noteCount && <p className="sample-comment">No notes yet. What would you change if you repeated this study?</p>}
+              <ul className="comments-list" aria-live="polite">{discussion.comments.map((note) => (
+                <li key={note.id}>
+                  <strong>You</strong> <span className="comment-ref">{article.sections?.[note.page] ?? 'Page ' + (note.page + 1)}</span>
+                  {note.quote && <q>{note.quote}</q>} {note.text}
+                </li>
+              ))}</ul>
+            </div>
+            <form onSubmit={postNote}>
+              <label htmlFor={fieldId}>Add a note</label>
+              <textarea ref={fieldRef} id={fieldId} value={discussion.draft} maxLength={700} required onChange={(event) => keep({ ...discussion, draft: event.currentTarget.value })} />
+              <button type="submit" className="paper-button" disabled={!discussion.draft.trim()}>Post note</button>
+            </form>
+            <button type="button" className="text-button comments-margin" onClick={() => { setNotesOpen(false); setRoom('comment') }}>Annotate a passage in the reading room <ArrowUpRight size={13} /></button>
+          </div>
+        )}
+        <div className="comments-strip">
+          <button ref={toggleRef} type="button" className="comments-toggle" aria-expanded={notesOpen}
+            aria-controls={notesOpen ? panelId : undefined} onClick={() => (notesOpen ? closeNotes() : openNotes(false))}>
+            <MessageSquare size={13} strokeWidth={1.6} aria-hidden="true" />
+            <span>Reader notes</span>
+            <span className="comments-count" aria-label={noteCount + (noteCount === 1 ? ' note' : ' notes')}>{noteCount}</span>
+            <ChevronUp size={13} className="comments-chevron" aria-hidden="true" />
+          </button>
+          <button type="button" className="comments-quick" onClick={() => openNotes(true)}>
+            {discussion.draft.trim() ? 'Continue your note…' : 'Add a note…'}
+          </button>
+        </div>
+      </section>
       {!isLast && <Corner direction={1} turn={dragged => paginate(record.page+1, dragged)} />}
       {!!record.page && <Corner direction={-1} turn={dragged => paginate(record.page-1, dragged)} />}
       {room && <ReadingRoom article={article} page={record.page} commenting={room==='comment'}

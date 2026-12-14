@@ -126,9 +126,9 @@ export function ReadingRoom({article,page,commenting,illustration,discussion,upd
         centerContent={<strong>GIIS Research Society</strong>}
         endContent={<HStack gap={0} vAlign="center">
           <IconButton variant="ghost" label="Decrease type size" icon={<Minus/>} isDisabled={size<=16} onClick={()=>{retainPosition();resize(size-2)}}/>
-          <b>Aa</b>
+          <b className="rr-size" title="Type size">Aa<small>{size}</small></b>
           <IconButton variant="ghost" label="Increase type size" icon={<Plus/>} isDisabled={size>=28} onClick={()=>{retainPosition();resize(size+2)}}/>
-          <IconButton variant={panel==='comments'?'primary':'secondary'} icon={<MessageSquare/>} label="Comments" tooltip="Comments"
+          <IconButton variant={panel==='comments'?'primary':'secondary'} icon={<MessageSquare/>} label="Reader notes" tooltip="Reader notes"
             onClick={()=>{retainPosition();setPanel(panel==='comments'?null:'comments')}}/>
         </HStack>} />
       <i style={{width:progress+'%'}}/>
@@ -138,11 +138,12 @@ export function ReadingRoom({article,page,commenting,illustration,discussion,upd
       <h2>In this article</h2>
       {contents}
       <small>{progress}% read</small>
-      <Button label={comments.length ? 'Comments ('+comments.length+')' : 'Comment'} icon={<MessageSquare/>}
+      <Button label={comments.length ? 'Reader notes ('+comments.length+')' : 'Add a note'} icon={<MessageSquare/>}
         onClick={()=>{retainPosition();setPanel('comments')}} />
     </aside>}
     <main className="reading-flow" ref={scroll} onScroll={track}>
       <article className="manuscript" style={{fontSize:size}}>
+        <p className="rr-running" aria-hidden="true"><span>GIIS Research Society</span><span>{departments.find(d=>d.id===article.department)?.name}</span></p>
         <section className="frontispiece">
           <figure>{illustration}</figure>
           <p className="issue-line">{departments.find(d=>d.id===article.department)?.name} · Demo issue</p>
@@ -155,7 +156,7 @@ export function ReadingRoom({article,page,commenting,illustration,discussion,upd
             const count = comments.filter(c=>c.page===i && c.paragraph===j).length
             return <section className="passage" key={j}>
               <p data-paragraph={j}>{text}</p>
-              <button className={count ? "annotated" : undefined} aria-label={'Comment on paragraph '+(j+1)+' of '+title(i)} onClick={()=>{
+              <button className={count ? "annotated" : undefined} aria-label={'Add a note on paragraph '+(j+1)+' of '+title(i)} onClick={()=>{
                 if(!count) return annotate({page:i,paragraph:j,quote:text.slice(0,180)})
                 retainPosition()
                 setPanel('comments')
@@ -167,24 +168,25 @@ export function ReadingRoom({article,page,commenting,illustration,discussion,upd
           })}
 
         </section>)}
-        <Button label="Open comments" icon={<MessageSquare/>} onClick={()=>setPanel('comments')}/>
+        <p className="rr-folio" aria-hidden="true"><span>{article.pages.length} sections</span></p>
+        <Button label="Open reader notes" icon={<MessageSquare/>} onClick={()=>setPanel('comments')}/>
       </article>
     </main>
-    {selection && <button className="quote-action" onMouseDown={e=>e.preventDefault()} onClick={()=>annotate(selection)}>Comment on selection</button>}
+    {selection && <button className="quote-action" onMouseDown={e=>e.preventDefault()} onClick={()=>annotate(selection)}>Note on selection</button>}
     {panel && <aside className="margin-panel">
       <HStack hAlign="between" vAlign="center">
-        <h2>{panel==='contents'?'Contents':'Comments'}</h2>
+        <h2>{panel==='contents'?'Contents':'Reader notes'}</h2>
         <IconButton variant="ghost" label="Close sidebar" onClick={()=>{retainPosition();setPanel(null)}} icon={<X/>}/>
       </HStack>
       {panel==='contents' ? contents : <>
         <section className="thread">
           <small>{failed?'Storage unavailable. Changes are temporary.':'Private to this browser'}</small>
-          {!comments.length && <p>Select a sentence or use the margin beside a paragraph to attach a comment.</p>}
+          {!comments.length && <p>Select a sentence or use the margin beside a paragraph to attach a note.</p>}
           {comments.map(c=><section key={c.id} data-thread={c.page+"-"+c.paragraph}>
             <button className="reference" onClick={()=>jump(c.page,c.paragraph)}>{title(c.page)} ↗</button>
             {c.quote && <blockquote>{c.quote}</blockquote>}
             <p>{c.text}</p>
-            <button aria-label="Delete comment" onClick={()=>{if(confirm('Delete this comment?'))save({...discussion,comments:comments.filter(x=>x.id!==c.id)})}}><Trash2/></button>
+            <button aria-label="Delete note" onClick={()=>{if(confirm('Delete this note?'))save({...discussion,comments:comments.filter(x=>x.id!==c.id)})}}><Trash2/></button>
           </section>)}
         </section>
         <form onSubmit={e=>{
@@ -196,9 +198,9 @@ export function ReadingRoom({article,page,commenting,illustration,discussion,upd
         }}>
           {anchor && <blockquote><button type="button" aria-label="Remove quote" onClick={()=>save({...discussion,anchor:undefined})}><X/></button>{anchor.quote}</blockquote>}
           <VStack gap={3}>
-            <TextArea ref={field} label="Comment" isLabelHidden value={draft} rows={4}
-              placeholder="Write a comment…" onChange={draft=>save({...discussion,draft})}/>
-            <Button type="submit" variant="primary" isDisabled={!draft.trim()} label="Add comment"/>
+            <TextArea ref={field} label="Add a note" isLabelHidden value={draft} rows={4}
+              placeholder="Write a note…" onChange={draft=>save({...discussion,draft})}/>
+            <Button type="submit" variant="primary" isDisabled={!draft.trim()} label="Post note"/>
           </VStack>
         </form>
       </>}

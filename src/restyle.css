@@ -1,0 +1,753 @@
+/* Restyle: the v6 desk look (quiet header, plum folders, paper calendar, narrow academic notepad)
+   over the newer desk features. Loaded last so it settles the earlier binding, volume and reading
+   styles without removing their behaviour. Accents are plum, with a muted antique gold (see the v9 block at the end) in small touches. */
+
+/* ——— Palette: retire the gilt/brass/enamel set used by the bindings layer ——— */
+:root {
+  --brass: #a59c93;          /* pewter, not brass */
+  --gilt: var(--folder-highlight);
+  --enamel: var(--folder-computing);
+  --burgundy: var(--maroon);
+  --edge: #c9b597;
+  --foil: var(--metal);
+  --binding: var(--texture), linear-gradient(110deg, #fff6e80d, transparent 43%, #1904051f);
+  --leaf-edge: 2px 5px 0 var(--paper-line);
+  --pewter: #9c958e;
+}
+
+/* Astryx controls inherit the desk type and colours instead of the theme's sans and chocolate. */
+[data-astryx-theme] {
+  --font-family-body: var(--font-reading);
+  --font-family-heading: var(--font-display);
+  --color-accent: var(--maroon);
+  --color-text-accent: var(--maroon);
+  --color-icon-accent: var(--maroon);
+  --color-text-primary: var(--ink);
+  --color-icon-primary: var(--maroon);
+  --radius-element: 2px;
+  --radius-inner: 2px;
+  --radius-container: 3px;
+  font-family: var(--font-reading);
+}
+
+/* ——— Header and footer: quiet, ruled, no lacquer band ——— */
+.desk-header { min-height: 82px; border-bottom: 1px solid var(--line); }
+.desk-header::before { content: none; }
+.wordmark { color: var(--oxblood); }
+.header-seal { width: 46px; margin-right: 12px; border: 0; box-shadow: 0 1px 3px var(--shadow-close); }
+.header-affiliation { color: var(--oxblood); }
+.header-actions, .desk-header .header-actions { gap: 10px; }
+.desk-header button:focus-visible { outline-color: var(--maroon); }
+.desk-header .quiet-button {
+  width: auto; height: 36px; min-width: 36px; padding: 0 9px; border-radius: 2px;
+  border: 1px solid transparent; color: var(--maroon); background: transparent; box-shadow: none;
+  transition: background-color .2s, border-color .2s;
+}
+.desk-header .quiet-button:hover { color: var(--oxblood); border-color: transparent; background: var(--light-glint); translate: none; }
+.desk-header .quiet-button[aria-pressed=true] { color: var(--white); background: var(--maroon); box-shadow: none; }
+.desk-header .focus-toggle { border-color: var(--line); padding: 0 13px; border-radius: 2px; font: 600 11px/1.3 var(--font-label); gap: 7px; }
+.desk-header .quiet-button svg { width: 17px; height: 17px; }
+.sound-toggle[aria-pressed=true] { color: var(--white); background: var(--maroon); }
+.tool-tip {
+  background: var(--paper-light); color: var(--ink); border: 1px solid var(--line); border-radius: 2px;
+  padding: 5px 9px; font: 550 11px/1.3 var(--font-label); box-shadow: 0 6px 16px var(--shadow-soft);
+}
+.tool-tip-arrow { fill: var(--paper-light); }
+.footer-seal { width: 40px; }
+.skip-intro { color: var(--paper); }
+
+/* ——— Departments: plum folders with a paper lining; the front flap still hinges open ——— */
+.folders-heading { padding: 0 13px 16px 3px; gap: 0; }
+.folders-heading::after { content: none; }
+.folders-heading h2 { font: italic 630 24px/1 var(--font-display); letter-spacing: -.03em; }
+.folder-life { --folder-color: var(--folder-life); }
+.folder-physical { --folder-color: var(--folder-physical); }
+.folder-computing { --folder-color: var(--folder-computing); }
+.folder-humanities { --folder-color: var(--folder-humanities); }
+@media (min-width: 921px) { .folder-stack { gap: 16px; } }
+.folder-cover, .folder-cover[aria-expanded=true] {
+  min-height: 63px; padding: 0; overflow: visible; border: 1px solid var(--shadow-close); border-radius: 4px 4px 6px 5px;
+  background: var(--texture), color-mix(in srgb, var(--folder-color) 74%, #1d0a10);
+  box-shadow: 1px 5px 0 var(--shadow-close), 4px 9px 17px var(--shadow-soft);
+  color: var(--folder-highlight);
+}
+.folder-cover[aria-expanded=true] { box-shadow: 1px 5px 0 var(--shadow-close), 6px 14px 24px var(--shadow-close); }
+.folder-cover::before {
+  content: ''; position: absolute; left: 3%; width: 39%; height: 13px; top: -9px; z-index: 0;
+  background: color-mix(in srgb, var(--folder-color) 74%, #1d0a10); clip-path: polygon(0 0, 79% 0, 100% 100%, 0 100%); border-radius: 3px 0 0;
+}
+.file-index {
+  top: -9px; left: 3%; width: 39%; height: 13px; z-index: 1; padding-left: 8px; text-align: left;
+  background: none; clip-path: none; color: var(--folder-highlight); opacity: .78;
+  font: 650 7.5px/13px var(--font-label); letter-spacing: .14em;
+}
+/* The loose sheets inside the folder show a paper edge above the cover and rise as it opens. */
+.folder-lining { inset: 0 5% 0 45%; overflow: visible; }
+.folder-lining i, .folder-lining i + i {
+  inset: -4px 3% 8px; transform: rotate(-1.2deg); border-radius: 1px;
+  background: var(--texture), var(--paper-light); box-shadow: 0 -1px 2px var(--shadow-close);
+}
+.folder-lining i + i {
+  inset: -1px 8% 10px 1%; transform: rotate(1.4deg);
+  background: repeating-linear-gradient(transparent 0 6px, var(--paper-line) 7px, transparent 8px) center 10px / 80% 70% no-repeat, var(--texture), var(--paper);
+}
+.folder-cover .folder-flap {
+  margin-top: 0; padding: 10px 12px; border: 0; border-radius: 4px 4px 6px 5px;
+  background: var(--texture), linear-gradient(170deg, #fff6ea1a, transparent 60%), var(--folder-color);
+  box-shadow: inset 0 1px #fff3e21f;
+}
+.folder-flap::before { inset: 4px 4px 5px; height: auto; border: 1px solid var(--light-glint); border-block-width: 1px; outline: none; opacity: .2; }
+.folder-flap::after {
+  background: var(--texture), color-mix(in srgb, var(--folder-color) 82%, #f4e4d0);
+  box-shadow: inset 0 0 0 4px var(--folder-color);
+}
+.folder-label {
+  display: flex; align-items: center; gap: 8px; padding: 6px 7px; margin: 0; justify-content: flex-start;
+  color: var(--folder-highlight); text-shadow: none; text-wrap: balance;
+  font: 690 clamp(15px, 1.5vw, 22px)/1.02 var(--font-display); letter-spacing: -.019em;
+}
+.folder-label span, .folder-life .folder-label span,
+.folder-physical .folder-label span, .folder-humanities .folder-label span {
+  flex: 1; padding: 0; background: none; border: 0; box-shadow: none; transform: none; font: inherit;
+}
+.folder-label svg { opacity: .9; }
+.folder-arrow { margin-left: auto; opacity: .8; transition: translate .25s; }
+.folder-cover:hover .folder-arrow { translate: -2px -2px; }
+.file-stud { display: none; }
+
+/* An opened folder: its notes come out as one paper card, set toward the notepad. */
+.folders-side .desk-panel {
+  padding: 19px 21px; overflow-y: auto; border: 1px solid var(--line);
+  background: var(--texture), var(--paper-light);
+  box-shadow: 0 8px 21px var(--shadow-close), 0 21px 49px var(--shadow-soft);
+}
+.folders-side .panel-heading {
+  padding: 0 0 8px; background: none; border: 0; border-bottom: 1px solid var(--paper-line); transform: none;
+}
+.folder-articles li, .folder-articles li + li, .file-contents .folder-articles li {
+  padding: 0; margin: 0; background: none; border: 0; box-shadow: none; transform: none;
+}
+.folder-articles li + li { border-top: 1px solid var(--paper-line); }
+.file-contents .folder-articles li::before { content: none; }
+.folder-articles li:hover { translate: none; }
+.folder-articles button, .file-contents .folder-articles button { padding: 12px 0; color: var(--maroon); font: 700 22px/1.04 var(--font-display); }
+.folder-articles button:hover { color: var(--oxblood); }
+.folder-articles small { font: 580 10px/1.25 var(--font-label); letter-spacing: .02em; color: var(--muted); }
+.gold-text { color: var(--maroon); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .folders-side .desk-panel { animation: extract .62s .16s cubic-bezier(.23,.74,.19,1) backwards; transform-origin: 100% 10%; }
+  .folders-side .panel-heading { animation: none; }
+  .folders-side .desk-panel li { animation: list-in .34s .38s backwards; }
+  .folders-side .desk-panel li + li { animation-delay: .45s; }
+  .folders-side .desk-panel li + li + li { animation-delay: .52s; }
+}
+@keyframes extract {
+  from { translate: calc(100% + 40px) 0; scale: .5; opacity: 0; rotate: -4deg; }
+  35% { opacity: 1; }
+}
+
+/* ——— Calendar: paper pad with a red header, the engraved landscape and the month ——— */
+.calendar-cover {
+  display: flex; flex-direction: column; background: var(--texture), var(--paper-light);
+  border: 1px solid var(--paper-line); border-radius: 4px 4px 2px 2px;
+  box-shadow: 2px 5px 0 var(--paper-line), 4px 11px 23px var(--shadow-close);
+}
+.calendar-binding { z-index: 2; }
+.calendar-binding i { border: 2px solid var(--metal); background: none; }
+.calendar-cover-title, .calendar-cover .calendar-cover-title {
+  position: static; order: -1; display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 13px 4px 7px; border-radius: 3px 3px 0 0; background: var(--calendar-red); color: var(--white);
+  font: 600 9px/1.3 var(--font-label); letter-spacing: .08em; text-transform: uppercase; text-shadow: none;
+}
+.calendar-cover-title svg { display: inline; }
+.calendar-cover .range-plate { height: 52px; opacity: .9; }
+.calendar-cover-content { padding: 6px 10px 11px; }
+.calendar-month { font: 700 22px/1 var(--font-display); }
+
+.right-side .panel-calendar {
+  padding: 0 0 14px; border: 1px solid var(--line); background: var(--texture), var(--paper-light);
+  box-shadow: 0 8px 21px var(--shadow-close), 0 21px 49px var(--shadow-soft); scrollbar-color: var(--line) transparent;
+}
+.panel-calendar .panel-heading {
+  padding: 17px 19px 9px; background: none; border: 0; border-bottom: 1px solid var(--paper-line);
+}
+.panel-calendar .panel-heading h2 { color: var(--oxblood); font: 700 29px/.98 var(--font-display); letter-spacing: -.033em; }
+.panel-calendar .panel-close { color: var(--maroon); }
+.panel-calendar .range-plate { height: 92px; }
+.panel-calendar .month-nav {
+  position: static; display: flex; justify-content: space-between; align-items: center; margin: 8px 15px 2px; padding: 0;
+  color: var(--maroon);
+}
+.panel-calendar .month-nav strong { order: 0; margin: 0; font: 700 23px/1.1 var(--font-display); letter-spacing: -.02em; color: var(--maroon); text-shadow: none; }
+.panel-calendar .month-nav button:hover { color: var(--oxblood); background: var(--pink-paper); }
+.panel-calendar .month-leaf { border-bottom: 1px solid var(--paper-line); background: none; }
+.almanac th { font: 600 9px/1.3 var(--font-label); letter-spacing: .06em; color: var(--muted); }
+.almanac button { font: 500 15px/1 var(--font-reading); }
+.almanac button[data-event=deadline]::before { border-color: var(--wine); background: none; border-style: dashed; }
+.almanac button:hover, .almanac button[data-selected-single=true] { background: var(--maroon); color: var(--white); }
+.event-deadline { background: var(--pink-paper); color: var(--oxblood); }
+.agenda-entry .event-date { font: 650 20px/1 var(--font-display); }
+.agenda-entry strong { font: 650 17px/1.2 var(--font-reading); }
+.agenda-entry small { font: 500 10px/1.32 var(--font-label); color: var(--muted); }
+.panel-calendar .text-button { margin-inline-start: 19px; }
+
+/* ——— Yearbook cover and book: plum cloth, cream type ——— */
+.yearbook-cover {
+  color: var(--folder-highlight); background: var(--texture), var(--folder-computing);
+  border: 1px solid var(--shadow-close); border-radius: 3px 6px 6px 3px;
+  box-shadow: 3px 4px 0 var(--paper-edge), 8px 12px 19px var(--shadow-close);
+}
+.yearbook-cover::after { border-color: var(--light-glint); opacity: .24; }
+.leaf.is-cover .leaf-front { background: var(--texture), var(--folder-computing); color: var(--folder-highlight); }
+.book-cover-art::before { border-color: var(--light-glint); outline: none; }
+.book-seal { width: 30cqw; box-shadow: 0 2px 6px #1d0a1066; }
+.book-intro { background: var(--texture), var(--folder-computing); color: var(--folder-highlight); }
+.book-intro::before { border: 1px solid var(--light-glint); opacity: .35; }
+.book-eyebrow, .book-group { color: var(--wine); }
+.book-intro .book-eyebrow { color: var(--folder-highlight); opacity: .8; }
+.book-rule { background: var(--maroon); opacity: .45; }
+.book-intro .book-rule { background: var(--folder-highlight); }
+.profile-page .book-name { font: 700 9cqw/1 var(--font-display); letter-spacing: -.035em; margin-top: 4cqw; color: var(--oxblood); }
+.profile-page .book-portrait-frame::before, .profile-page .book-portrait-frame::after { background: var(--texture), var(--maroon); opacity: .85; }
+.yearbook-dialog button:focus-visible { outline-color: var(--folder-highlight); }
+
+/* ——— Paper tabs ——— */
+.paper-tabs { gap: 3px; padding-top: 2px; }
+.paper-tabs .paper-tab {
+  min-height: 32px; border: 0; border-radius: 4px 4px 0 0; box-shadow: none;
+  color: var(--oxblood); background: var(--tab-middle); font: 650 10.5px/1.2 var(--font-label);
+}
+.paper-tabs .paper-tab:first-child { background: var(--tab-dark); color: var(--white); }
+.paper-tabs .paper-tab:nth-child(3) { background: var(--tab-light); }
+.paper-tabs .paper-tab:nth-child(n+4), .paper-tabs .paper-tab.new-note-tab { background: var(--tab-pale); }
+.paper-tabs .paper-tab.current-tab, .paper-tab:first-child.current-tab { box-shadow: inset 0 2px var(--light-glint); border-color: transparent; }
+.paper-tabs .paper-tab.current-tab { color: var(--oxblood); background: var(--tab-middle); }
+.paper-tabs .paper-tab.current-tab:first-child { color: var(--white); background: var(--tab-dark); }
+.paper-tabs .paper-tab.current-tab:nth-child(3) { background: var(--tab-light); }
+.paper-tabs .paper-tab.current-tab:nth-child(n+4) { background: var(--tab-pale); }
+.current-tab svg { color: inherit; }
+.tab-open, .new-note-tab { padding: 7px 10px; gap: 6px; }
+.tab-open svg, .new-note-tab svg { width: 15px; height: 15px; }
+
+/* ——— Notepad paper ——— */
+.paper-sheet, .paper-sheet:has(.article-page,.notes-page) { box-shadow: 0 16px 31px var(--shadow-soft), 0 4px 10px var(--shadow-close); }
+.article-page, .notes-page { background: none; }
+.paper-masthead, .article-page .paper-masthead, .journal-head {
+  color: var(--muted); border-bottom: 1px solid var(--paper-line); padding-bottom: 11px;
+  font: 650 9px/1.4 var(--font-label); letter-spacing: .12em; text-transform: uppercase;
+}
+.paper-title { margin-top: 22px; }
+.paper-title h1, .app-frame:not(.focus-mode) .paper-title h1 {
+  color: var(--oxblood); font: 650 clamp(50px, 4.7vw, 72px)/.86 var(--font-display); letter-spacing: -.073em;
+}
+.paper-spread .paper-title h1 { font-size: clamp(42px, 4.2vw, 62px); }
+.desk-flourish { display: block; width: min(64%, 300px); height: auto; margin: 6px 0 0 -4px; color: var(--maroon); stroke-width: 1.2; opacity: .8; }
+.paper-subtitle { margin-top: 4px; color: var(--muted); font: italic 450 19px/1.25 var(--font-reading); }
+.featured, .app-frame:not(.focus-mode) .featured { margin-top: 26px; }
+@media (min-width: 921px) { .app-frame:not(.focus-mode) .desk-home .featured { width: 50%; } }
+.featured-label { color: var(--muted); font: 650 9px/1.45 var(--font-label); letter-spacing: .13em; text-transform: uppercase; }
+.featured h2 { font: 690 clamp(25px, 2.4vw, 35px)/1.03 var(--font-display); letter-spacing: -.032em; }
+.featured-question { margin: 0 0 15px; color: var(--ink); font: 420 17px/1.35 var(--font-reading); }
+.app-frame:not(.focus-mode) .botanical-plate { width: 50%; bottom: 104px; }
+.botanical-plate figcaption { color: var(--muted); font: 500 10px/1.2 var(--font-label); }
+.botanical-plate figcaption span { display: inline-block; width: 11px; vertical-align: middle; margin: 0 3px; border-top: 1px solid var(--paper-line); }
+.desk-home .established, .paper-bottom > span { color: var(--muted); font: 500 9px/1.3 var(--font-label); letter-spacing: .08em; text-transform: uppercase; }
+
+.paper-button, .featured .paper-button {
+  color: var(--white); background: var(--maroon); border: 1px solid var(--maroon); border-radius: 2px; box-shadow: none;
+  padding: 9px 13px; gap: 12px; font: 600 11.5px/1.25 var(--font-label); letter-spacing: .01em;
+}
+.paper-button:hover:not(:disabled) { background: var(--oxblood); }
+.text-button, .article-pagination .text-button, .paper-bottom .text-button, .panel-calendar .text-button {
+  min-height: 0; color: var(--maroon); font: 620 11px/1.4 var(--font-label); letter-spacing: .01em;
+}
+.desk-panel, .contact-dialog { box-shadow: 0 8px 21px var(--shadow-close), 0 21px 49px var(--shadow-soft); border: 1px solid var(--line); background: var(--texture), var(--paper-light); }
+.contact-dialog { box-shadow: 0 14px 55px var(--shadow-deep); }
+.panel-heading { padding-block: 0 8px; border-bottom: 1px solid var(--paper-line); }
+.panel-heading h2 { font: 700 31px/.98 var(--font-display); letter-spacing: -.033em; color: var(--oxblood); }
+.icon-button { width: 28px; height: 28px; border: 0; border-radius: 2px; }
+.icon-button:hover { background: var(--pink-paper); color: var(--maroon); }
+.contact-form label { color: var(--ink); font: 610 11px/1.3 var(--font-label); }
+.contact-form [data-invalid] > span { color: var(--wine); font: 500 11px/1.3 var(--font-label); }
+.contact-form input, .contact-form textarea { border: 1px solid var(--paper-line); background: var(--light-glint); font: 400 17px/1.3 var(--font-reading); }
+.contact-dialog::backdrop { background: var(--shadow-deep); backdrop-filter: none; }
+
+/* ——— Article: readable serif body, quiet controls, reader notes in a bottom strip ——— */
+.article-page { padding-top: 30px; }
+.article-sheet h1 { font: 690 clamp(32px, 3.4vw, 48px)/.95 var(--font-display); letter-spacing: -.045em; color: var(--oxblood); }
+.article-author { margin-top: 8px; color: var(--muted); font: italic 450 17px/1.3 var(--font-reading); }
+.article-body { font: 400 18px/1.55 var(--font-reading); color: var(--ink); }
+.article-body::first-letter { color: var(--maroon); font: 650 3.2em/.8 var(--font-display); padding: 5px 6px 0 0; }
+.article-plate figcaption { color: var(--muted); font: 500 10px/1.3 var(--font-label); letter-spacing: .04em; }
+.reader-bar { padding: 4px 0; }
+.reader-bar button { font: 600 11px/1.3 var(--font-label); color: var(--maroon); }
+.article-page .article-pagination {
+  position: static; margin: 0; padding: 7px 0; background: transparent;
+  border-block: 0; border-top: 1px solid var(--paper-line); color: var(--muted); font: 500 10px/1.3 var(--font-label); letter-spacing: .04em;
+}
+.article-page .comments-strip { padding: 4px 0 7px; min-height: 46px; gap: 12px; }
+.comments-toggle, .article-page .comments-toggle { color: var(--muted); font: 640 10px/1.2 var(--font-label); letter-spacing: .14em; text-transform: uppercase; }
+.article-page .comments-quick { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.comments-drawer h2 { color: var(--muted); font: 640 10px/1.2 var(--font-label); letter-spacing: .14em; text-transform: uppercase; }
+.comments-list li { font: 400 15px/1.4 var(--font-reading); }
+.comments-list .comment-ref { color: var(--muted); font: 550 9px/1.2 var(--font-label); letter-spacing: .06em; text-transform: uppercase; margin-right: 4px; }
+.comments-list q { display: block; margin: 3px 0; padding-left: 8px; border-left: 2px solid var(--paper-line); color: var(--muted); font-style: italic; }
+.comments-margin { margin-top: 8px; }
+.comments .paper-button { padding-block: 8px; }
+
+/* ——— Notebook: the same academic serif, on ruled paper ——— */
+.notes-page { padding-block: 30px 22px; }
+.notes-page::before { background: linear-gradient(90deg, #4a1220, var(--maroon), #4a1220); width: 18px; height: 54px; top: -3px; }
+.journal-head { display: flex; align-items: center; gap: 6px; padding-right: 13%; justify-content: start; }
+.journal-head > span { margin-right: auto; }
+.journal-head button { color: var(--maroon); font: 600 11px/1.3 var(--font-label); letter-spacing: .02em; text-transform: none; }
+.journal-title {
+  margin-top: 18px; font: 680 clamp(34px, 3.4vw, 44px)/1.05 var(--font-display); letter-spacing: -.045em; color: var(--oxblood);
+}
+.journal-title::placeholder { color: var(--oxblood); opacity: .45; }
+.ink-bar { margin: 10px 0 12px; color: var(--muted); font: italic 450 15px/1.3 var(--font-reading); }
+#notes-help { font: 500 10px/1.3 var(--font-label); font-style: normal; letter-spacing: .03em; }
+.editor-tools { padding: 3px 0; margin-bottom: 10px; }
+.writing-area .tiptap {
+  padding: 2px 10px 0 26px; font: 400 19px/32px var(--font-reading); color: var(--ink-choice);
+  background:
+    linear-gradient(90deg, transparent 13px, #ad464240 14px, transparent 15px),
+    repeating-linear-gradient(transparent 0 31px, var(--paper-line) 31px 32px);
+  background-attachment: local;
+}
+.notes-page .tiptap :is(p, ul, ol, blockquote, h2) { line-height: 32px; }
+.notes-page .tiptap h2 { font: 650 24px/32px var(--font-display); letter-spacing: -.02em; }
+.tiptap blockquote { border-left-color: var(--paper-line); color: var(--muted); }
+.tiptap p:only-child:has(> br:only-child)::before { content: 'What question are you following?'; font-style: italic; opacity: .8; }
+.notes-page textarea { font: 400 19px/32px var(--font-reading); }
+.journal-foot { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--paper-line); color: var(--muted); font: 500 10px/1.3 var(--font-label); letter-spacing: .04em; }
+.notes-page :where(.ink-bar button, .journal-foot button:not(:last-child)) { color: var(--maroon); }
+.journal-watermark { opacity: .09; }
+.journal-foot button:last-child { border-radius: 2px; font: 600 11px/1.3 var(--font-label); }
+
+/* ——— Reading room: the same type, plum progress, no brass ——— */
+.reading-room header i { background: var(--maroon); }
+.reading-room .quote-action { color: var(--white); background: var(--maroon); border: 0; border-radius: 2px; font: 600 12px/1.2 var(--font-label); }
+.reading-room header strong { color: var(--oxblood); }
+.byline, .margin-heading, .frontispiece { border-bottom: 1px solid var(--paper-line); }
+.reading-room nav { border-top: 1px solid var(--paper-line); }
+.margin-heading h2, .chapter-index h2, .margin-panel h2 { color: var(--oxblood); }
+.manuscript h2 { color: var(--maroon); }
+.passage button.annotated { color: var(--maroon); background: var(--pink-paper); }
+
+/* ——— Desk hints: tuck sway is back on the left objects ——— */
+@media (min-width: 921px) {
+  .tuck-calendar { --sway-delay: 0s; }
+  .tuck-yearbook { --sway-delay: -3.4s; }
+  .app-frame:not(.focus-mode) .tuck-slot:not(.is-out):not(:focus-within):not(:has(.desk-panel)) .tuck-item {
+    animation: tuck-sway 6.5s ease-in-out var(--sway-delay) infinite alternate;
+  }
+}
+@keyframes tuck-sway { from { rotate: -.7deg; } to { rotate: .7deg; } }
+
+/* ——— The fountain pen: rests below the department folders and opens the notebook ——— */
+.pen-rest { position: relative; margin-top: 40px; display: flex; flex-direction: column; align-items: flex-end; }
+.desk-pen, .focus-mode .desk-pen {
+  position: relative; inset: auto; z-index: 4; display: block; width: min(100%, 236px); min-height: 0; height: 52px;
+  margin-right: 4px; padding: 0 4px; border: 0; border-radius: 3px; background: transparent;
+  cursor: pointer; touch-action: none; transition: translate .42s ease-out;
+}
+.desk-pen img, .focus-mode .desk-pen img {
+  display: block; width: 100%; height: auto; transform: rotate(-11deg); transform-origin: 50% 50%;
+  filter: drop-shadow(0 2px 1.5px var(--shadow-deep)) drop-shadow(0 7px 6px var(--shadow-soft));
+  transition: transform .35s cubic-bezier(.22,.9,.3,1), filter .35s;
+}
+.desk-pen:hover img, .desk-pen:focus-visible img {
+  transform: rotate(-14deg) translate(-6px, -3px);
+  filter: drop-shadow(0 6px 3px #28120940) drop-shadow(0 14px 12px var(--shadow-soft));
+}
+.desk-pen:active img { transform: rotate(-12deg) translate(-4px, -1px); }
+.desk-pen:focus-visible { outline: 2px solid var(--maroon); outline-offset: 4px; }
+.desk-pen.dragging { cursor: grabbing; }
+.ink-active .desk-pen { opacity: 0; pointer-events: none; }
+.hint-pen { position: relative; flex-direction: column-reverse; align-items: flex-end; margin: -6px 26px 0 0; rotate: -3deg; }
+.hint-pen .desk-hint-text { padding-right: 28px; }
+.hint-pen .desk-hint-arrow { transform: scale(-1, -1); margin-bottom: -4px; }
+.folders-side:has(.desk-panel) .hint-pen, .focus-mode .hint-pen { opacity: 0; }
+@media (min-width: 921px) {
+  .folders-side:has(.folder-object[data-state=open]) .pen-rest { translate: 0 30px; transition: translate .5s ease; }
+  .pen-rest { transition: translate .5s ease; }
+}
+@media (max-width: 920px) {
+  .pen-rest { margin-top: 14px; flex-direction: row; justify-content: flex-end; }
+  .desk-pen, .focus-mode .desk-pen { width: min(200px, 56%); height: 40px; }
+  .desk-stage:has(.folder-object[data-state=open]) .pen-rest { visibility: hidden; }
+}
+
+/* ——— Compact layouts keep their arrangement; only the colours and type follow the desk ——— */
+@media (max-width: 920px) {
+  .folder-cover, .folder-cover[aria-expanded=true],
+  .folder-physical .folder-cover, .folder-humanities .folder-cover { min-height: 52px; transform: none; }
+  .folder-cover .folder-flap { margin-top: 0; padding: 6px 10px; }
+  .folder-label, .folder-label span, .folder-life .folder-label span { font-size: clamp(15px, 4.2vw, 19px); }
+  .folder-arrow { display: none; }
+  .calendar-cover { width: 96px; }
+  .calendar-cover-title, .calendar-cover .calendar-cover-title { padding: 10px 4px 5px; height: auto; min-height: 0; }
+  .calendar-cover-title svg { display: none; }
+  .calendar-cover .range-plate { height: 38px; }
+  .yearbook-cover { color: var(--folder-highlight); }
+  .yearbook-cover-title { font: 620 16px/1 var(--font-display); letter-spacing: -.02em; }
+}
+@media (max-width: 600px) {
+  .header-seal { width: 38px; margin-right: 8px; }
+  .desk-header .focus-toggle { padding: 0 9px; }
+  .paper-masthead { font-size: 8px; letter-spacing: .06em; }
+  .paper-title h1 { font-size: clamp(42px, 11vw, 56px); }
+  .paper-subtitle { font-size: 16px; }
+  .desk-flourish { width: 58%; }
+  .featured h2 { font-size: 26px; }
+  .botanical-plate figcaption { font-size: 8px; }
+  .article-body { font-size: 17px; }
+  .writing-area .tiptap { font-size: 18px; }
+}
+
+/* ——— v8: bigger department folders and pen, no folder numbers, notes that come out one by one ——— */
+@media (min-width: 921px) {
+  .folders-side { width: clamp(190px, 19.6cqw, 284px); top: 128px; }
+  .folders-heading { padding-bottom: 20px; }
+  .folders-heading h2 { font-size: 27px; }
+  .folder-stack { gap: 22px; }
+  .folder-cover, .folder-cover[aria-expanded=true] { min-height: 80px; border-radius: 5px 5px 7px 6px; }
+  .folder-cover::before { height: 15px; top: -11px; }
+  .folder-lining i, .folder-lining i + i { inset: -5px 3% 8px; }
+  .folder-lining i + i { inset: -2px 8% 10px 1%; }
+  .folder-cover .folder-flap { padding: 12px 16px; border-radius: 5px 5px 7px 6px; }
+  .folder-label { gap: 11px; padding: 8px 8px; font-size: clamp(19px, 1.75vw, 25px); }
+  .folder-label svg:not(.folder-arrow) { width: 19px; height: 19px; }
+  .pen-rest { margin-top: 38px; }
+  .desk-pen, .focus-mode .desk-pen { width: min(100%, 272px); height: 58px; }
+  .hint-pen { margin-right: 34px; }
+}
+
+/* Each note is its own slip of paper; the panel itself no longer reads as one card. */
+.folders-side .desk-panel {
+  padding: 0; overflow: visible; border: 0; background: none; box-shadow: none;
+}
+.folders-side .panel-heading {
+  position: relative; align-items: center; padding: 12px 14px 11px 18px; margin-bottom: 10px;
+  background: var(--texture), var(--paper-edge); border: 1px solid var(--paper-line);
+  box-shadow: 0 1px 2px var(--shadow-close), 0 8px 18px var(--shadow-soft);
+  transform-origin: 100% 50%;
+}
+.folders-side .panel-heading h2 { font-size: clamp(26px, 2.2vw, 32px); }
+.folders-side .folder-articles { display: grid; gap: 9px; }
+.folder-articles li, .folder-articles li + li, .file-contents .folder-articles li {
+  position: relative; padding: 0 16px; margin: 0; border: 1px solid var(--paper-line); border-top: 1px solid var(--paper-line);
+  background: var(--texture), linear-gradient(180deg, var(--paper-light), var(--paper));
+  box-shadow: 0 1px 2px var(--shadow-close), 0 9px 20px var(--shadow-soft);
+  transform-origin: 100% 60%;
+  transition: translate .22s ease, rotate .22s ease, box-shadow .22s ease;
+}
+.folder-articles li:nth-child(odd) { rotate: -.7deg; }
+.folder-articles li:nth-child(even) { rotate: .6deg; translate: -3px 0; }
+.folder-articles li:hover { translate: -5px -1px; rotate: 0deg; box-shadow: 0 2px 3px var(--shadow-close), 0 13px 26px var(--shadow-soft); }
+.folder-articles button, .file-contents .folder-articles button { padding: 13px 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .folders-side .desk-panel { animation: none; }
+  .folders-side .panel-heading,
+  .folders-side .desk-panel li {
+    animation: slip-out .66s cubic-bezier(.22, .9, .3, 1.12) backwards;
+  }
+  .folders-side .panel-heading { --from-rot: 4deg; --from-dy: 6px; animation-delay: .2s; }
+  .folders-side .desk-panel li { --from-rot: -5.5deg; --from-dy: -4px; animation-delay: .32s; }
+  .folders-side .desk-panel li:nth-child(even) { --from-rot: 5deg; --from-dy: 5px; }
+  .folders-side .desk-panel li + li { animation-delay: .43s; }
+  .folders-side .desk-panel li + li + li { animation-delay: .54s; }
+  .file-contents[data-state=closed] { animation: none; }
+  .file-contents[data-state=closed] .desk-panel { animation: none; }
+  .file-contents[data-state=closed] .panel-heading,
+  .file-contents[data-state=closed] .desk-panel li {
+    animation: slip-in .3s cubic-bezier(.5, 0, .8, .4) both;
+  }
+  .file-contents[data-state=closed] .desk-panel li + li { animation-delay: .04s; }
+  .file-contents[data-state=closed] .panel-heading { animation-delay: .08s; }
+}
+@keyframes slip-out {
+  from { translate: calc(100% + 46px) var(--from-dy, 0px); rotate: var(--from-rot, -4deg); scale: .9; opacity: 0; }
+  30% { opacity: 1; }
+}
+@keyframes slip-in {
+  to { translate: calc(100% + 40px) 0; rotate: var(--from-rot, -4deg); scale: .92; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folders-side .panel-heading, .folders-side .desk-panel li { animation: none !important; }
+  .folder-articles li { transition: none; }
+}
+
+/* ═══════════════ v9: antique gold accents and the reading room ═══════════════
+   Gold is a seasoning: hairlines, small marks and the selected text or marker. Never a fill.
+   --gold        ornaments and rules (3.9:1 on plum, decorative on cream)
+   --gold-light  lettering and marks on plum or ink surfaces (7:1 on plum)
+   --gold-deep   text on cream paper (5.6:1 on --paper)
+   --gold-ring   focus rings on cream (4.4:1 on --paper) */
+:root {
+  --gold: #b38f4d;
+  --gold-light: #dcc58f;
+  --gold-deep: #7a5a22;
+  --gold-ring: #8d6a28;
+  --gold-hair: color-mix(in srgb, var(--gold) 52%, var(--paper-line));
+  --ink-plum: #2a0e19;
+  --ink-plum-rail: #33121f;
+}
+
+/* Focus rings are gold (plum-dark surfaces switch to the lighter gold below). */
+button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible,
+.desk-header button:focus-visible, .desk-pen:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--gold-ring); outline-offset: 3px; }
+.paper-tabs button:focus-visible { outline-color: currentColor; }
+.yearbook-dialog button:focus-visible, .reading-room button:focus-visible, .reading-room :focus-visible { outline-color: var(--gold-light); }
+.comments-quick:focus-visible, .journal-title:focus-visible { outline-offset: 1px; }
+
+/* Header and footer: the seal gets a gold ring; the focus button a gold hairline. */
+.header-seal { border: 2px solid var(--gold); border-radius: 50%; box-shadow: none; }
+.footer-seal { border: 1.5px solid var(--gold); border-radius: 50%; }
+.desk-header .focus-toggle { border-color: var(--gold-hair); }
+.desk-header .focus-toggle:hover { border-color: var(--gold); }
+.desk-header .quiet-button[aria-pressed=true] { color: var(--gold-light); box-shadow: inset 0 0 0 1px var(--gold); }
+.desk-footer { border-top-color: var(--gold-hair); }
+.desk-header { border-bottom-color: var(--gold-hair); }
+
+/* Hairline rules on the paper. */
+.paper-masthead, .article-page .paper-masthead, .journal-head { border-bottom-color: var(--gold-hair); }
+.panel-heading, .folders-side .panel-heading { border-bottom-color: var(--gold-hair); }
+.panel-calendar .panel-heading { border-bottom-color: var(--gold-hair); }
+.article-page .article-pagination { border-top-color: var(--gold-hair); }
+.folders-heading { position: relative; }
+.folders-heading::after { content: ''; position: absolute; left: 3px; bottom: 6px; width: 54px; height: 1px; background: var(--gold); opacity: .9; }
+.desk-flourish { color: var(--gold); opacity: 1; stroke-width: 1.35; }
+.desk-flourish g:nth-child(2) { opacity: .6; }
+
+/* Department folders: a hairline on the flap and a bright edge on the tab. */
+.folder-flap::before { border-color: var(--gold-light); opacity: .42; }
+.folder-cover::before { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-light) 70%, transparent); }
+.folder-cover:hover .folder-flap::before, .folder-cover:focus-visible .folder-flap::before { opacity: .7; }
+.folder-cover[aria-expanded=true]::before { box-shadow: inset 0 1px 0 var(--gold-light); }
+.folder-cover[aria-expanded=true] { border-color: color-mix(in srgb, var(--gold) 70%, var(--shadow-close)); }
+.folder-label svg:not(.folder-arrow) { color: var(--gold-light); opacity: .95; }
+.folder-arrow { color: var(--gold-light); }
+/* The opened folder's note slips: gold underline on the title, a gold edge on the slip under the pointer. */
+.folders-side .panel-heading h2 { position: relative; }
+.folders-side .panel-heading h2::after { content: ''; display: block; width: 38px; height: 1.5px; margin-top: 5px; background: var(--gold); }
+.folder-articles li:hover, .folder-articles li:focus-within { border-left-color: var(--gold); box-shadow: inset 2px 0 var(--gold), 0 2px 3px var(--shadow-close), 0 13px 26px var(--shadow-soft); }
+.folder-articles li:hover button, .folder-articles li:focus-within button { color: var(--oxblood); }
+.folder-articles li:hover button svg { color: var(--gold-deep); }
+
+/* Tabs: the current tab gets a small gold marker on its edge; the dark Desk tab turns gold-lettered. */
+.paper-tabs .paper-tab.current-tab, .paper-tab:first-child.current-tab { box-shadow: inset 0 3px var(--gold); }
+.paper-tabs .paper-tab.current-tab:first-child { color: var(--gold-light); }
+.paper-tabs .paper-tab.current-tab:first-child svg { color: var(--gold-light); }
+.paper-tabs .paper-tab.current-tab .tab-open span { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.paper-tabs .paper-tab.current-tab:first-child .tab-open span { text-decoration-color: var(--gold-light); }
+
+/* Calendar: gold rings, a hairline under the red header, a gold ring on the chosen date. */
+.calendar-binding i { border-color: var(--gold); }
+.calendar-cover-title, .calendar-cover .calendar-cover-title { border-bottom: 1px solid color-mix(in srgb, var(--gold-light) 70%, var(--calendar-red)); }
+.panel-calendar .rdp-day_button[data-selected-single=true] { color: var(--gold-light); font-weight: 700; box-shadow: 0 0 0 1.5px var(--gold); }
+.panel-calendar .rdp-day_button:hover { color: var(--gold-light); }
+.panel-calendar .rdp-today .rdp-day_button { color: var(--gold-deep); font-weight: 700; position: relative; }
+.panel-calendar .rdp-today .rdp-day_button::after { content: ''; position: absolute; left: 50%; bottom: 1px; width: 11px; height: 2px; margin-left: -5.5px; border-radius: 2px; background: var(--gold); }
+.panel-calendar .month-nav strong { text-decoration: underline; text-decoration-color: var(--gold-hair); text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.reset-month, .panel-calendar .text-button { color: var(--gold-deep); }
+
+/* Yearbook: gold lettering and a fine gold frame on the plum cloth. */
+.yearbook-cover-title, .book-cover-title { color: var(--gold-light); }
+.yearbook-cover > svg, .leaf.is-cover svg { color: var(--gold-light); }
+.yearbook-cover::after { border-color: var(--gold-light); opacity: .38; }
+.book-cover-art::before { border-color: var(--gold-light); opacity: .5; }
+.book-seal { box-shadow: 0 0 0 2px var(--gold), 0 2px 6px #1d0a1066; }
+.book-intro .book-name { color: var(--gold-light); }
+.book-intro::before { border-color: var(--gold-light); opacity: .45; }
+.book-rule { background: var(--gold); opacity: .8; }
+.book-eyebrow, .book-group { color: var(--gold-deep); }
+.book-intro .book-eyebrow { color: var(--gold-light); }
+
+/* Notebook: gold on the active ink and the active formatting button; gold hairlines. */
+.ink-bar button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--ink-choice), 0 0 0 2px var(--paper-light), 0 0 0 3.5px var(--gold); }
+.editor-tools { border-block-color: var(--gold-hair); }
+.editor-tools button[data-variant=primary], .editor-tools button[aria-pressed=true] {
+  background: transparent !important; color: var(--gold-deep) !important; box-shadow: inset 0 -2px var(--gold) !important;
+}
+.journal-foot { border-top-color: var(--gold-hair); }
+.tiptap blockquote { border-left-color: var(--gold); }
+.comments-toggle[aria-expanded=true] { color: var(--gold-deep); }
+.comments-toggle[aria-expanded=true] .comments-count { opacity: 1; }
+.gold-text { color: var(--gold-deep); }
+.notes-page::before { box-shadow: inset 0 -3px 0 var(--gold); }
+
+/* ═══════════════ The reading room: an ink-plum study with one tall journal page ═══════════════ */
+.reading-room[open] {
+  background:
+    radial-gradient(ellipse at 50% 0%, #4c1b2d 0%, transparent 62%),
+    var(--texture), var(--ink-plum);
+  color: var(--folder-highlight);
+}
+dialog.reading-room::backdrop { background: var(--ink-plum); }
+/* Control bar */
+dialog.reading-room header {
+  z-index: 3; padding: 8px clamp(10px, 2.4vw, 36px); background: var(--texture), linear-gradient(#3a1423, #2e101c);
+  color: var(--folder-highlight); box-shadow: 0 1px 0 color-mix(in srgb, var(--gold) 55%, #2e101c), 0 8px 22px #11040a66;
+  --color-text-primary: var(--folder-highlight); --color-icon-primary: var(--folder-highlight);
+  --color-text-secondary: var(--folder-highlight); --color-text-tertiary: #cdb9ab;
+}
+dialog.reading-room header > div, dialog.reading-room header [role=toolbar], dialog.reading-room header [data-variant=transparent] { background: transparent !important; box-shadow: none; }
+dialog.reading-room header strong {
+  font: 600 14px/1 var(--font-display); font-variant-caps: all-small-caps; letter-spacing: .26em; color: var(--gold-light);
+}
+dialog.reading-room header i { height: 2px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); box-shadow: 0 0 8px #dcc58f66; }
+dialog.reading-room header button, dialog.reading-room header button svg {
+  color: var(--folder-highlight) !important; background: transparent !important; border-color: transparent !important;
+}
+dialog.reading-room header button { border-radius: 2px !important; font: 600 11px/1.2 var(--font-label) !important; letter-spacing: .06em; }
+dialog.reading-room header button:hover:not(:disabled) { background: #ffffff14 !important; }
+dialog.reading-room header button[data-variant=primary] { color: var(--gold-light) !important; box-shadow: inset 0 -2px var(--gold) !important; }
+dialog.reading-room header button[data-variant=primary] svg { color: var(--gold-light) !important; }
+dialog.reading-room header button:disabled { opacity: .35; }
+.rr-size {
+  display: inline-flex; align-items: baseline; gap: 6px; margin: 0 4px; padding: 3px 11px 4px; border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent); border-radius: 2px;
+  color: var(--gold-light); font: 600 19px/1 var(--font-display); font-variant-numeric: lining-nums;
+}
+.rr-size small { font: 600 9px/1 var(--font-label); letter-spacing: .12em; color: #dccdbf; }
+
+/* Contents rail */
+.chapter-index {
+  gap: 1.1rem; padding: 2.1rem clamp(1rem, 2vw, 2rem) 2rem; background: var(--texture), linear-gradient(180deg, var(--ink-plum-rail), #260b16);
+  border-right: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); color: var(--folder-highlight);
+}
+.chapter-index img { width: 4.2rem; border: 2px solid var(--gold); box-shadow: 0 0 0 4px #ffffff0d, 0 6px 14px #0008; }
+.chapter-index h2 { font: italic 500 1.55rem/1.1 var(--font-display); color: var(--folder-highlight); }
+.chapter-index h2::after { content: ''; display: block; width: 44px; height: 1px; margin-top: .7rem; background: var(--gold); }
+.chapter-index nav { border-top: 0; display: grid; gap: 2px; }
+.chapter-index nav button {
+  display: grid; grid-template-columns: 2rem 1fr; align-items: baseline; gap: .2rem; padding: .78rem .5rem .78rem .7rem; border: 0; border-bottom: 1px solid #ffffff14;
+  color: #dccdbf; font: 500 1.08rem/1.25 var(--font-reading); box-shadow: none;
+}
+.chapter-index nav button em { color: var(--gold); font: italic 600 .95rem/1 var(--font-display); font-variant-numeric: lining-nums; }
+.chapter-index nav button:hover { background: #ffffff0f; color: #fff6e6; }
+.chapter-index nav button[aria-current=true] { color: var(--gold-light); font-weight: 600; background: linear-gradient(90deg, #dcc58f1f, transparent); box-shadow: inset 2px 0 var(--gold); }
+.chapter-index nav button[aria-current=true] em { color: var(--gold-light); }
+.chapter-index small { font: 600 9px/1 var(--font-label); letter-spacing: .18em; text-transform: uppercase; color: #bfa99c; font-style: normal; }
+.chapter-index > button, .chapter-index > .astryx-button {
+  background: transparent !important; border: 1px solid color-mix(in srgb, var(--gold) 75%, transparent) !important; color: var(--gold-light) !important;
+  border-radius: 2px !important; font: 600 11px/1.2 var(--font-label) !important; letter-spacing: .06em;
+}
+.chapter-index > button svg { color: var(--gold-light) !important; }
+.chapter-index > button:hover { background: #dcc58f14 !important; }
+
+/* The single tall journal page */
+.reading-flow { padding: clamp(18px, 3.4vw, 46px) clamp(10px, 3vw, 40px) 70px; scrollbar-color: var(--gold) transparent; }
+.manuscript {
+  position: relative; width: min(100%, 790px); margin: 0 auto; padding: 62px clamp(46px, 7.4cqw, 96px) 70px clamp(46px, 7cqw, 92px); box-sizing: border-box;
+  color: var(--ink); line-height: 1.62; container-type: normal;
+  background:
+    linear-gradient(90deg, #7b552624, transparent 4.5%),
+    var(--texture), radial-gradient(ellipse at 40% 12%, var(--paper-light), var(--paper) 55%, var(--paper-edge) 150%);
+  border: 1px solid #c9b597; border-radius: 1px 3px 3px 1px;
+  box-shadow: -9px 0 0 #4a1226, -11px 0 0 var(--gold), -12px 0 0 #2a0e19, 0 2px 0 #e7d7ba, 0 4px 0 #d7c5a4, 0 30px 70px #0009, 0 8px 18px #0006;
+  counter-reset: sec;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reading-room[open] .manuscript { animation: sheet-in .6s cubic-bezier(.2, .8, .3, 1) backwards; }
+}
+@keyframes sheet-in { from { opacity: 0; translate: 0 22px; } }
+.rr-running {
+  display: flex; justify-content: space-between; gap: 12px; margin: 0 0 30px; padding-bottom: 9px; border-bottom: 1px solid var(--gold-hair);
+  color: var(--muted); font: 500 .74em/1 var(--font-display); font-variant-caps: all-small-caps; letter-spacing: .22em;
+}
+.frontispiece { border-bottom: 0; padding-bottom: 1.4rem; position: relative; }
+.frontispiece::after {
+  content: '❦'; position: absolute; left: 50%; bottom: -.6em; translate: -50% 0; padding: 0 .7em; background: var(--paper-light);
+  color: var(--gold); font: 400 1.05em/1 var(--font-display);
+}
+.frontispiece { border-bottom: 1px solid var(--gold); box-shadow: 0 3px 0 -2px var(--gold-hair); margin-bottom: 1.5rem; }
+.issue-line { color: var(--gold-deep); font: 600 .8em/1 var(--font-display); font-style: normal; font-variant-caps: all-small-caps; letter-spacing: .2em; }
+.manuscript h1 { color: var(--oxblood); font: 650 clamp(2.7rem, 4.5vw, 3.9rem)/.95 var(--font-display); letter-spacing: -.035em; margin: .5rem 0 .6rem; }
+.byline { color: var(--muted); font: italic 500 1.02em/1.3 var(--font-reading); border: 0; padding-bottom: .4rem; }
+.frontispiece figure { filter: sepia(.1); }
+.manuscript h2 {
+  position: relative; color: var(--maroon); font: 650 1.7em/1.1 var(--font-display); letter-spacing: -.015em; margin: 2.1em 0 .75em; counter-increment: sec;
+}
+.manuscript h2::before {
+  content: counter(sec, upper-roman) '.'; display: block; margin-bottom: .22em; color: var(--gold-deep);
+  font: 600 .52em/1 var(--font-display); font-variant-caps: all-small-caps; letter-spacing: .26em;
+}
+.manuscript .passage { margin: 1.05em 0; }
+.manuscript .passage p { font: 400 1em/1.62 var(--font-reading); color: var(--ink); hanging-punctuation: first; }
+.manuscript section[data-section="0"] .passage:first-of-type p::first-letter {
+  float: left; margin: .06em .1em -.04em -.02em; padding: 0; color: var(--gold-deep);
+  font: 600 4.5em/.78 var(--font-display); text-shadow: 1px 1px 0 #fff8e2, 2px 2px 0 #c9b08040;
+}
+.manuscript section[data-section]:not([data-section="0"]) .passage:first-of-type p::first-letter { font-variant-caps: all-small-caps; }
+.manuscript section[data-section="0"] .passage:first-of-type p::first-line { font-variant-caps: all-small-caps; letter-spacing: .06em; }
+/* margin markers: little pencil tags */
+.passage button {
+  left: calc(100% + 22px); top: .35em; gap: 3px; padding: 2px 6px; border-radius: 2px; opacity: .55;
+  color: var(--muted); font: 500 15px/1 'Caveat Variable', cursive; background: transparent;
+}
+.passage button svg { width: 14px; height: 14px; }
+.passage:hover button, .passage button:focus-visible { opacity: 1; color: var(--gold-deep); }
+.passage button.annotated { opacity: 1; color: var(--gold-deep); background: transparent; box-shadow: inset 0 -1.5px var(--gold); }
+.passage:has(button.annotated) p { background: linear-gradient(90deg, #dcc58f2e, transparent 85%); }
+.rr-folio { margin: 3.2rem 0 1.4rem; text-align: center; color: var(--gold-deep); font: 600 .72em/1 var(--font-display); font-variant-caps: all-small-caps; letter-spacing: .3em; }
+.rr-folio::before { content: ''; display: block; width: 90px; height: 1px; margin: 0 auto 1rem; background: var(--gold); }
+.rr-folio::after { content: '— fin —'; display: block; margin-top: .8rem; color: var(--gold); letter-spacing: .2em; }
+.manuscript > .astryx-button, .manuscript > button {
+  display: flex; margin: 1.6rem auto 0; background: transparent !important; border: 1px solid var(--gold-hair) !important; color: var(--gold-deep) !important;
+  border-radius: 2px !important; font: 600 11px/1.2 var(--font-label) !important; letter-spacing: .06em;
+}
+.manuscript > button svg { color: var(--gold-deep) !important; }
+
+/* Margin notes: a pencil-annotated leaf */
+.margin-panel {
+  width: clamp(330px, 29vw, 430px); padding: 24px 24px 20px; gap: 18px; color: var(--ink);
+  background: var(--texture), linear-gradient(180deg, #f1e7d4, #ead9ba); border-left: 0;
+  box-shadow: -2px 0 0 var(--gold), -14px 0 34px #0008;
+}
+.margin-panel h2 { font: italic 600 1.9rem/1 var(--font-display); color: var(--oxblood); }
+.margin-panel > :first-child { border-bottom: 1px solid var(--gold-hair); padding-bottom: 12px; }
+.margin-heading { border-bottom-color: var(--gold-hair); }
+.margin-panel button { color: var(--maroon); }
+.margin-panel nav { border-top: 0; display: grid; align-content: start; gap: 2px; }
+.margin-panel nav button {
+  display: grid; grid-template-columns: 1.8rem 1fr; gap: .2rem; align-items: baseline; padding: .8rem .4rem; border-bottom: 1px solid var(--paper-line); color: var(--ink);
+  font: 500 1.1rem/1.25 var(--font-reading); box-shadow: none;
+}
+.margin-panel nav button em { color: var(--gold-deep); font: italic 600 .95rem/1 var(--font-display); }
+.margin-panel nav button[aria-current=true] { color: var(--gold-deep); box-shadow: inset 2px 0 var(--gold); font-weight: 650; }
+.thread small { font: 600 9px/1.3 var(--font-label); letter-spacing: .14em; text-transform: uppercase; font-style: normal; color: var(--muted); }
+.thread p, .thread section > p {
+  margin-top: 10px; color: #3d3a42; font: 500 23px/1.22 'Caveat Variable', cursive; letter-spacing: .01em; text-wrap: pretty;
+}
+.thread section { position: relative; padding: 16px 0 14px; border-bottom: 1px dashed #a89d8c; }
+.thread section::before { content: ''; position: absolute; left: -10px; top: 20px; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+.thread .reference { color: var(--gold-deep); font: 600 10px/1.2 var(--font-label); letter-spacing: .12em; text-transform: uppercase; }
+.margin-panel blockquote { margin: 8px 0 2px; padding: 3px 12px; border-left: 2px solid #8f8478; color: #5a4f46; font: italic 400 16px/1.4 var(--font-reading); background: linear-gradient(transparent 70%, #dcc58f40 70%); }
+.margin-panel form { padding-top: 12px; border-top: 1px solid var(--gold-hair); }
+.margin-panel textarea { font: 500 21px/1.25 'Caveat Variable', cursive; color: #3d3a42; background: repeating-linear-gradient(transparent 0 25px, #b9ad9a 25px 26px), #fffaf0; border: 1px solid var(--gold-hair); border-radius: 2px; }
+.margin-panel form button[data-variant=primary] { background: var(--maroon) !important; color: var(--gold-light) !important; border-radius: 2px !important; font: 600 12px/1.2 var(--font-label) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent) !important; }
+.margin-panel form button[data-variant=primary]:disabled { opacity: .55; }
+.margin-panel > div button, .margin-panel > section button[aria-label] { color: var(--maroon); }
+.reading-room .quote-action { background: var(--ink-plum); color: var(--gold-light); border: 1px solid var(--gold); border-radius: 2px; box-shadow: 0 6px 18px #0009; }
+
+/* Astryx's "←→ to navigate" keyboard hint, dressed as a small ink label */
+dialog.reading-room header [role=toolbar] > [role=none] {
+  background: var(--ink-plum) !important; color: var(--gold-light) !important; border: 1px solid var(--gold) !important; border-radius: 2px !important;
+  font: 600 10px/1.3 var(--font-label) !important; letter-spacing: .08em; box-shadow: 0 6px 16px #0008 !important; padding: 5px 9px !important;
+}
+dialog.reading-room header [role=toolbar] > [role=none] * { color: var(--gold-light) !important; background: transparent !important; }
+
+@media (max-width: 899px) {
+  dialog.reading-room header strong { display: none; }
+  .reading-flow { padding: 14px 8px 80px; }
+  .manuscript { padding: 34px 40px 50px 24px; box-shadow: -5px 0 0 #4a1226, -6px 0 0 var(--gold), 0 18px 40px #0008; }
+  .passage button { left: calc(100% + 6px); }
+  .rr-running { margin-bottom: 20px; }
+  .margin-panel { inset: 60px 0 0 auto; box-shadow: -2px 0 0 var(--gold), -10px 0 30px #000a; }
+}
+@media (max-width: 480px) {
+  .manuscript { padding: 26px 34px 40px 18px; }
+  .manuscript h1 { font-size: 2.3rem; }
+}

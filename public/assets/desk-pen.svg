@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 40" width="400" height="40">
+  <defs>
+    <linearGradient id="barrel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a4458"/>
+      <stop offset=".28" stop-color="#5a2a3d"/>
+      <stop offset=".7" stop-color="#3f1b2a"/>
+      <stop offset="1" stop-color="#2c1119"/>
+    </linearGradient>
+    <linearGradient id="grip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5b5257"/>
+      <stop offset=".45" stop-color="#2f292d"/>
+      <stop offset="1" stop-color="#1d181b"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e4dfd8"/>
+      <stop offset=".5" stop-color="#b3aca4"/>
+      <stop offset="1" stop-color="#7d766f"/>
+    </linearGradient>
+    <linearGradient id="pewter" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d6d0c9"/>
+      <stop offset=".55" stop-color="#9c958e"/>
+      <stop offset="1" stop-color="#6e6862"/>
+    </linearGradient>
+    <linearGradient id="goldband" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6d3a0"/>
+      <stop offset=".45" stop-color="#b38f4d"/>
+      <stop offset="1" stop-color="#7a5f2c"/>
+    </linearGradient>
+    <linearGradient id="goldnib" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ead9ab"/>
+      <stop offset=".55" stop-color="#c3a265"/>
+      <stop offset="1" stop-color="#8d7036"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".34"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- nib: tip sits at x=7, y=20 (1.8% / 50%) so the writing animations keep their pivot -->
+  <path d="M7 20 L30 15.2 C42 13.4 52 13 62 13.6 L62 26.4 C52 27 42 26.6 30 24.8 Z" fill="url(#goldnib)"/>
+  <path d="M8.5 20 L44 20" stroke="#5f5953" stroke-width=".8"/>
+  <circle cx="45.5" cy="20" r="1.5" fill="#5f5953"/>
+  <path d="M30 15.4 C36 17 36 23 30 24.6" fill="none" stroke="#8f8881" stroke-width=".6"/>
+  <!-- grip section -->
+  <path d="M60 13 C80 12.2 98 11.6 112 11.4 L112 28.6 C98 28.4 80 27.8 60 27 C58.6 22.4 58.6 17.6 60 13 Z" fill="url(#grip)"/>
+  <!-- gold band -->
+  <rect x="111" y="10.2" width="6" height="19.6" rx="1" fill="url(#goldband)"/>
+  <!-- barrel -->
+  <path d="M117 10.4 L298 9.6 L298 30.4 L117 29.6 Z" fill="url(#barrel)"/>
+  <!-- cap band and cap -->
+  <rect x="297" y="9" width="5" height="22" rx="1" fill="url(#goldband)"/>
+  <rect x="304.5" y="9.4" width="1.6" height="21.4" fill="url(#goldband)" opacity=".8"/>
+  <path d="M302 9.2 L384 9.6 C392 10 395 14 395 20 C395 26 392 30 384 30.4 L302 30.8 Z" fill="url(#barrel)"/>
+  <!-- slim clip -->
+  <path d="M312 7.6 L376 8.4 C381 8.5 383 10.6 383 12.6 L383 13.8 L378 13.8 L378 12.8 C378 11.8 377 11.3 375.5 11.3 L312 10.6 Z" fill="url(#goldband)"/>
+  <!-- soft highlight along the top -->
+  <path d="M60 13.4 L298 10.2 L384 10.2 C390 10.6 393 13.4 394 17 L60 17.6 Z" fill="url(#sheen)"/>
+</svg>

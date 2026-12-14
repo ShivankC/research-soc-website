@@ -75,8 +75,8 @@ export function FountainPen({ animate, onWrite }: { animate: boolean; onWrite: (
 
   return (
     <button
-      ref={pen} type="button" className="desk-pen" aria-label="Write with fountain pen"
-      title="Click or drag onto the paper to write"
+      ref={pen} type="button" className="desk-pen" aria-label="Open my notes with the fountain pen"
+      title="Click, or drag onto the paper, to write a note"
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0) return
         event.currentTarget.setPointerCapture(event.pointerId)
@@ -107,7 +107,7 @@ export function FountainPen({ animate, onWrite }: { animate: boolean; onWrite: (
         drag.current = null
       }}
     >
-      <img src="/assets/fountain-pen.webp" alt="" draggable={false} />
+      <img src="/assets/desk-pen.svg" alt="" width="400" height="40" draggable={false} />
     </button>
   )
 }

@@ -51,7 +51,12 @@ export function App() {
         <DeskHeader onContact={() => setContactOpen(true)} />
         <div className={`desk-stage ${activePanel ? 'panel-open' : ''} ${activePanel === 'calendar' ? 'calendar-open' : ''}`}>
           <Suspense fallback={null}><Atmosphere reducedMotion={reducedMotion} /></Suspense>
-          <Folders onRead={readArticle} />
+          <Folders onRead={readArticle}>
+            <div className="pen-rest">
+              <FountainPen animate={revealing && !reducedMotion} onWrite={openEditor} />
+              <DeskHint className="hint-pen" text="jot a note" arrow="up-right" />
+            </div>
+          </Folders>
           <Notepad onNotes={openEditor} onRead={readArticle} />
           <aside className="desk-side right-side" aria-label="Society calendar and yearbook">
             <TuckItem kind="calendar" holdOut={activePanel === 'calendar'} hint={<DeskHint className="hint-calendar" text="what's on" arrow="down-left" />}>
@@ -61,7 +66,6 @@ export function App() {
               <Yearbook />
             </TuckItem>
           </aside>
-          <FountainPen animate={revealing && !reducedMotion} onWrite={openEditor} />
         </div>
         <DeskFooter onContact={() => setContactOpen(true)} />
         <ContactDialog open={contactOpen} onClose={() => setContactOpen(false)} />

@@ -1,15 +1,15 @@
 import { Calendar as DateGrid, AnimatedList, dayKey } from './ui/Almanac'
 import { lazy, Suspense } from 'react'
 import gsap from 'gsap'
-import { BookBookmarkIcon } from '@phosphor-icons/react/dist/csr/BookBookmark'
 import * as Collapsible from '@radix-ui/react-collapsible'
 import { PageTurn } from './PageTurn'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { ArrowUpRight, Atom, BookOpen, ChevronLeft, ChevronRight, Cpu, Sprout, X } from 'lucide-react'
 import { articles, departments, events, eventTypes, type PanelId } from '../content'
 import { notesTab, useDesk } from '../store'
 import { YearbookBook } from './YearbookBook'
 
+const folderIcons = { Sprout, Atom, Cpu, BookOpen }
 const Landscape = lazy(() => import('./ui/RangePlate'))
 
 function RangePlate({ month }: { month: number }) {
@@ -71,7 +71,7 @@ function Folder({ item, onRead }: { item: typeof departments[number]; onRead: (i
   const active = useDesk((state) => state.activePanel === item.id)
   const toggle = useDesk((state) => state.togglePanel)
   const trigger = useRef<HTMLButtonElement>(null)
-  const index = departments.indexOf(item) + 1
+  const Icon = folderIcons[item.icon]
   useLayoutEffect(() => {
     const cover = trigger.current!
     const ctx = gsap.context(() => {
@@ -87,12 +87,12 @@ function Folder({ item, onRead }: { item: typeof departments[number]; onRead: (i
   return (
     <Collapsible.Root className={`folder-object folder-${item.id}`} open={active} onOpenChange={() => toggle(item.id)}>
       <Collapsible.Trigger ref={trigger} className="folder-cover">
-        <span aria-hidden="true" className="file-index">0{index}</span>
         <span className="folder-lining" aria-hidden="true"><i /><i /></span>
         <span className="folder-flap">
           <span className="folder-label">
-            <i className="file-stud" aria-hidden="true" />
+            <Icon size={16} strokeWidth={1.45} aria-hidden="true" />
             <span>{item.name}</span>
+            <ArrowUpRight className="folder-arrow" size={13} aria-hidden="true" />
           </span>
         </span>
       </Collapsible.Trigger>
@@ -114,13 +114,15 @@ function Folder({ item, onRead }: { item: typeof departments[number]; onRead: (i
   )
 }
 
-export function Folders({ onRead }: { onRead: (id: string) => void }) {
+export function Folders({ onRead, children }: { onRead: (id: string) => void; children?: ReactNode }) {
   return (
     <aside className="folders-side desk-side" aria-labelledby="folders-heading">
       <div className="folders-heading"><h2 id="folders-heading">Departments</h2></div>
       <div className="folder-stack">
         {departments.map((item) => <Folder key={item.id} item={item} onRead={onRead} />)}
       </div>
+      {/* The fountain pen rests on the desk just below the department folders. */}
+      {children}
     </aside>
   )
 }
@@ -193,7 +195,7 @@ export function Yearbook() {
     <div className="yearbook-object">
       <button ref={trigger} type="button" className="yearbook-cover" aria-label="Yearbook" aria-expanded={active} aria-controls={active ? 'panel-yearbook' : undefined} onClick={() => toggle('yearbook')}>
         <span className="yearbook-cover-type">GIIS Research Society</span>
-        <BookBookmarkIcon size={28} weight="duotone" />
+        <BookOpen size={27} strokeWidth={1.05} aria-hidden="true" />
         <span className="yearbook-cover-title">Yearbook</span>
         <span className="yearbook-edition">Demo edition <ArrowUpRight size={12} /></span>
       </button>

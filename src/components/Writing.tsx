@@ -4,7 +4,7 @@ import caret from 'textarea-caret'
 export function WritingPen() {
   useEffect(() => {
     const pen = new Image()
-    pen.src = '/assets/fountain-pen.webp'
+    pen.src = '/assets/desk-pen.svg'
     pen.alt = ''
     pen.className = 'writing-pen'
     let frame = 0, timer = 0
