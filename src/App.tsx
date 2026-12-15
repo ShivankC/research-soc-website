@@ -8,6 +8,7 @@ import { notesTab, useDesk } from './store'
 import { FountainPen } from './components/FountainPen'
 import { TuckItem } from './components/TuckItem'
 import { DeskHint } from './components/DeskHint'
+import { Repository } from './components/Repository'
 
 const motionQuery = '(prefers-reduced-motion: reduce)'
 const Atmosphere = lazy(() => import('./components/Atmosphere'))
@@ -55,6 +56,11 @@ export function App() {
             <div className="pen-rest">
               <FountainPen animate={revealing && !reducedMotion} onWrite={openEditor} />
               <DeskHint className="hint-pen" text="jot a note" arrow="up-right" />
+              {/* The repository: one drawer of a wooden card catalogue, resting below the pen. */}
+              <div className="catalogue-rest">
+                <Repository />
+                <DeskHint className="hint-repository" text="the archive" arrow="down-left" />
+              </div>
             </div>
           </Folders>
           <Notepad onNotes={openEditor} onRead={readArticle} />

@@ -6,7 +6,7 @@ import { VStack } from '@astryxdesign/core/VStack'
 import { HStack } from '@astryxdesign/core/HStack'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, List, MessageSquare, Minus, Plus, Trash2, X } from 'lucide-react'
-import { departments, type Article } from '../content'
+import { sectionName, type Article } from '../content'
 
 type Anchor = { page: number; paragraph: number; quote: string }
 type Comment = Anchor & { text: string; id: string }
@@ -143,10 +143,10 @@ export function ReadingRoom({article,page,commenting,illustration,discussion,upd
     </aside>}
     <main className="reading-flow" ref={scroll} onScroll={track}>
       <article className="manuscript" style={{fontSize:size}}>
-        <p className="rr-running" aria-hidden="true"><span>GIIS Research Society</span><span>{departments.find(d=>d.id===article.department)?.name}</span></p>
+        <p className="rr-running" aria-hidden="true"><span>GIIS Research Society</span><span>{sectionName(article)}</span></p>
         <section className="frontispiece">
           <figure>{illustration}</figure>
-          <p className="issue-line">{departments.find(d=>d.id===article.department)?.name} · Demo issue</p>
+          <p className="issue-line">{sectionName(article)} · {article.placeholder ? 'Placeholder text' : 'Demo issue'}</p>
           <h1>{article.title}</h1>
           <p className="byline">By {article.author} · {article.pages.join(' ').split(/\s+/).length} words</p>
         </section>

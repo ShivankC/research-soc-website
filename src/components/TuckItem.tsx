@@ -7,7 +7,7 @@ const tuckBackDelay = 450
   One desk object (calendar or yearbook) that rests tucked partly off the left edge on wide layouts.
   Each object tucks and slides out on its own: mouse hover, keyboard focus (CSS :focus-within) or a first tap.
 */
-export function TuckItem({ kind, holdOut = false, hint, children }: { kind: 'calendar' | 'yearbook'; holdOut?: boolean; hint?: ReactNode; children: ReactNode }) {
+export function TuckItem({ kind, holdOut = false, hint, children }: { kind: 'calendar' | 'yearbook' | 'repository'; holdOut?: boolean; hint?: ReactNode; children: ReactNode }) {
   const slot = useRef<HTMLDivElement>(null)
   const timer = useRef<number | undefined>(undefined)
   const hovering = useRef(false)

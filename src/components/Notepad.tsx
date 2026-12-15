@@ -12,8 +12,8 @@ import * as Toolbar from '@radix-ui/react-toolbar'
 import { PageTurn } from './PageTurn'
 import { DeskTitle } from './DeskTitle'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { ChevronLeft, ChevronRight, ChevronUp, Plus, Trash2, Download, ArrowRight, ArrowUpRight, Maximize2, MessageSquare, NotebookPen, X } from 'lucide-react'
-import { articles, departments, type Article } from '../content'
+import { ChevronLeft, ChevronRight, ChevronUp, Plus, Trash2, Download, ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, MessageSquare, NotebookPen, X } from 'lucide-react'
+import { aboutId, articles, sectionName, type Article } from '../content'
 import { deskTab, notesTab, useDesk } from '../store'
 
 const WritingEditor = lazy(() => import('./JournalEditor'))
@@ -23,10 +23,15 @@ function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: 
 
   return (
     <div className="desk-home">
-      <div className="paper-masthead"><span>GIIS Research Society</span><span>January 2027 · Demo issue</span></div>
+      {/* A faint embossed impression of the society seal, like a blind stamp in the paper. */}
+      <span className="home-seal" aria-hidden="true" />
+      <div className="paper-masthead"><span>The Research Desk</span><span>January 2027 · Demo issue</span></div>
       <div className="paper-title">
         <DeskTitle />
       </div>
+      {/* Placeholder about-us blurb: rewrite in the society's own words (keep it to about two lines). */}
+      <p className="desk-blurb">A club of curious students at Global Indian International School, keeping field notes and following questions across the sciences, computing and the humanities.</p>
+      <button type="button" className="paper-button about-button" onClick={() => onRead(aboutId)}>About us <ArrowRight size={15} /></button>
       <figure className="botanical-plate">
         <img src="/assets/fern-plate.webp" alt="An ink engraving of a fern frond" width="760" height="507" fetchPriority="high" />
         <figcaption>Fig. 01 <span aria-hidden="true" /> Fern frond</figcaption>
@@ -130,7 +135,9 @@ type ArticleRecord = { page: number }
 const emptyRecord = { page: 0 }
 
 function ArticlePage({ article, record, onChange }: { article: Article; record: ArticleRecord; onChange: (record: ArticleRecord) => void }) {
-  const department = departments.find((item) => item.id === article.department)
+  const department = { name: sectionName(article) }
+  const society = article.department === 'society'
+  const openTab = useDesk((state) => state.openTab)
   const isLast = record.page === article.pages.length - 1
   const [room, setRoom] = useState<'read'|'comment'|null>(null)
   const [discussion, update] = useState(()=>readDiscussion(article.id))
@@ -175,9 +182,10 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
         event.stopPropagation()
         closeNotes()
       }}>
-      <div className="paper-masthead"><span>{department?.name}</span><span>Field note № 0{articles.indexOf(article)+1}</span></div>
+      <div className="paper-masthead"><span>{department?.name}</span><span>{society ? 'The society' : 'Field note № 0' + (articles.indexOf(article)+1)}</span></div>
       <section className="reader-bar">
         <HStack hAlign="between" vAlign="center" gap={1} wrap="wrap">
+          {society && <Button size="sm" variant="ghost" label="Front page" icon={<ArrowLeft size={15}/>} onClick={()=>openTab(deskTab)}/>}
           <Button size="sm" variant="ghost" label="Read continuously" icon={<Maximize2 size={15}/>} onClick={()=>setRoom('read')}/>
           <Button size="sm" variant="ghost" label="Notes in the margin" icon={<MessageSquare size={15}/>} onClick={()=>setRoom('comment')}/>
         </HStack>
@@ -185,7 +193,8 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
       <div className="article-scroll">
         <div className="article-sheet" key={article.id + record.page}>
           <h1 id="article-title" tabIndex={-1}>{article.title}</h1>
-          <div className="article-author">By {article.author}{article.core && <span className="gold-text">Core member</span>}</div>
+          <div className="article-author">By {article.author}{article.core && <span className="gold-text">Core member</span>}{article.placeholder && <span className="placeholder-mark">Placeholder · edit me</span>}</div>
+          {article.sections?.[record.page] && <h2 className="article-section"><span>{['I','II','III','IV','V','VI','VII','VIII'][record.page]}.</span> {article.sections[record.page]}</h2>}
           <p className="article-body">{article.pages[record.page]}</p>
           <figure className="article-plate"><FieldSketch article={article} /><figcaption>Fig. {record.page+1} &nbsp; · &nbsp; {department?.name}</figcaption></figure>
         </div>
@@ -317,6 +326,9 @@ const sketches: Record<string, string> = {
 }
 
 function FieldSketch({ article }: { article: Article }) {
+  if (article.department === 'society') {
+    return <img className="field-seal" src="/assets/society-seal.jpg" alt="The society seal" />
+  }
   if (article.id === 'quiet-life') {
     return <img className="field-fern" src="/assets/fern-plate.webp" alt="Fern frond" />
   }

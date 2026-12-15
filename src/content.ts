@@ -6,16 +6,27 @@ export const departments = [
 ] as const
 
 export type DepartmentId = typeof departments[number]['id']
-export type PanelId = DepartmentId | 'calendar' | 'yearbook'
+export type PanelId = DepartmentId | 'calendar' | 'yearbook' | 'repository'
 
 export interface Article {
   id: string
-  department: DepartmentId
+  /** 'society' is for pages about the club itself, such as About us. They never appear in a department folder. */
+  department: DepartmentId | 'society'
   title: string
   author: string
   core?: boolean
   pages: readonly string[]
   sections?: readonly string[]
+  /** Placeholder copy the society should rewrite. Shows a small "Placeholder · edit me" mark. */
+  placeholder?: boolean
+}
+
+/** The id of the About us page, opened from the button on the notepad's front page. */
+export const aboutId = 'about'
+
+/** The running-head name for an article: its department, or the society for club pages. */
+export function sectionName(article: Article) {
+  return departments.find((item) => item.id === article.department)?.name ?? 'About the society'
 }
 
 export const articles: readonly Article[] = [
@@ -92,6 +103,28 @@ End with one place you would revisit. Give enough detail for someone else to fin
     pages: [
       'Sit in a familiar space for five minutes and write down every sound you notice. Include the sounds that are easiest to ignore, such as fans and footsteps.',
       'Compare notes with someone who sat nearby. Which sounds did you both hear, and where did your descriptions differ?',
+    ],
+  },
+  /* ABOUT US: placeholder copy. Rewrite every paragraph in the society's own words, then delete "placeholder: true". */
+  {
+    id: 'about', department: 'society', title: 'About us', author: 'the GIIS Research Society', placeholder: true,
+    sections: ['Who we are', 'What we do', 'How to join'],
+    pages: [
+      `The GIIS Research Society is a club of curious students at Global Indian International School. We started with a simple idea: that a good question, a notebook and a little patience are enough to begin real research. [Placeholder: add the year the society was founded and who started it.]
+
+Our members come from every grade and every subject. Some of us count ferns along a walkway; others time pendulums, map the shade on campus or test how people find their way around school. What we share is the habit of looking closely and writing down what we see.
+
+We are guided by [Placeholder: teacher advisor's name] and run by a student committee that changes every year. You will find all of us in the yearbook on the desk.`,
+      `We keep field notes. Every project in the society starts as a question and a page in a notebook, and the best ones become the articles you can read in the department folders: Life Sciences, Physical Sciences, Computing & Design, and Humanities.
+
+We meet [Placeholder: day and time, for example every Thursday after school] to share drafts, plan field trips around campus and read each other's work. Each term ends with a showcase where members present a poster or a short talk. The society calendar on the desk lists every meeting and deadline.
+
+We also keep a repository of guides, datasets and templates so that nobody has to start from a blank page. It lives in the card catalogue drawer on the desk.`,
+      `Anyone at GIIS can join. You do not need a finished idea, only a question you would like to follow. [Placeholder: say which grades can join and whether there is a sign-up period.]
+
+To join, come to any meeting, or write to us using the Contact link at the bottom of the page. [Placeholder: add the club email or a sign-up form link.] New members are paired with a mentor from the committee for their first project.
+
+Start by opening My notes on the desk and writing down one thing you have noticed this week that you cannot yet explain. That is your first field note.`,
     ],
   },
 ]
