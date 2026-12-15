@@ -122,3 +122,24 @@ body:has(.reading-room[open]) {overflow:hidden}
 /* Leave button contrast to the active Astryx theme. */
 :is(.reader-bar,.editor-tools,.reading-room header,.margin-panel form,.journal-head) button,
 .journal-foot button:last-child,.chapter-index>button {color:revert-layer}
+
+.writing-hand {
+  position:fixed; top:0; left:0; z-index:100; pointer-events:none;
+  transform-origin:16.66667% 14.70588%; opacity:0;
+  transition:opacity .24s ease-out;
+  filter:drop-shadow(-4px 7px 5px #34180842);
+}
+.writing-hand.writing {opacity:1;transition:opacity .11s, transform 56ms linear}
+.writing-hand img {display:block;width:100%;height:auto}
+@media (prefers-reduced-motion:no-preference) and (min-width:921px) {
+  .desk-stage:has(.writing-closeup) :is(.right-side,.folders-side) {
+    opacity:.28;filter:blur(2px);transition:opacity .6s,filter .65s;
+  }
+  .desk-stage:has(.writing-closeup) :is(.right-side,.folders-side):is(:hover,:focus-within) {
+    opacity:1;filter:none
+  }
+}
+.notepad:has(.writing-closeup) {z-index:5}
+.notes-page .writing-area .tiptap {font:480 23px/32px 'Caveat Variable', cursive}
+.writing-closeup .writing-area .tiptap:focus {outline:0;box-shadow:none}
+.writing-hand img {mask-image:linear-gradient(black 88%,transparent)}
