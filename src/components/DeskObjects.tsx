@@ -1,3 +1,5 @@
+import { EvidenceStamp } from './Casebook'
+import { discover } from '../trail'
 import { Calendar as DateGrid, AnimatedList, dayKey } from './ui/Almanac'
 import { lazy, Suspense } from 'react'
 import gsap from 'gsap'
@@ -164,13 +166,13 @@ export function Calendar() {
           <PageTurn calendar page={monthPrefix} position={month.getTime()}>
             <DateGrid mode="single" month={month} onMonthChange={showMonth}
               selected={selected ? new Date(selected + 'T12:00:00') : undefined}
-              onSelect={date => setSelected(date ? dayKey(date) : '')} />
+              onSelect={date => { const day = date ? dayKey(date) : ''; setSelected(day); discover(day) }} />
           </PageTurn>
           <AnimatedList>
             {monthEvents.map(event => (
               <div className="agenda-entry" key={event.date}>
                 <span className={`event-date event-${event.type}`}>{event.date.slice(-2)}</span>
-                <div><strong>{event.label}</strong><small>{eventTypes[event.type]} · {event.detail}</small></div>
+                <div><strong>{event.label}</strong>{selected && <EvidenceStamp id={selected}/> }<small>{eventTypes[event.type]} · {event.detail}</small></div>
               </div>
             ))}
             {!monthEvents.length && <span key="empty">{selected ? 'No events on this date.' : 'No events this month.'}</span>}

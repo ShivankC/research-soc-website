@@ -1,3 +1,4 @@
+import { discover } from '../trail'
 import { Button } from '@astryxdesign/core/Button'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { HStack } from '@astryxdesign/core/HStack'
@@ -307,6 +308,7 @@ export function Notepad({ onRead, onNotes }: { onRead: (id: string) => void; onN
   const current = focus ? reading : active
   const article = articles.find((item) => item.id === current)
   const page = records[current]?.page ?? 0
+  useEffect(()=>{if(article) discover(article.id)},[article])
 
   return (
     <main className="notepad" id="notepad">

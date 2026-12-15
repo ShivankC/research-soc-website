@@ -1,3 +1,5 @@
+import { EvidenceStamp } from './Casebook'
+import { discover } from '../trail'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import { ArrowUpRight, Undo2, X } from 'lucide-react'
 import { useDesk } from '../store'
@@ -137,7 +139,7 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
                 <li key={resource.id} style={{ '--i': index } as CSSProperties} className={lifted?.id === resource.id ? 'is-empty' : undefined}>
                   <button type="button" className="index-card" ref={(node) => { cardRefs.current[resource.id] = node }}
                     aria-expanded={lifted?.id === resource.id} aria-controls={lifted?.id === resource.id ? 'lifted-card' : undefined}
-                    onClick={() => { setReturning(false); setLifted(resource) }}>
+                    onClick={() => { setReturning(false); setLifted(resource); discover(resource.id) }}>
                     <span className="index-card-type">{resource.type}</span>
                     <span className="index-card-title">{resource.title}</span>
                     {resource.demo && <span className="index-card-demo">Demo</span>}
@@ -162,7 +164,7 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
               </div>
               <h3 id="lifted-title" ref={liftedRef} tabIndex={-1}>{lifted.title}</h3>
               <p>{lifted.description}</p>
-              {lifted.demo && <p className="lifted-demo">Demo card · replace in src/data/repository.ts</p>}
+              <EvidenceStamp id={lifted.id}/>{lifted.demo && <p className="lifted-demo">Demo resource</p>}
               <div className="lifted-actions">
                 {lifted.url
                   ? <a className="paper-button" href={lifted.url} target="_blank" rel="noopener noreferrer">Open resource <ArrowUpRight size={15} /><span className="sr-only"> (opens in a new tab)</span></a>

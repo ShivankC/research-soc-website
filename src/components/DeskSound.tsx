@@ -5,13 +5,13 @@ import * as Toggle from '@radix-ui/react-toggle'
 import { Tool } from './DeskTools'
 
 // Shape a short burst of filtered noise into paper rustle or nib friction.
-function play(context: AudioContext, writing: boolean) {
-  const duration = writing ? .085 + Math.random()*.078 : .32
+function play(context: AudioContext, writing: boolean, rub = false) {
+  const duration = rub ? .18 : writing ? .085 + Math.random()*.078 : .32
   const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate)
   const samples = buffer.getChannelData(0)
   for (let i = 0; i < samples.length; i++) {
     const phase = i / samples.length
-    const grain = .5 + .5 * Math.sin(phase * (writing ? 12 : 36))
+    const grain = .5 + .5 * Math.sin(phase * (rub ? 17 : writing ? 12 : 36))
     samples[i] = (Math.random() * 2 - 1) * (.5 + grain) * Math.sin(Math.PI * phase)
   }
   const noise = context.createBufferSource()
@@ -19,10 +19,10 @@ function play(context: AudioContext, writing: boolean) {
   const filter = context.createBiquadFilter()
   filter.type = 'bandpass'
   const now = context.currentTime
-  filter.frequency.setValueAtTime(writing ? 2700 + Math.random()*1600 : 950, now)
-  filter.frequency.exponentialRampToValueAtTime(writing ? 1250 + Math.random()*1400 : 3700, now + duration)
+  filter.frequency.setValueAtTime(rub ? 950 : writing ? 2700 + Math.random()*1600 : 950, now)
+  filter.frequency.exponentialRampToValueAtTime(rub ? 520 : writing ? 1250 + Math.random()*1400 : 3700, now + duration)
   const gain = context.createGain()
-  gain.gain.value = writing ? .053 : .095
+  gain.gain.value = rub ? .105 : writing ? .053 : .095
   noise.connect(filter).connect(gain).connect(context.destination)
   noise.start()
 }
@@ -46,7 +46,7 @@ export function DeskSound() {
       if (event.type === 'input') {
         if ((!notebook && !event.target.matches('textarea')) || event.timeStamp - lastStroke < 52) return
         lastStroke = event.timeStamp
-        play(context, true)
+        play(context, true, event instanceof InputEvent && event.inputType.startsWith("delete"))
       } else if (event.target.closest('.desk-stage button, .focus-toggle')) {
         play(context, false)
       }

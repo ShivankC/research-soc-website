@@ -32,6 +32,7 @@
     "@radix-ui/react-tooltip": "^1.4.4",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@tiptap/extension-highlight": "3.35.2",
     "@tiptap/pm": "^3.35.2",
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",

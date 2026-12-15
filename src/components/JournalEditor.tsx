@@ -3,8 +3,9 @@ import { IconButton } from '@astryxdesign/core/IconButton'
 import { HStack } from '@astryxdesign/core/HStack'
 import { useRef } from 'react'
 import { useEditor, EditorContent, useEditorState, type JSONContent } from '@tiptap/react'
+import Highlight from '@tiptap/extension-highlight'
 import StarterKit from '@tiptap/starter-kit'
-import { Bold, Italic, Heading2, List, ListOrdered, Quote, Undo2, Redo2 } from 'lucide-react'
+import { Highlighter, Bold, Italic, Heading2, List, ListOrdered, Quote, Undo2, Redo2 } from 'lucide-react'
 export default function JournalEditor({ body, rich, change, blur, autoFocus }: {
   autoFocus: boolean; body: string; rich?: JSONContent; change: (body:string,rich:JSONContent)=>void; blur:()=>void
 }) {
@@ -12,14 +13,14 @@ export default function JournalEditor({ body, rich, change, blur, autoFocus }: {
   callbacks.current = {change,blur}
   const editor = useEditor({
     autofocus: autoFocus ? 'end' : false,
-    extensions:[StarterKit.configure({link:false, heading:{levels:[2]}, horizontalRule:false, codeBlock:false})],
+    extensions:[Highlight, StarterKit.configure({link:false, heading:{levels:[2]}, horizontalRule:false, codeBlock:false})],
     content:rich ?? {type:'doc',content:body.split('\n').map(text=>({type:'paragraph',content:text?[{type:'text',text}]:[]}))},
     editorProps:{attributes:{id:'notes-field',role:'textbox','aria-multiline':'true','aria-label':'My notes','aria-describedby':'notes-help'}},
     onUpdate:({editor})=>callbacks.current.change(editor.getText({blockSeparator:'\n'}),editor.getJSON()),
     onBlur:()=>callbacks.current.blur(),
   })
   const state = useEditorState({editor, selector:({editor:e})=>e && ({
-    bold:e.isActive('bold'), italic:e.isActive('italic'), heading:e.isActive('heading'),
+    highlighted:e.isActive('highlight'), bold:e.isActive('bold'), italic:e.isActive('italic'), heading:e.isActive('heading'),
     bullet:e.isActive('bulletList'), ordered:e.isActive('orderedList'), quote:e.isActive('blockquote'),
     undo:e.can().undo(), redo:e.can().redo(),
   })})
@@ -31,6 +32,12 @@ export default function JournalEditor({ body, rich, change, blur, autoFocus }: {
     ['Bullet list',List,state.bullet,()=>editor.chain().focus().toggleBulletList().run()],
     ['Numbered list',ListOrdered,state.ordered,()=>editor.chain().focus().toggleOrderedList().run()],
     ['Block quote',Quote,state.quote,()=>editor.chain().focus().toggleBlockquote().run()],
+    ['Highlight',Highlighter,state.highlighted,()=>{
+      editor.chain().focus().toggleHighlight().run()
+      requestAnimationFrame(()=>{
+        if (!editor.isDestroyed) editor.view.dom.dispatchEvent(new Event('highlight-stroke',{bubbles:true}))
+      })
+    }],
     ['Undo',Undo2,undefined,()=>editor.chain().focus().undo().run()],
     ['Redo',Redo2,undefined,()=>editor.chain().focus().redo().run()],
   ] as const
@@ -42,8 +49,8 @@ export default function JournalEditor({ body, rich, change, blur, autoFocus }: {
   return <>
     <section className="editor-tools" onMouseDown={e=>e.preventDefault()}>
       <Toolbar label="Text formatting" size="sm" gap={0}
-        startContent={<HStack gap={0}>{tools.slice(0,6)}</HStack>}
-        endContent={<HStack gap={0}>{tools.slice(6)}</HStack>} />
+        startContent={<HStack gap={0}>{tools.slice(0,7)}</HStack>}
+        endContent={<HStack gap={0}>{tools.slice(7)}</HStack>} />
     </section>
     <EditorContent className="writing-area" editor={editor}/>
   </>

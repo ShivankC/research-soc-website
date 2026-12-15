@@ -143,3 +143,5 @@ body:has(.reading-room[open]) {overflow:hidden}
 .notes-page .writing-area .tiptap {font:480 23px/32px 'Caveat Variable', cursive}
 .writing-closeup .writing-area .tiptap:focus {outline:0;box-shadow:none}
 .writing-hand img {mask-image:linear-gradient(black 88%,transparent)}
+.notes-page .tiptap mark {color:inherit;background:linear-gradient(177deg,transparent 15%,#f7ce558c 19% 87%,transparent 91%)}
+.writing-hand[data-tool=eraser].writing {transition:opacity .085s,transform 21ms linear}
