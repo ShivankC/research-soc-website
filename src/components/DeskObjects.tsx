@@ -3,8 +3,7 @@ import { EvidenceStamp } from './Casebook'
 import { discover } from '../trail'
 import { Calendar as DateGrid, AnimatedList, dayKey } from './ui/Almanac'
 import { lazy, Suspense } from 'react'
-import gsap from 'gsap'
-import * as Collapsible from '@radix-ui/react-collapsible'
+import { Engraving } from './Engraving'
 import { PageTurn } from './PageTurn'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ArrowUpRight, Atom, BookOpen, ChevronLeft, ChevronRight, Cpu, Sprout, X } from 'lucide-react'
@@ -78,45 +77,73 @@ function Folder({ item, onRead }: { item: typeof departments[number]; onRead: (i
   const toggle = useDesk((state) => state.togglePanel)
   const trigger = useRef<HTMLButtonElement>(null)
   const Icon = folderIcons[item.icon]
+  const dialog = useRef<HTMLDialogElement>(null)
+  const number = String(departments.indexOf(item)+1).padStart(2,'0')
+  const papers = articles.filter(article => article.department === item.id)
+
   useLayoutEffect(() => {
-    const cover = trigger.current!
-    const ctx = gsap.context(() => {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-      gsap.to('.folder-flap', { rotationX: active ? -108 : 0, duration: .72,
-        delay: active ? 0 : .1, ease: 'power3.inOut', overwrite: true })
-      gsap.to('.folder-lining i', { yPercent: active ? -21 : 0, stagger: .085,
-        duration: .46, ease: 'power2.out', delay: active ? .19 : 0 })
-    }, cover)
-    return () => ctx.kill(false)
+    const file = dialog.current
+    if (!active || !file) return
+    file.showModal()
+    liftFrom(trigger.current,file,false,790)
+    return () => file.close()
   }, [active])
 
+  function putAway() {
+    const file = dialog.current
+    if (!file || file.dataset.closing) return
+    const done = () => {
+      if (file.isConnected && useDesk.getState().activePanel === item.id) toggle(item.id)
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done()
+    file.dataset.closing = 'true'
+    const motion = liftFrom(trigger.current,file,true,480)
+    if (motion) motion.finished.then(done,done)
+    else done()
+  }
+
   return (
-    <Collapsible.Root className={`folder-object folder-${item.id}`} open={active} onOpenChange={() => toggle(item.id)}>
-      <Collapsible.Trigger ref={trigger} className="folder-cover">
+    <div className={`folder-object folder-${item.id}`}>
+      <button type="button" ref={trigger} className="folder-cover" aria-expanded={active} aria-haspopup="dialog"
+        onClick={() => toggle(item.id)}>
+        <span className="file-tab" aria-hidden="true">{number}</span>
         <span className="folder-lining" aria-hidden="true"><i /><i /></span>
         <span className="folder-flap">
           <span className="folder-label">
-            <Icon size={16} strokeWidth={1.45} aria-hidden="true" />
+            <Icon size={18} strokeWidth={1.45} aria-hidden="true" />
             <span>{item.name}</span>
-            <ArrowUpRight className="folder-arrow" size={13} aria-hidden="true" />
           </span>
         </span>
-      </Collapsible.Trigger>
-      <Collapsible.Content className="file-contents" inert={!active}>
-        <Panel id={item.id} title={item.name} trigger={trigger}>
-          <ul className="folder-articles">
-            {articles.filter((article) => article.department === item.id).map((article) => (
-              <li key={article.id}>
-                <button type="button" onClick={() => onRead(article.id)}>
-                  <span><small>{article.author}{article.core && <span className="gold-text"> · Core member</span>}</small>{article.title}</span>
-                  <ArrowUpRight size={16} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      </Collapsible.Content>
-    </Collapsible.Root>
+      </button>
+      {active && <dialog ref={dialog} className="portfolio" aria-label={item.name}
+        onCancel={e=>{e.preventDefault();putAway()}}
+        onClick={e=>{
+          const box=e.currentTarget.getBoundingClientRect()
+          if (e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom) {
+            if (e.target===e.currentTarget) putAway()
+          }
+        }}>
+        <header><Icon aria-hidden="true"/><h2>{item.name}</h2>
+          <button type="button" aria-label="Close folder" onClick={putAway}><X/></button>
+        </header>
+        <ul className="folder-articles">
+          {papers.map((article,i) => (
+            <li key={article.id}>
+              <button type="button" onClick={() => onRead(article.id)}>
+                <span className="file-code">GIIS Research Society <b>{number} / {String(i+1).padStart(2,'0')}</b></span>
+                <span className="print-plate">{article.id==='quiet-life'
+                  ? <img src="/assets/fern-plate.webp" alt=""/> : <Engraving id={article.id}/>}</span>
+                <strong>{article.title}</strong>
+                <em>{article.author}{article.core && ' · Core member'}</em>
+                <span className="read-file">Read article <ArrowUpRight size={16}/></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="cover-hinge" aria-hidden="true" />
+        <div className="file-pocket" aria-hidden="true"><span>Department file &nbsp; {number}</span></div>
+      </dialog>}
+    </div>
   )
 }
 

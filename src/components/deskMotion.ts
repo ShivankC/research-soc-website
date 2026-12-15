@@ -31,6 +31,7 @@ export function liftFrom(source: HTMLElement | null, sheet: HTMLElement | null, 
   const animation=sheet.animate(keyframes,{duration,easing:returning?'cubic-bezier(.52,.04,.78,.58)':'cubic-bezier(.22,.65,.27,1)',fill:returning?'forwards':'none'})
   moves.set(sheet,animation)
   animation.onfinish=()=>moves.delete(sheet)
+  return animation
 }
 
 // Keep the large light falloff on its own compositor layer. The restrained

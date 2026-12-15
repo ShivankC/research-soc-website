@@ -20,6 +20,7 @@ import './restyle.css'
 import './catalogue.css'
 import { App } from './App'
 import './atelier.css'
+import './portfolio.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

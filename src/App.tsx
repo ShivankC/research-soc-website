@@ -5,7 +5,7 @@ import { DeskFooter, DeskHeader } from './components/Chrome'
 import { Calendar, Folders, Yearbook } from './components/DeskObjects'
 import { Notepad } from './components/Notepad'
 import { Preloader } from './components/Preloader'
-import { notesTab, useDesk } from './store'
+import { deskTab, notesTab, useDesk } from './store'
 import { FountainPen } from './components/FountainPen'
 import { TuckItem } from './components/TuckItem'
 import { DeskHint } from './components/DeskHint'
@@ -32,6 +32,7 @@ export function App() {
     if (!reducedMotion && light.current) return followLight(light.current)
   },[reducedMotion])
   const [revealing, setRevealing] = useState(false)
+  const tab = useDesk(state => state.activeTab)
   const activePanel = useDesk((state) => state.activePanel)
   const focus = useDesk((state) => state.focusMode)
   const introDone = useDesk((state) => state.introDone)
@@ -45,7 +46,13 @@ export function App() {
 
   function readArticle(id: string) {
     open(id)
-    requestAnimationFrame(() => document.getElementById('article-title')?.focus({ preventScroll: true }))
+    requestAnimationFrame(() => {
+      document.getElementById('article-title')?.focus({ preventScroll: true })
+      const pad = document.getElementById('notepad')
+      if (pad && (pad.getBoundingClientRect().top > innerHeight * .28 || pad.getBoundingClientRect().top < 0)) {
+        pad.scrollIntoView({block:'start',behavior:reducedMotion ? 'instant' : 'smooth'})
+      }
+    })
   }
 
   return (
@@ -55,7 +62,8 @@ export function App() {
       <div className={`app-frame ${introDone || revealing ? 'entered' : ''} ${focus ? 'focus-mode' : ''}`} inert={!introDone}>
         <div ref={light} className="desk-glow" aria-hidden="true"/>
         <DeskHeader />
-        <div className={`desk-stage ${activePanel ? 'panel-open' : ''} ${activePanel === 'calendar' ? 'calendar-open' : ''}`}>
+        <div data-view={focus || reducedMotion ? undefined : activePanel ?? (tab !== deskTab && tab !== notesTab ? 'reading' : undefined)}
+          className={`desk-stage ${activePanel ? 'panel-open' : ''} ${activePanel === 'calendar' ? 'calendar-open' : ''}`}>
           <Suspense fallback={null}><Atmosphere reducedMotion={reducedMotion} /></Suspense>
           <Folders onRead={readArticle}>
             <div className="pen-rest">
