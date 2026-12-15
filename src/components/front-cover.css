@@ -1,0 +1,65 @@
+.preloader {
+  --seal:min(43vw,36svh,386px);
+  --axis:42%;
+  --inset:clamp(13px,3.2vmin,42px);
+  z-index:90;perspective:190vw;perspective-origin:50% 46%;
+  overflow:hidden;background:transparent;padding:0;isolation:isolate;
+}
+.preloader + .app-frame .header-seal {visibility:hidden}
+.folio-cover,.folio-shadow,.cover-shade,.cover-glint {position:absolute;inset:0;pointer-events:none}
+.folio-shadow {background:#120405}
+.folio-cover {
+  overflow:hidden;backface-visibility:hidden;color:#e3b871;
+  background:radial-gradient(ellipse at 42% 30%,#712531,#4a101b 54%,#25080f);
+  box-shadow:inset 0 0 0 3px #170308,inset 0 0 0 5px #e3a66b49,inset 0 0 0 8px #260407,12px 4px 60px #170605aa;
+}
+.folio-cover::before,.folio-cover::after {content:'';position:absolute;inset:0}
+.folio-cover::before {background:url('/assets/leather.webp') center/440px;mix-blend-mode:overlay;opacity:.67}
+.folio-cover::after {
+  background:linear-gradient(90deg,#08000390,transparent 9px,#ffddad17 14px,#0003 19px,transparent 22px);
+  width:var(--inset);
+}
+.cover-shade {background:radial-gradient(ellipse at 47% 40%,transparent 16%,#14020444 65%,#09000399);opacity:.96}
+.cover-glint {background:linear-gradient(108deg,transparent 27%,#ffd0801a 45%,#ffedc43d 49%,#ffd9911a 56%,transparent 71%);mix-blend-mode:plus-lighter}
+.cover-frame {position:absolute;inset:var(--inset);border:1px solid #d8a055a3;box-shadow:0 1px 1px #160306}
+.cover-frame::before {content:'';position:absolute;inset:6px;border:1px solid #e9be734d}
+.cover-frame svg {position:absolute;width:min(21vw,21svh,225px);fill:none;stroke:currentColor;stroke-width:1.15}
+.cover-frame svg:nth-child(2){right:0;transform:scaleX(-1)}
+.cover-frame svg:nth-child(3){bottom:0;transform:scaleY(-1)}
+.cover-frame svg:nth-child(4){bottom:0;right:0;transform:scale(-1)}
+.cover-medallion,.tooling,.inscription {position:absolute;top:var(--axis);left:50%;translate:-50% -50%;overflow:visible}
+.tooling {width:calc(var(--seal)*1.8);fill:none;stroke:currentColor;filter:drop-shadow(0 1px 1px #1b0504)}
+.cover-bough {stroke-width:1.6}
+.cover-medallion {width:var(--seal);aspect-ratio:1;pointer-events:none}
+.intro-seal,.seal-film {position:absolute;aspect-ratio:1;opacity:0;display:block}
+.intro-seal {inset:0;width:100%;box-shadow:0 5px 12px #1305049e}
+.film-bed {position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 42% 36%,#52130f,#260607 73%,#150506);box-shadow:inset 0 0 12px #070102,0 5px 15px #15010494}
+.seal-film {mix-blend-mode:lighten;max-width:none;width:145%;height:145%;top:-22.5%;left:-22.5%;}
+.intro-seal img {width:100%;display:block}
+.medal-shine {position:absolute;inset:0;background:linear-gradient(111deg,transparent 25%,#ffdb8266 49%,#fff2d194 52%,#ffdb821a 56%,transparent 76%);left:-110%;width:100%;mix-blend-mode:screen}
+.seal-film.playing {opacity:1}
+.still-cover .intro-seal {animation:fallback-seal .8s ease-out both}
+@keyframes fallback-seal {from{opacity:0;scale:.88}to{opacity:1;scale:1}}
+.inscription {
+  width:min(73vw,55svh,610px);top:calc(var(--axis) + var(--seal)*.92);
+  fill:none;stroke:#f9d996;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 1px 1px #230607);
+}
+.inscription g[data-x] {stroke-dasharray:1;stroke-dashoffset:1}
+.signing-pen {opacity:0;filter:drop-shadow(2px 9px 4px #130409b3) brightness(1.52)}
+.skip-intro {
+  position:absolute;bottom:calc(var(--inset) + 1.6svh);display:flex;align-items:center;gap:.65rem;
+  padding:10px 18px;border:0;background:none;color:#eac891;font:italic 500 18px var(--font-reading)
+}
+.skip-intro span {transition:translate .25s}
+.skip-intro:hover span {translate:5px}
+.skip-intro:focus-visible {outline-color:var(--paper)}
+@media(max-aspect-ratio:3/4){
+  .preloader {--seal:min(54vw,33svh);--axis:43%}
+  .inscription {width:80vw;top:calc(var(--axis) + var(--seal)*1.02)}
+}
+
+.still-cover .film-bed {visibility:hidden}
+@media(max-height:460px) {
+  .skip-intro {bottom:var(--inset);right:calc(var(--inset) + 12svh);font-size:16px}
+}

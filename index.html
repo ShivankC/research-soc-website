@@ -6,6 +6,17 @@
     <meta name="theme-color" content="#ede0c9" />
     <meta name="description" content="Explore the GIIS Research Society's demo desk, field notes, calendar and yearbook." />
     <link rel="preload" href="/assets/society-seal.jpg" as="image" />
+    <link rel="preload" href="/assets/leather.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        #root:empty {
+          min-height: 100vh;
+          background: url('/assets/leather.webp') center/440px,
+            radial-gradient(ellipse at 42% 30%, #712531, #4a101b 54%, #25080f);
+          background-blend-mode: overlay;
+        }
+      }
+    </style>
     <link rel="icon" href="/assets/society-seal.jpg" />
     <title>The Research Desk | GIIS Research Society</title>
     <link rel="preload" href="/assets/fern-plate.webp" as="image" />
