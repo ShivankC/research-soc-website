@@ -341,3 +341,16 @@
 }
 .home-seal::after { content: none; }
 @media (max-width: 600px) { .home-seal { top: 70px; right: 16px; width: 84px; opacity: .28; } }
+
+.society-index {display:flex;align-items:center;margin-top:.75rem;position:relative;z-index:1}
+.society-index button,.issue-list button {background:none;border:0;color:var(--maroon);font:600 1.1rem/1.2 var(--font-reading);padding:.65rem 0}
+.society-index button+button::before {content:'';margin:0 clamp(.65rem,1vw,1rem);background:var(--muted);display:inline-block;width:.16em;height:.16em;border-radius:50%;vertical-align:middle}
+.society-index button:hover,.society-index button[aria-expanded=true],.issue-list button:hover {text-decoration:underline;text-underline-offset:.28em}
+.issue-list {margin:1rem 0 2rem;border-top:medium double var(--gold-hair);position:relative}
+.issue-list button {display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap;text-align:left;width:100%;border-bottom:thin solid var(--gold-hair)}
+.issue-list small {color:var(--muted);font:italic 1rem var(--font-reading)}
+.desk-footer .footer-links {margin-left:auto;font:600 1.1rem var(--font-reading)}
+.footer-links a {display:block;color:var(--maroon);overflow-wrap:anywhere}
+.footer-links small {display:block;font:600 .65rem var(--font-label);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+@media(max-width:620px){.desk-footer .footer-links {margin-left:0}}
+.footer-links a svg {display:inline;vertical-align:middle}

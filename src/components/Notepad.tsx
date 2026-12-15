@@ -20,6 +20,9 @@ const WritingEditor = lazy(() => import('./JournalEditor'))
 
 function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: () => void }) {
   const featured = articles[0]
+  const togglePanel = useDesk(state => state.togglePanel)
+  const [showJournal, setShowJournal] = useState(false)
+  const issueId = useId()
 
   return (
     <div className="desk-home">
@@ -31,7 +34,18 @@ function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: 
       </div>
       {/* Placeholder about-us blurb: rewrite in the society's own words (keep it to about two lines). */}
       <p className="desk-blurb">A club of curious students at Global Indian International School, keeping field notes and following questions across the sciences, computing and the humanities.</p>
-      <button type="button" className="paper-button about-button" onClick={() => onRead(aboutId)}>About us <ArrowRight size={15} /></button>
+      <nav className="society-index" aria-label="Society">
+        <button type="button" onClick={() => onRead(aboutId)}>About us</button>
+        <button type="button" onClick={() => togglePanel('yearbook')} aria-haspopup="dialog">Our team</button>
+        <button type="button" aria-expanded={showJournal} aria-controls={issueId} onClick={() => setShowJournal(!showJournal)}>Journal</button>
+      </nav>
+      <section id={issueId} hidden={!showJournal} aria-label="Journal contents" className="issue-list">
+        {articles.filter(item => item.department !== 'society').map(item =>
+          <button type="button" key={item.id} onClick={() => onRead(item.id)}>
+            {item.title}<small>{sectionName(item)}</small>
+          </button>)}
+      </section>
+      {!showJournal && <>
       <figure className="botanical-plate">
         <img src="/assets/fern-plate.webp" alt="An ink engraving of a fern frond" width="760" height="507" fetchPriority="high" />
         <figcaption>Fig. 01 <span aria-hidden="true" /> Fern frond</figcaption>
@@ -43,6 +57,7 @@ function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: 
         <p className="featured-question">How many different ferns grow along one school walkway?</p>
         <button type="button" className="paper-button" onClick={() => onRead(featured.id)}>Read field note <ArrowRight size={15} /></button>
       </div>
+      </>}
       <div className="paper-bottom">
         <button type="button" className="text-button" onClick={onNotes}><NotebookPen size={16} strokeWidth={1.5} /> Open my notes</button>
         <span className="established">Est. 2025</span>

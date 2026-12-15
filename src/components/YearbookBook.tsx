@@ -269,7 +269,7 @@ export function YearbookBook({ trigger }: { trigger: RefObject<HTMLButtonElement
     >
       <div className={'book-shell ' + (spread ? 'is-spread' : 'is-single')} style={style}>
         <div className="book-bar">
-          <h2 id="yearbook-title" className="book-heading">Yearbook</h2>
+          <h2 id="yearbook-title" className="book-heading">Our team · Demo yearbook</h2>
           <p id="yearbook-help" className="sr-only">Use the left and right arrow keys, the page buttons, a swipe, or the page corners to turn pages. Press Escape to close.</p>
           <button ref={closeButton} type="button" className="book-button" aria-label="Close yearbook" onClick={requestClose}><X size={18} /></button>
         </div>

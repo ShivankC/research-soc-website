@@ -1,6 +1,6 @@
 import { WritingPen } from './components/Writing'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { ContactDialog, DeskFooter, DeskHeader } from './components/Chrome'
+import { DeskFooter, DeskHeader } from './components/Chrome'
 import { Calendar, Folders, Yearbook } from './components/DeskObjects'
 import { Notepad } from './components/Notepad'
 import { Preloader } from './components/Preloader'
@@ -27,7 +27,6 @@ function useReducedMotion() {
 export function App() {
   const reducedMotion = useReducedMotion()
   const [revealing, setRevealing] = useState(false)
-  const [contactOpen, setContactOpen] = useState(false)
   const activePanel = useDesk((state) => state.activePanel)
   const focus = useDesk((state) => state.focusMode)
   const introDone = useDesk((state) => state.introDone)
@@ -49,7 +48,7 @@ export function App() {
       <WritingPen />
       {!introDone && <Preloader reducedMotion={reducedMotion} onReveal={setRevealing} onDone={finishIntro} />}
       <div className={`app-frame ${introDone || revealing ? 'entered' : ''} ${focus ? 'focus-mode' : ''}`} inert={!introDone}>
-        <DeskHeader onContact={() => setContactOpen(true)} />
+        <DeskHeader />
         <div className={`desk-stage ${activePanel ? 'panel-open' : ''} ${activePanel === 'calendar' ? 'calendar-open' : ''}`}>
           <Suspense fallback={null}><Atmosphere reducedMotion={reducedMotion} /></Suspense>
           <Folders onRead={readArticle}>
@@ -65,7 +64,7 @@ export function App() {
           </Folders>
           <Notepad onNotes={openEditor} onRead={readArticle} />
           <aside className="desk-side right-side" aria-label="Society calendar and yearbook">
-            <TuckItem kind="calendar" holdOut={activePanel === 'calendar'} hint={<DeskHint className="hint-calendar" text="what's on" arrow="down-left" />}>
+            <TuckItem kind="calendar" holdOut={activePanel === 'calendar'} hint={<DeskHint className="hint-calendar" text="calendar" arrow="down-left" />}>
               <Calendar />
             </TuckItem>
             <TuckItem kind="yearbook" hint={<DeskHint className="hint-yearbook" text="yearbook" arrow="up-left" />}>
@@ -73,8 +72,7 @@ export function App() {
             </TuckItem>
           </aside>
         </div>
-        <DeskFooter onContact={() => setContactOpen(true)} />
-        <ContactDialog open={contactOpen} onClose={() => setContactOpen(false)} />
+        <DeskFooter />
       </div>
     </>
   )
