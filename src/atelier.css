@@ -282,3 +282,29 @@
   .drawer-well .index-cards li+li {margin-top:-22px}
   .drawer-well .index-card {padding-bottom:34px}
 }
+
+/* Keep the circular seal independent of the wide illustration frames. */
+.seal-mount {
+  display:block;box-sizing:border-box;width:min(100%,116px);aspect-ratio:1;
+  position:relative;margin:5px auto 14px;border-radius:50%;overflow:hidden;
+  background:var(--case-leather);background-blend-mode:soft-light;
+  border:1px solid #b38a48;
+  box-shadow:inset 0 0 0 2px #350c14,inset 0 0 0 3px #eac785,0 2px 2px #34150550,0 5px 10px #45140728;
+}
+.seal-mount::before {
+  content:"";position:absolute;inset:6%;border:1px dashed #ebc07b99;border-radius:50%;
+}
+.seal-mount img.field-seal {
+  position:absolute;inset:10%;width:80%;height:80%;max-height:none;
+  object-fit:cover;clip-path:circle(49%);margin:0;display:block;
+}
+.article-plate:has(.seal-mount) {position:relative}
+.article-plate:has(.seal-mount)::before {
+  content:"";position:absolute;inset:57px 8% auto;height:3px;
+  background:linear-gradient(90deg,transparent,#af8543 32% 68%,transparent) top/100% 1px no-repeat,
+             linear-gradient(90deg,transparent,#af854380 32% 68%,transparent) bottom/78% 1px no-repeat;
+}
+@media(max-width:600px) {
+  .article-plate .seal-mount {width:min(100%,96px)}
+  .article-plate:has(.seal-mount)::before {top:47px}
+}

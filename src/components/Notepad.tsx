@@ -335,7 +335,9 @@ export function Notepad({ onRead, onNotes }: { onRead: (id: string) => void; onN
 
 function FieldSketch({ article }: { article: Article }) {
   if (article.department === 'society') {
-    return <img className="field-seal" src="/assets/society-seal.jpg" alt="The society seal" />
+    return <span className="seal-mount">
+      <img className="field-seal" src="/assets/society-seal.jpg" alt="GIIS Research Society seal" />
+    </span>
   }
   if (article.id === 'quiet-life') {
     return <img className="field-fern" src="/assets/fern-plate.webp" alt="Fern frond" />
