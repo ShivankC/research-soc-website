@@ -1,10 +1,7 @@
 /* ═══════════════ v10: the Repository card-catalogue drawer, and the front page / About us ═══════════════ */
 :root {
-  --wood-deep: #2c170f;
-  --wood-dark: #3e2216;
-  --wood: #5a3322;
-  --wood-light: #7b4a30;
-  --wood-grain: repeating-linear-gradient(91deg, #ffffff08 0 1px, transparent 1px 6px, #0000000d 6px 7px, transparent 7px 13px);
+  --binding-edge:#240911;
+  --binding-rim:#52141f;
   --card-cream: #f6eedc;
   --brass: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 46%, var(--gold-deep) 100%);
 }
@@ -21,7 +18,7 @@
 .catalogue-tray { position: absolute; left: 4%; right: 4%; top: 6px; height: 46px; }
 .catalogue-tray::before {
   content: ''; position: absolute; inset: 0; border-radius: 3px 3px 0 0;
-  background: linear-gradient(180deg, #1c0d07, var(--wood-deep) 70%); clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #1c0d07, var(--binding-edge) 70%); clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
 }
 .catalogue-tray i {
   position: absolute; top: 0; left: calc(6% + var(--i) * 1.2%); right: calc(6% + var(--i) * 1.2%); height: 46px;
@@ -42,13 +39,14 @@
 .catalogue-cover[aria-expanded=true] .catalogue-tray i { transform: translateY(calc(9px + var(--i) * 3.2px)); }
 .tuck-slot.is-out .catalogue-tray i:nth-child(4), .catalogue-cover:hover .catalogue-tray i:nth-child(4) { transform: translateY(2px) rotate(-1.2deg); }
 
-/* The drawer front: dark wood, a brass label holder and a cup pull. */
+/* The drawer front: oxblood leather, a brass label holder and a cup pull. */
 .catalogue-front {
   position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
   min-height: 90px; padding: 13px 14px 12px; border-radius: 3px;
-  background: var(--wood-grain), linear-gradient(176deg, var(--wood-light) 0%, var(--wood) 34%, var(--wood-dark) 100%);
+  background:var(--case-leather);
+  background-blend-mode:soft-light;
   box-shadow: inset 0 1px 0 #ffffff2e, inset 0 -2px 0 #00000055, inset 3px 0 0 #ffffff10, inset -3px 0 0 #00000030,
-    0 2px 0 var(--wood-deep), 3px 8px 0 -3px #1a0c0640, 5px 13px 22px var(--shadow-close);
+    0 2px 0 var(--binding-edge), 3px 8px 0 -3px #1a0c0640, 5px 13px 22px var(--shadow-close);
 }
 .catalogue-front::before {
   content: ''; position: absolute; inset: 6px; border-radius: 2px; pointer-events: none;
@@ -166,9 +164,10 @@
   --lip: 92px;
   position: relative; display: grid; grid-template-rows: auto 1fr auto; padding: 18px 22px 0; border-radius: 6px 6px 4px 4px;
   max-height: min(660px, calc(100dvh - 110px));
-  background: var(--wood-grain), linear-gradient(180deg, #1d0d07, var(--wood-deep) 30%, #24120b);
+  background:var(--hide),radial-gradient(ellipse at top,#531c27,#260912 86%);
+  background-blend-mode:soft-light;
   box-shadow: inset 12px 0 18px -10px #000c, inset -12px 0 18px -10px #000c, inset 0 14px 22px -12px #000,
-    0 0 0 9px var(--wood-dark), 0 0 0 10px #1a0b06, 0 30px 70px #000a;
+    0 0 0 9px var(--binding-rim), 0 0 0 10px #1a0b06, 0 30px 70px #000a;
   transform-origin: 50% 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -183,18 +182,16 @@
 .drawer-dividers { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding-top: 6px; }
 .divider-tab {
   position: relative; display: block; padding: 9px 8px 10px; border: 0; border-radius: 6px 6px 0 0; cursor: pointer;
-  color: var(--ink); background: var(--texture), #e9dcc2; font: 650 15px/1.05 var(--font-display); letter-spacing: -.005em;
+  color:var(--vellum); background:var(--hide),linear-gradient(150deg,#ffffff13,#0003),var(--divider,#60202e);
+  background-blend-mode:soft-light,normal; text-shadow:0 1px 2px #1e0509; font: 650 15px/1.05 var(--font-display); letter-spacing: -.005em;
   box-shadow: inset 0 1px 0 #fff8, 0 -2px 4px #0006; translate: 0 calc((var(--slot) - 2) * 0px + 8px);
   transition: translate .3s cubic-bezier(.25, 1.2, .45, 1), color .2s, background-color .2s;
 }
-.divider-tab:nth-child(odd) { background-color: #f1e6cf; }
-.divider-tab:nth-child(2) { background-color: #ead2d1; }
-.divider-tab:nth-child(4) { background-color: #e5d9c9; }
 .divider-tab span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .divider-tab:hover { translate: 0 3px; }
 .divider-tab[aria-selected=true] {
-  translate: 0 0; color: var(--gold-light); background: var(--texture), var(--maroon);
-  box-shadow: inset 0 2px 0 var(--gold), 0 -3px 8px #0008;
+  translate: 0 0; color:#ffe4a4; filter:brightness(1.2);
+  box-shadow: inset 0 0 0 1px #d7ae6a, inset 0 3px #c99b55, 0 -3px 8px #0008;
 }
 .drawer-well {
   position: relative; z-index: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 26px calc(var(--lip) + 10px);
@@ -246,7 +243,8 @@
 .drawer-lip {
   position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
   height: var(--lip); margin: 0 -22px; border-radius: 3px 3px 4px 4px;
-  background: var(--wood-grain), linear-gradient(176deg, var(--wood-light), var(--wood) 36%, var(--wood-dark));
+  background:var(--case-leather);
+  background-blend-mode:soft-light;
   box-shadow: inset 0 1px 0 #ffffff33, inset 0 -2px 0 #0006, 0 -10px 18px #0007;
 }
 .drawer-lip .catalogue-label { min-width: 200px; }

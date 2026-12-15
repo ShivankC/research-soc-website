@@ -69,7 +69,7 @@ export function App() {
             <div className="pen-rest">
               <FountainPen animate={revealing && !reducedMotion} onWrite={openEditor} />
               <DeskHint className="hint-pen" text="jot a note" arrow="up-right" />
-              {/* The repository: one drawer of a wooden card catalogue, resting below the pen. */}
+              {/* The repository: one drawer of a leather-bound card catalogue, resting below the pen. */}
               <div className="catalogue-rest">
                 <Repository />
                 <DeskHint className="hint-repository" text="the archive" arrow="down-left" />
