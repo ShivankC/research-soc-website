@@ -1,5 +1,6 @@
+import { followLight } from './components/deskMotion'
 import { WritingPen } from './components/Writing'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, useRef } from 'react'
 import { DeskFooter, DeskHeader } from './components/Chrome'
 import { Calendar, Folders, Yearbook } from './components/DeskObjects'
 import { Notepad } from './components/Notepad'
@@ -26,6 +27,10 @@ function useReducedMotion() {
 
 export function App() {
   const reducedMotion = useReducedMotion()
+  const light = useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    if (!reducedMotion && light.current) return followLight(light.current)
+  },[reducedMotion])
   const [revealing, setRevealing] = useState(false)
   const activePanel = useDesk((state) => state.activePanel)
   const focus = useDesk((state) => state.focusMode)
@@ -48,6 +53,7 @@ export function App() {
       <WritingPen />
       {!introDone && <Preloader reducedMotion={reducedMotion} onReveal={setRevealing} onDone={finishIntro} />}
       <div className={`app-frame ${introDone || revealing ? 'entered' : ''} ${focus ? 'focus-mode' : ''}`} inert={!introDone}>
+        <div ref={light} className="desk-glow" aria-hidden="true"/>
         <DeskHeader />
         <div className={`desk-stage ${activePanel ? 'panel-open' : ''} ${activePanel === 'calendar' ? 'calendar-open' : ''}`}>
           <Suspense fallback={null}><Atmosphere reducedMotion={reducedMotion} /></Suspense>

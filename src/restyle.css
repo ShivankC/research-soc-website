@@ -335,15 +335,7 @@
 .manuscript h2 { color: var(--maroon); }
 .passage button.annotated { color: var(--maroon); background: var(--pink-paper); }
 
-/* ——— Desk hints: tuck sway is back on the left objects ——— */
-@media (min-width: 921px) {
-  .tuck-calendar { --sway-delay: 0s; }
-  .tuck-yearbook { --sway-delay: -3.4s; }
-  .app-frame:not(.focus-mode) .tuck-slot:not(.is-out):not(:focus-within):not(:has(.desk-panel)) .tuck-item {
-    animation: tuck-sway 6.5s ease-in-out var(--sway-delay) infinite alternate;
-  }
-}
-@keyframes tuck-sway { from { rotate: -.7deg; } to { rotate: .7deg; } }
+
 
 /* ——— The fountain pen: rests below the department folders and opens the notebook ——— */
 .pen-rest { position: relative; margin-top: 40px; display: flex; flex-direction: column; align-items: flex-end; }

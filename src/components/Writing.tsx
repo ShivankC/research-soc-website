@@ -8,25 +8,18 @@ export function WritingPen() {
     pen.src = '/assets/desk-pen.svg'
     pen.alt = ''
     pen.className = 'writing-pen'
-    const poses: HTMLImageElement[] = []
-    const tools = {eraser:new Image(),marker:new Image(),glue:new Image()}
-    const hand = document.createElement('div')
-    hand.className = 'writing-hand'
-    hand.setAttribute('aria-hidden','true')
+    const tools = {pen:new Image(),eraser:new Image(),marker:new Image(),glue:new Image()}
+    const instrument = document.createElement('div')
+    instrument.className = 'writing-instrument'
+    instrument.setAttribute('aria-hidden','true')
     let release: (()=>void) | undefined
     let lastStroke = 0
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     function prepare() {
-      if (poses.length || motion.matches) return
+      if (tools.pen.src || motion.matches) return
       for (const [name,img] of Object.entries(tools)) {
         img.src = '/assets/ink/'+name+'.webp'
         img.alt = ''
-      }
-      for(let i=0;i<12;i++) {
-        const img = new Image()
-        img.src = '/assets/ink/'+String(i).padStart(2,'0')+'.webp'
-        img.alt = ''
-        poses.push(img)
       }
     }
     function focus(event: Event) {
@@ -45,7 +38,7 @@ export function WritingPen() {
     let frame = 0, timer = 0
     const hide = () => {
       cancelAnimationFrame(frame)
-      hand.classList.remove('writing')
+      instrument.classList.remove('writing')
       pen.classList.remove('writing')
       document.body.classList.remove('ink-active')
     }
@@ -97,20 +90,20 @@ export function WritingPen() {
           }
         }
         if (left < box.left || bottom < box.top || bottom > box.bottom + 3) return hide()
-        if (book && poses[0]?.naturalWidth) {
-          if (!hand.isConnected) document.body.append(hand)
-          const pose = tool==='pen' ? poses[Math.floor(now/43)%poses.length] : tools[tool]
-          hand.dataset.tool = tool
+        if (book && tools[tool].naturalWidth) {
+          if (!instrument.isConnected) document.body.append(instrument)
+          const pose = tools[tool]
+          instrument.dataset.tool = tool
           if(deleting) left += Math.sin((now-lastStroke)/21)*7*Math.max(0,1-(now-lastStroke)/460)
           if(tool==='glue') left -= 24*Math.max(0,1-(now-lastStroke)/320)
-          if (pose.naturalWidth && hand.firstChild !== pose) hand.replaceChildren(pose)
-          const width = Math.min(315,Math.max(178,innerWidth*.26))
-          // The Blender plate is 12 by 34 units. The nib is at (2,5).
-          const space = Math.max(0,innerWidth-left)
-          const angle = -45 + 60 * Math.max(0,1-space/(width*.69))
-          hand.style.width = width+'px'
-          hand.style.transform = `translate3d(${left+1-width/6}px,${bottom-width*5/12+Math.sin(now/32)*1.6}px,0) rotate(${angle}deg)`
-          hand.classList.add('writing')
+          if (pose.naturalWidth && instrument.firstChild !== pose) instrument.replaceChildren(pose)
+          // All four Blender renders share a tip at (1/24, 1/2).
+          const width = Math.min(284,Math.max(165,innerWidth*.27))
+          const angle = Math.min(82,Math.max(31,90-(innerWidth-left)*.26))
+          const wobble = tool==='pen' ? Math.sin((now-lastStroke)/51)*1.6 : 0
+          instrument.style.width = width+'px'
+          instrument.style.transform = `translate3d(${left+1-width/24}px,${bottom-width/8+wobble}px,0) rotate(${wobble-angle}deg)`
+          instrument.classList.add('writing')
           pen.classList.remove('writing')
           document.body.classList.add('ink-active')
           if(now-lastStroke<480) frame=requestAnimationFrame(follow)
@@ -151,7 +144,7 @@ export function WritingPen() {
       hide()
       clearTimeout(timer)
       leave()
-      hand.remove()
+      instrument.remove()
       pen.remove()
       motion.removeEventListener('change',leave)
       window.removeEventListener('resize',leave)

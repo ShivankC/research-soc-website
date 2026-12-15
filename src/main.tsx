@@ -19,6 +19,7 @@ import './reading.css'
 import './restyle.css'
 import './catalogue.css'
 import { App } from './App'
+import './atelier.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

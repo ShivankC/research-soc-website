@@ -1,0 +1,237 @@
+/* The open writing surface and the closed cover share the same goatskin. */
+:root {
+  --hide:url('/assets/leather.webp') center / 425px;
+  --vellum:#ffebbf;
+  --leaf-gold:#e7bf7c;
+  --case-leather:var(--hide),radial-gradient(ellipse at 45% 24%,#712632,#400f19 68%,#250910);
+  --settle:cubic-bezier(.22,.74,.23,1);
+}
+.app-frame {
+  background:var(--hide),radial-gradient(ellipse at 48% 26%,#78333a,#4d1721 62%,#270912);
+  background-blend-mode:soft-light;
+  box-shadow:inset 0 0 80px #1e060980;
+}
+.app-frame::before {
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:1;
+  background:linear-gradient(115deg,#1400012b 3%,transparent 14%,#ffcb8d0b 17% 24%,transparent 30%,#ffda9621 37%,transparent 52%,#15010622 93%);
+}
+.desk-header,.desk-footer {border-color:#dcad6866}
+.desk-header .wordmark,.desk-footer .footer-identity strong,
+.desk-header .quiet-button,.desk-footer .footer-links a,.app-frame .folders-heading {color:var(--vellum)}
+.header-affiliation,.desk-footer .footer-identity span,.desk-footer .footer-links small,
+.desk-stage .desk-hint {color:var(--leaf-gold)}
+.desk-stage .desk-hint {opacity:.85}
+.desk-header .header-seal,.desk-footer .footer-seal {
+  border:1px solid #d6a65c;box-shadow:0 0 0 3px #27070d,0 0 0 4px #e8bc7470,0 4px 12px #11020799
+}
+.desk-header .header-seal {margin-left:4px}
+.desk-header .quiet-button:hover,.desk-header button:focus-visible {color:#ffe8ad;background:#fecc810f;outline-color:var(--leaf-gold)}
+.desk-header .quiet-button[aria-pressed=true],.desk-header .play-case {
+  background:linear-gradient(115deg,#c38e49,#ffdfa2 45%,#e9bd79 85%,#bd8547);color:#3e1116;
+  border:1px solid #ffc977;box-shadow:inset 0 0 0 2px #eac081,inset 0 0 0 3px #83532c98,0 3px 6px #13000880
+}
+.desk-header .play-case svg {color:inherit}
+.desk-footer .footer-links a:hover {color:white}
+.desk-header .focus-toggle {border-color:#dfb67870}
+.folders-heading h2 {color:var(--vellum);text-shadow:0 1px 3px #2c0b13}
+.desk-stage .folder-life {--folder-color:#28433b}
+.desk-stage .folder-physical {--folder-color:#6d3227}
+.desk-stage .folder-computing {--folder-color:#28374b}
+.desk-stage .folder-humanities {--folder-color:#633047}
+.folder-cover .folder-flap,.folder-cover .folder-flap::after {
+  background:var(--hide),linear-gradient(158deg,#ffeba923,transparent 50%,#11060533),var(--folder-color);
+  background-blend-mode:soft-light,normal,normal
+}
+.folder-cover .folder-flap {
+  box-shadow:inset 0 1px #fff3e244,inset 1px -2px 2px #0b020448,0 5px 10px #16080b45
+}
+.folder-cover .folder-flap::before {border-color:#f7cf89;opacity:.53}
+.folder-label {color:#fff0ce;text-shadow:0 1px 2px #160506}
+.folder-label svg {color:#edc178}
+.folder-cover:focus-visible,.yearbook-cover:focus-visible,.catalogue-cover:focus-visible,.desk-pen:focus-visible {outline-color:#ffce81}
+.folder-cover,.folder-cover[aria-expanded=true] {box-shadow:1px 4px 0 #10030870,4px 9px 18px #1e050b8c}
+.desk-pen img {filter:drop-shadow(3px 6px 4px #100103a6) drop-shadow(0 -1px 1px #f8d1849c) brightness(1.35)}
+.catalogue-front,.drawer-lip {box-shadow:inset 1px 2px 2px #c89d6380,inset 0 -4px 3px #18060a99,2px 7px 14px #17000694}
+.app-frame .paper-sheet {
+  box-shadow:-8px 1px #521120,-10px 1px #c88e4d,-13px 1px #330b15,2px 3px #d5b486,4px 5px #5a1b1f,
+             0 24px 36px #1f050961,0 5px 12px #26070963
+}
+.paper-tabs .paper-tab {box-shadow:inset 0 1px #ffedd48f,0 -3px 8px #23020c3d}
+.paper-tabs .paper-tab.current-tab:nth-child(n) {background:var(--texture),var(--paper-light);color:var(--oxblood);box-shadow:inset 0 3px #c59651}
+.paper-tabs .paper-tab:not(.current-tab):nth-child(n) {background:var(--case-leather);background-blend-mode:soft-light;color:var(--vellum);border:1px solid #c49454aa}
+.paper-tabs .paper-tab:not(.current-tab) svg {color:var(--leaf-gold)}
+.paper-tabs button:focus-visible {outline-offset:-4px}
+.desk-home .home-seal {
+  background:var(--texture),url('/assets/society-seal.jpg') center/cover;
+  box-shadow:0 0 0 3px var(--paper-light),0 0 0 4px #956933,0 0 0 8px var(--paper-light),0 0 0 9px #af844c;
+  opacity:.36;filter:sepia(.8);isolation:isolate
+}
+.home-seal i {position:absolute;inset:-14%;background:repeating-conic-gradient(#805228 0deg 1deg,transparent 1deg 5deg);mask-image:radial-gradient(closest-side,transparent 92%,black 92.5% 95%,transparent 96%)}
+.desk-home .featured .paper-button,.desk-home .featured .paper-button:hover {
+  background:var(--case-leather);background-blend-mode:soft-light;color:var(--vellum);
+  border:1px solid #542224;box-shadow:inset 0 0 0 2px #571b25,inset 0 0 0 3px #eac58688,0 2px 4px #35151235
+}
+.desk-home .paper-masthead,.article-page .paper-masthead,.notes-page .journal-head {border-bottom:3px double #b28a535c}
+.notes-page::before {background:linear-gradient(90deg,#37070f,#771c30 23%,#54111e 65%,#35090c);border-inline:1px solid #ac7742}
+.calendar-cover .calendar-cover-title,.panel-calendar .panel-heading,
+.yearbook-cover,.leaf.is-cover .leaf-front,.book-intro,.chapter-index,dialog.reading-room header,
+.desk-stage .notes-page::before,.casebook header {
+  background:var(--case-leather);background-blend-mode:soft-light;color:var(--vellum)
+}
+.panel-calendar .panel-heading {padding:.85rem 1.15rem;border-bottom:3px double var(--leaf-gold)}
+.panel-calendar .panel-heading :is(h2,.panel-close) {color:inherit}
+.panel-calendar .range-plate {border-bottom:1px solid #95633280}
+.yearbook-cover::after {opacity:.86;border-color:#deb36d}
+.yearbook-cover {box-shadow:inset 5px 0 6px #23020a77,2px 2px 0 #dec394,4px 4px 0 #984e32,7px 12px 22px #1704068a}
+.yearbook-cover-title,.book-cover-title {color:var(--vellum);text-shadow:0 2px 3px #260604}
+.book-cover-art .cover-frame {--inset:5cqw;left:9cqw;pointer-events:none}
+.book-cover-art .cover-frame svg {width:21cqw}
+.book-cover-art::before {display:none}
+.book-cover-art {overflow:hidden}
+.book-cover-art .book-seal {border-radius:50%;box-shadow:0 0 0 1px #e4bc76,0 0 0 4px #330b13,0 0 0 5px #d39c5680,0 8px 13px #1102096b}
+.book-portrait-frame {box-shadow:0 2px 0 #e0c89e,2px 6px 9px #42191236}
+.casebook header {margin:-1px -.4rem 1rem;padding:.45rem .7rem .45rem 1rem}
+.casebook header button {color:var(--vellum)}
+.yearbook-dialog::backdrop,.catalogue-dialog::backdrop,.casebook::backdrop {
+  background:radial-gradient(ellipse,#2a0b169c,#100205e8);backdrop-filter:blur(5px)
+}
+.reading-room .margin-panel {box-shadow:-4px 0 17px #2105083d}
+@media(max-width:920px) {
+  .app-frame .paper-sheet {box-shadow:-4px 0 #4a101e,-6px 0 #c5995c,2px 4px #d0aa71,0 5px 17px #1e02099e}
+  .desk-home .home-seal {opacity:.18}
+  .desk-header .header-seal {margin-left:3px}
+}
+
+/* Modal motion is measured from the originating object, not viewport centre. */
+.yearbook-dialog:not(.is-reduced) .book-shell,.catalogue-dialog .drawer-open,
+.catalogue-dialog .lifted-card,.right-side .panel-calendar {animation:none!important}
+@media(prefers-reduced-motion:no-preference) {
+  .entered .desk-header,.entered .desk-footer {animation:rule-in .82s .35s var(--settle) backwards}
+  .entered .desk-home .home-seal {animation:seal-print .64s .58s var(--settle) backwards}
+  .entered .desk-home .botanical-plate {animation:etch 1.35s .5s var(--settle) backwards}
+  .entered .desk-home .featured {animation:register .56s .5s var(--settle) backwards}
+  .folder-label,.yearbook-cover,.play-case,.paper-button {position:relative;overflow:hidden}
+  .folder-label::after,.book-cover-art::after,.play-case::after,.paper-button::after {
+    content:'';pointer-events:none;position:absolute;inset:0;
+    background:linear-gradient(112deg,transparent 16%,#fff2b133 45%,#ffe89d73 49%,transparent 72%);
+    mix-blend-mode:plus-lighter;transform:translateX(-115%)
+  }
+  .folder-cover:hover .folder-label::after,
+  .play-case:hover::after,.paper-button:hover::after {animation:polish .87s var(--settle)}
+  .yearbook-dialog[open] .book-cover-art::after {animation:polish 1s .16s var(--settle)}
+  .desk-header .wordmark:hover .header-seal {animation:seal-nod .7s var(--settle)}
+  .paper-tab,.paper-button,.article-pagination button,.journal-foot button,.case-row,.society-index button {
+    transition:translate .3s var(--settle),filter .3s,color .25s
+  }
+  .paper-tab:not(.current-tab):hover {translate:0 -2px}
+  .paper-button:hover,.journal-foot button:hover:enabled {translate:0 -2px;filter:brightness(1.11)}
+  .case-row:hover,.article-pagination button:last-child:hover:enabled {translate:4px}
+  .article-pagination button:first-child:hover:enabled {translate:-4px}
+  .issue-list:not([hidden]) {animation:unfold-index .58s var(--settle);transform-origin:top}
+  .issue-list button,.chapter-index nav button,.thread section,.case-row {animation:register .46s var(--settle) backwards}
+  :is(.issue-list,.chapter-index nav,.casebook) button:nth-of-type(2){animation-delay:.055s}
+  :is(.issue-list,.chapter-index nav,.casebook) button:nth-of-type(3){animation-delay:.11s}
+  :is(.issue-list,.chapter-index nav) button:nth-of-type(n+4){animation-delay:.16s}
+  .article-sheet .sketch-ink,.manuscript .sketch-ink {stroke-dasharray:1;animation:draw-figure 1.5s .32s ease-in-out backwards}
+  .article-plate img,.frontispiece figure,.manuscript figure {animation:etch 1.05s .25s var(--settle) backwards}
+  .article-sheet h1,.article-section,.article-body {animation:register .66s .19s var(--settle) backwards}
+  .article-body {animation-delay:.31s}
+  .panel-calendar .range-plate {animation:etch .85s .1s ease-out backwards}
+  .panel-calendar .range-plate circle {animation:sunrise .97s .22s var(--settle) backwards}
+  .index-cards li {animation-duration:.64s}
+  .folder-cover .folder-lining i {transition:translate .32s var(--settle)}
+  .folder-cover:hover:not([aria-expanded=true]) .folder-lining i:first-child {translate:0 -4px}
+  .folder-cover:hover:not([aria-expanded=true]) .folder-lining i+i {translate:0 -7px}
+  .ink-bar button[aria-pressed=true] {animation:dip .38s var(--settle)}
+  .paper-spread .notes-page,.reading-room .margin-panel {animation:margin-in .52s var(--settle) backwards}
+  .reading-room .manuscript {transform-origin:left center}
+  .reading-room[open] .manuscript {animation:manuscript-in .75s var(--settle) backwards}
+  .chapter-index img,.casebook .verdict img {animation:seal-print .62s .22s var(--settle) backwards}
+  .casebook[open] section {animation:folio-in .52s var(--settle)}
+  .casebook .verdict img {animation-delay:0s}
+  .casebook .verdict b {animation-delay:.24s;animation-fill-mode:backwards}
+}
+@keyframes register {from{opacity:0;translate:0 10px}}
+@keyframes rule-in {from{opacity:0;translate:0 -5px}}
+@keyframes seal-print {0%{scale:1.3;opacity:0;rotate:8deg}62%{scale:.964;rotate:-10deg}100%{scale:1}}
+@keyframes etch {from{opacity:0;clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes polish {to{transform:translateX(115%)}}
+@keyframes seal-nod {40%{rotate:-9deg;scale:1.08}}
+@keyframes unfold-index {from{opacity:0;transform:perspective(800px) rotateX(-36deg)}}
+@keyframes draw-figure {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes sunrise {from{translate:0 58px}}
+@keyframes dip {from{scale:.65}60%{scale:1.15}}
+@keyframes margin-in {from{opacity:0;translate:12% 0}}
+@keyframes manuscript-in {from{opacity:0;transform:perspective(1600px) rotateY(-12deg) translateY(32px) scale(.965)}}
+@keyframes folio-in {from{opacity:0;transform:perspective(1200px) rotateX(12deg) rotateZ(-3deg) translateY(50px) scale(.89)}}
+.binding-seal {display:none}
+@media (min-width:921px){
+  .desk-stage .right-side {width:min(13.2cqw,192px);left:4.3%;--tuck-edge:2.5cqw}
+  .desk-stage .right-side .tuck-slot {--sliver:100%}
+  .desk-stage .right-side .desk-hint {left:34%}
+  .desk-stage .right-side .tuck-calendar {--tuck-tilt:4deg}
+  .desk-stage .right-side .tuck-yearbook {--tuck-tilt:-4deg}
+  .right-side .yearbook-cover {aspect-ratio:.8;gap:6px;padding:20px 8px 15px 16px}
+  .yearbook-cover .binding-seal {display:block;border-radius:50%;width:40%;border:1px solid #e3bf6a;box-shadow:0 0 0 3px #e1b35935}
+  .yearbook-cover > svg,.yearbook-cover-type {display:none}
+  .yearbook-cover-title {font-size:clamp(20px,2.14cqw,33px)}
+  .desk-stage .calendar-month {font-size:clamp(16px,1.6cqw,24px)}
+  .calendar-cover .calendar-prefix {display:none}
+  .calendar-cover-content {padding-inline:4px}
+  .desk-stage {--shift-note:3.8cqw;--shift-folders:.8cqw}
+  .focus-mode .desk-stage .right-side {transform:translateX(-96%)}
+}
+.field-sketch.engraved {stroke-width:1.3}
+.field-sketch.engraved path:not(.sketch-ink) {stroke-dasharray:revert;animation:none}
+.field-sketch.engraved path[stroke-dasharray] {stroke-dasharray:3 4}
+.engraved .bob {transform-origin:160px 22px}
+.engraved .tree-crown,.engraved .pinpoint,.engraved .dial-pointer,.engraved .sound-line {transform-box:fill-box;transform-origin:center}
+.engraved .dial-pointer,.engraved .tree-crown {transform-origin:bottom center}
+@media(prefers-reduced-motion:no-preference){
+  .engraved .bob {animation:oscillate 1.8s .4s ease-in-out 2 backwards}
+  .engraved .tree-crown {animation:sprout .7s var(--settle) backwards}
+  .engraved .light-rays {animation:light-through 1.6s ease-in-out backwards}
+  .field-sketch.engraved path.sound-line {animation:waveform .69s ease-in-out backwards}
+  .field-sketch.engraved path.dial-pointer {animation:turn-dial 1.6s .35s var(--settle) backwards}
+  .engraved .pinpoint {animation:dip .46s 1.6s backwards}
+}
+@keyframes oscillate {0%,100%{rotate:0deg;animation-timing-function:ease-out}25%{rotate:36deg;animation-timing-function:ease-in-out}75%{rotate:-36deg;animation-timing-function:ease-in}}
+@keyframes sprout {from{opacity:0;scale:.3}}
+@keyframes light-through {from{opacity:0;translate:-18px 0}}
+@keyframes waveform {from{scale:1 .05}55%{scale:1 1.25}}
+@keyframes turn-dial {0%{rotate:-110deg}70%{rotate:17deg}}
+.desk-glow {
+  position:absolute;z-index:-1;pointer-events:none;left:-4vw;top:-30vh;width:85vw;height:145vh;
+  background:radial-gradient(ellipse,#ffe2a615,transparent 67%);transition:transform 1.5s var(--settle)
+}
+.almanac [data-day] {position:relative}
+.date-stroke {position:absolute;inset:-9% -12%;width:124%;height:118%;fill:none;stroke:#ae6d26;stroke-width:1.6;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .date-stroke path {stroke-dasharray:1;animation:draw-figure .42s ease-out backwards}
+  .desk-stage .folders-side .file-contents[data-state=open] .desk-panel :is(.panel-heading,li) {
+    animation-name:extract-sheet;animation-duration:.72s;animation-timing-function:var(--settle)
+  }
+  .desk-stage .folders-side .file-contents[data-state=closed] {animation:store-files .36s both}
+  .desk-stage .desk-panel .folder-articles li {border-left:3px solid var(--folder-color)}
+  .article-page .comments-list li:first-child,.thread section:first-of-type {animation:register .41s var(--settle)}
+  .entered .desk-glow {animation:window-light 1.46s var(--settle) backwards}
+}
+@keyframes window-light {from{opacity:0;translate:-32vw}to{opacity:1;translate:0}}
+@keyframes extract-sheet {
+  from{opacity:0;translate:calc(100% + 44px) var(--from-dy);rotate:var(--from-rot);transform:perspective(720px) rotateY(-28deg) scale(.64)}
+  23%{opacity:1}
+  65%{translate:-2% -5px;transform:perspective(720px) rotateY(3deg) scale(1.01)}
+}
+@media(max-width:920px) and (prefers-reduced-motion:no-preference){
+  .desk-stage .folders-side .file-contents[data-state=open] .desk-panel :is(.panel-heading,li){animation-name:extract-mobile}
+}
+@keyframes extract-mobile {
+  from{opacity:0;translate:0 -82px;transform:perspective(900px) rotateX(-51deg) scale(.78)}
+  60%{translate:0 4px}
+}
+@media(prefers-reduced-motion:reduce){
+  .desk-glow {display:none}
+  .desk-stage .folder-articles li,.paper-tabs button,.yearbook-dialog .book-shell,.catalogue-dialog *,
+  .casebook *, .right-side .panel-calendar,.yearbook-dialog::backdrop,.catalogue-dialog::backdrop {animation:none!important;transition:none!important}
+}
+.right-side .panel-calendar {transform-origin:50% 50%}

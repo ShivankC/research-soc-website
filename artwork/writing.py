@@ -151,9 +151,7 @@ for i in range(13):
  pen.rotation_euler.y=.026*cos(a)
  root.keyframe_insert('rotation_euler',frame=36+i)
  pen.keyframe_insert('rotation_euler',frame=36+i)
-for i in range(12):
- s.frame_set(36+i)
- render('public/assets/ink/%02d.webp'%i)
+# Render the website tools separately with stationery.py.
 # The preview book corresponds to the live, editable sheet in the browser.
 def block(name,loc,scale,m):
  b.ops.mesh.primitive_cube_add(location=loc)

@@ -20,6 +20,9 @@ function CalendarDayButton({ day, modifiers, children, ...props }: ComponentProp
     <button {...props} ref={ref} data-day={key} data-selected-single={modifiers.selected}
       data-event={entry?.type} aria-label={[props['aria-label'], entry?.label].filter(Boolean).join(', ')}>
       {children}
+      {modifiers.selected && <svg className="date-stroke" viewBox="0 0 44 38" aria-hidden="true">
+        <path pathLength="1" d="M34 6C13 -2 -4 15 5 28C15 42 45 31 39 14C35 3 17 2 8 12"/>
+      </svg>}
     </button>
   )
 }

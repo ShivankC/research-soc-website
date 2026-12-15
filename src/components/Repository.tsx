@@ -1,3 +1,4 @@
+import { liftFrom } from './deskMotion'
 import { EvidenceStamp } from './Casebook'
 import { discover } from '../trail'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
@@ -52,11 +53,18 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
   useEffect(() => {
     const element = dialog.current
     if (!element) return
-    if (!element.open) element.showModal()
+    if (!element.open) {
+      element.showModal()
+      liftFrom(trigger.current,element.querySelector('.catalogue-shell'))
+    }
     tabRefs.current[0]?.focus({ preventScroll: true })
   }, [])
 
-  useEffect(() => { if (lifted && !returning) liftedRef.current?.focus({ preventScroll: true }) }, [lifted, returning])
+  useEffect(() => {
+    if (!lifted) return
+    if (!returning) liftedRef.current?.focus({ preventScroll: true })
+    liftFrom(cardRefs.current[lifted.id],dialog.current?.querySelector<HTMLElement>('.lifted-card') ?? null,returning,returning?310:530)
+  }, [lifted, returning])
 
   const finish = useCallback(() => {
     if (dialog.current?.open) dialog.current.close()
@@ -67,6 +75,7 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
   const requestClose = useCallback(() => {
     if (closing.current) return
     closing.current = true
+    liftFrom(trigger.current,dialog.current?.querySelector<HTMLElement>('.catalogue-shell') ?? null,true,340)
     setLeaving(true)
     window.setTimeout(finish, reduceMotion() ? 0 : 340)
   }, [finish])
@@ -79,7 +88,7 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
       setLifted(null)
       setReturning(false)
       cardRefs.current[id]?.focus({ preventScroll: true })
-    }, reduceMotion() ? 0 : 280)
+    }, reduceMotion() ? 0 : 310)
   }, [lifted, returning])
 
   function choose(index: number, focus = false) {

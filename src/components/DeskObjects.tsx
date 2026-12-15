@@ -1,3 +1,4 @@
+import { liftFrom } from './deskMotion'
 import { EvidenceStamp } from './Casebook'
 import { discover } from '../trail'
 import { Calendar as DateGrid, AnimatedList, dayKey } from './ui/Almanac'
@@ -47,6 +48,9 @@ function Panel({ id, title, children, trigger }: { id: PanelId; title: string; c
   const dim = useDesk((state) => state.isTypingUnderCalendar)
   const closeButton = useRef<HTMLButtonElement>(null)
 
+  useLayoutEffect(() => {
+    if(id==='calendar') liftFrom(trigger.current,closeButton.current?.closest('.panel-calendar') ?? null,false,540)
+  }, [id,trigger])
   useEffect(() => {
     closeButton.current?.focus({ preventScroll: true })
     const handleEscape = (event: KeyboardEvent) => {
@@ -78,9 +82,9 @@ function Folder({ item, onRead }: { item: typeof departments[number]; onRead: (i
     const cover = trigger.current!
     const ctx = gsap.context(() => {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-      gsap.to('.folder-flap', { rotationX: active ? -108 : 0, duration: .64,
+      gsap.to('.folder-flap', { rotationX: active ? -108 : 0, duration: .72,
         delay: active ? 0 : .1, ease: 'power3.inOut', overwrite: true })
-      gsap.to('.folder-lining i', { yPercent: active ? -12 : 0, stagger: .055,
+      gsap.to('.folder-lining i', { yPercent: active ? -21 : 0, stagger: .085,
         duration: .46, ease: 'power2.out', delay: active ? .19 : 0 })
     }, cover)
     return () => ctx.kill(false)
@@ -196,6 +200,7 @@ export function Yearbook() {
   return (
     <div className="yearbook-object">
       <button ref={trigger} type="button" className="yearbook-cover" aria-label="Yearbook" aria-expanded={active} aria-controls={active ? 'panel-yearbook' : undefined} onClick={() => toggle('yearbook')}>
+        <img className="binding-seal" src="/assets/society-seal.jpg" alt=""/>
         <span className="yearbook-cover-type">GIIS Research Society</span>
         <BookOpen size={27} strokeWidth={1.05} aria-hidden="true" />
         <span className="yearbook-cover-title">Yearbook</span>

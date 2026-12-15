@@ -1,3 +1,4 @@
+import { Engraving } from './Engraving'
 import { discover } from '../trail'
 import { Button } from '@astryxdesign/core/Button'
 import { IconButton } from '@astryxdesign/core/IconButton'
@@ -28,7 +29,7 @@ function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: 
   return (
     <div className="desk-home">
       {/* A faint embossed impression of the society seal, like a blind stamp in the paper. */}
-      <span className="home-seal" aria-hidden="true" />
+      <span className="home-seal" aria-hidden="true"><i/></span>
       <div className="paper-masthead"><span>The Research Desk</span><span>January 2027 · Demo issue</span></div>
       <div className="paper-title">
         <DeskTitle />
@@ -332,16 +333,6 @@ export function Notepad({ onRead, onNotes }: { onRead: (id: string) => void; onN
   )
 }
 
-const sketches: Record<string, string> = {
-  'campus-canopy': 'M20 110H300 M111 110L116 60L87 38M116 60L147 27M122 110L120 74L157 47 M85 78C25 82 32 38 64 39C54 9 97 0 121 23C152 -4 191 27 180 42C215 56 185 90 155 77 M125 110L258 96L280 104L154 110',
-  pendulums: 'M55 14H265M160 14V114M160 14L97 92M160 14L223 92M89 92a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M215 92a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M97 92Q160 143 223 92M137 43Q160 61 183 43',
-  'window-light': 'M40 15H128V103H40ZM84 15V103M40 59H128M128 15L290 98M128 59L231 110M84 103L192 121M128 103L231 119M159 38L180 45L170 31',
-  wayfinding: 'M30 100H84V46H162V90H222V22H281M30 110H94V56H152V100H232V32H281M265 10L283 27L265 43M20 105a5 5 0 1 0 10 0a5 5 0 1 0 -10 0',
-  'small-interfaces': 'M39 24H281V109H39ZM39 47H281M55 35H62M70 35H77M85 35H92M59 65H140V90H59ZM181 65H262V90H181ZM211 85L240 112L224 113L217 124Z',
-  'ordinary-objects': 'M63 38L154 12L257 41L163 70ZM63 38V90L163 119L257 91V41M163 70V119M64 53L163 83L257 55M133 96L97 86V69L133 79ZM110 78L125 82',
-  sound: 'M12 63H38L44 48L52 85L61 30L72 96L82 59L96 65L107 48L117 87L134 13L146 118L159 28L174 93L188 49L193 73L202 63H217L225 51L239 81L250 35L262 91L269 61L278 65H308',
-}
-
 function FieldSketch({ article }: { article: Article }) {
   if (article.department === 'society') {
     return <img className="field-seal" src="/assets/society-seal.jpg" alt="The society seal" />
@@ -349,8 +340,5 @@ function FieldSketch({ article }: { article: Article }) {
   if (article.id === 'quiet-life') {
     return <img className="field-fern" src="/assets/fern-plate.webp" alt="Fern frond" />
   }
-  const drawing = sketches[article.id]
-  return drawing ? <svg className="field-sketch" viewBox="0 0 320 135" aria-hidden="true">
-    <path pathLength="1" d={drawing} />
-  </svg> : null
+  return <Engraving id={article.id}/>
 }

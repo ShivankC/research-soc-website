@@ -5,12 +5,18 @@ from pathlib import Path
 s=b.context.scene
 s.camera=b.data.objects['Camera']
 s.frame_set(36)
-s.render.resolution_x=480
-s.render.resolution_y=1360
+# Frame the stationery by itself, with the contact point at (1/24, 1/2).
+from math import atan, sin, cos
+angle=atan(.69)
+s.camera.rotation_euler=(0,0,angle)
+s.camera.location=(5.5*cos(angle),5.5*sin(angle),36)
+s.camera.data.ortho_scale=12
+s.render.resolution_x=768
+s.render.resolution_y=192
 s.cycles.samples=12
 grip=b.data.objects['Fountain pen']
 for o in s.objects:
- if o.type=='MESH' and (o.parent is None or o.parent==grip):o.hide_render=True
+ if o.type=='MESH':o.hide_render=o.parent!=grip
 def material(name,rgb):
  m=b.data.materials.new(name);m.use_nodes=True
  p=m.node_tree.nodes.get('Principled BSDF')
@@ -42,6 +48,7 @@ def output(tool):
  s.render.filepath=str(Path('public/assets/ink',tool+'.webp').resolve())
  b.ops.render.render(write_still=True)
  for obj in grip.children:obj.hide_render=True
+output('pen')
 piece('Pink eraser',.07,3.8,.33,.25,pink,.115)
 piece('Paper band',.69,3.3,.35,.27,cream)
 piece('Bordeaux wrapper',.83,3.18,.355,.274,b.data.materials['Oxblood'])

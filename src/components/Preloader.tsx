@@ -62,12 +62,12 @@ export function Preloader({reducedMotion,onReveal,onDone}:Props){
     const seal=root.querySelector<HTMLElement>('.intro-seal')!
     const skip=(event:KeyboardEvent)=>{if(event.key==='Escape')onDone()}
     window.addEventListener('keydown',skip)
-    const limit=window.setTimeout(onDone,6800)
+    const limit=window.setTimeout(onDone,7800)
     let active=true
     const still=()=>{if(active)root.classList.add('still-cover')}
     const loadingLimit=window.setTimeout(()=>{if(!player.currentTime)still()},480)
     const ctx=gsap.context(()=>{
-      const timeline=gsap.timeline({onComplete:onDone})
+      const timeline=gsap.timeline({onComplete:onDone}).timeScale(.87)
       const signature=lettering(root)
       const dock={t:0}
       const open=1.22+signature.duration()+.15
@@ -102,7 +102,7 @@ export function Preloader({reducedMotion,onReveal,onDone}:Props){
           seal.style.transform=`translate3d(${dx*dock.t}px,${dy*dock.t-42*Math.sin(dock.t*Math.PI)}px,0) scale(${scale})`
         }},open)
     },root)
-    player.playbackRate=.79
+    player.playbackRate=.79*.87
     player.play().catch(still)
     return ()=>{
       active=false

@@ -1,3 +1,5 @@
+import { liftFrom } from './deskMotion'
+import { Corners } from './FrontCover'
 import { EvidenceStamp } from './Casebook'
 import { discover } from '../trail'
 import { Corner } from './Corner'
@@ -16,8 +18,8 @@ const roster: readonly Member[] = members
 const sheetUrl = '/assets/yearbook-portraits.webp'
 const spreadQuery = '(min-width: 760px)'
 const motionQuery = '(prefers-reduced-motion: reduce)'
-const openDelay = 380
-const flipMs = 950
+const openDelay = 960
+const flipMs = 1070
 const fastFlipMs = 560
 
 function useMedia(query: string) {
@@ -92,6 +94,7 @@ function FaceContent({ face }: { face: Face }) {
   if (face.kind === 'cover') {
     return (
       <div className="book-cover-art">
+        <Corners/>
         <span className="book-cover-type">{society.name}</span>
         <img className="book-seal" src="/assets/society-seal.jpg" alt="" />
         <span className="book-cover-title">Yearbook</span>
@@ -189,12 +192,15 @@ export function YearbookBook({ trigger }: { trigger: RefObject<HTMLButtonElement
   useEffect(() => {
     const id = window.setTimeout(() => moveTo(1), reduced ? 30 : openDelay)
     return () => window.clearTimeout(id)
-  }, [moveTo, reduced])
+  }, [moveTo, reduced, trigger])
 
   useEffect(() => {
     const element = dialog.current
     if (!element) return
-    if (!element.open) element.showModal()
+    if (!element.open) {
+      element.showModal()
+      liftFrom(trigger.current,element.querySelector('.book-shell'),false,695)
+    }
     closeButton.current?.focus({ preventScroll: true })
     /* No element.close() here: React StrictMode runs this cleanup once right after mount in dev, and the resulting
        asynchronous 'close' event used to dismiss the book straight away. Unmounting removes the dialog from the top layer anyway. */
@@ -213,9 +219,12 @@ export function YearbookBook({ trigger }: { trigger: RefObject<HTMLButtonElement
     closing.current = true
     const wait = reduced ? 0 : current > 0 ? fastFlipMs + 70 * Math.max(0, current - 1) : 0
     if (!reduced && current > 0) moveTo(0, true)
-    window.setTimeout(() => setLeaving(true), wait)
-    window.setTimeout(finish, wait + (reduced ? 260 : 300))
-  }, [current, finish, moveTo, reduced])
+    window.setTimeout(() => {
+      liftFrom(trigger.current,dialog.current?.querySelector<HTMLElement>('.book-shell') ?? null,true,390)
+      setLeaving(true)
+    }, wait)
+    window.setTimeout(finish, wait + (reduced ? 0 : 390))
+  }, [current, finish, moveTo, reduced, trigger])
 
   const go = useCallback((delta: number) => {
     if (closing.current) return

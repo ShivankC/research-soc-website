@@ -8,7 +8,7 @@ export function curlPaper(host: HTMLElement, front: HTMLElement, options: {
   const width = front.offsetWidth
   const height = front.offsetHeight
   const span = vertical ? height : width
-  const count = vertical ? 10 : 16
+  const count = vertical ? 12 : 18
   const step = span / count
   const sign = !book && reverse ? -1 : 1
   const layer = document.createElement('div')
@@ -77,9 +77,17 @@ export function curlPaper(host: HTMLElement, front: HTMLElement, options: {
   bands.forEach((band, i) => {
     const motion = band.animate(frames[i], timing)
     if (i === 0) motion.onfinish = clear
+    // A narrow reflection crosses the curve, followed by the gutter shadow.
+    const u=(i+.5)/count
+    const phase=reverse?1-u:u
+    const crest=.19+.42*phase
     for (const slice of band.children) {
-      slice.animate([{ filter: 'brightness(1)' }, { filter: `brightness(${.78 + .3 * i / count})` },
-        { filter: 'brightness(1)' }], timing)
+      slice.animate([
+        {filter:'brightness(1)'},
+        {filter:'brightness(1.06)',offset:crest},
+        {filter:`brightness(${.77+.15*u})`,offset:crest+.22},
+        {filter:'brightness(1)'}
+      ],timing)
     }
   })
   return clear
