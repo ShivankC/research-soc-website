@@ -1,3 +1,4 @@
+import { liftFrom } from './deskMotion'
 import { useEffect, useRef, useState } from 'react'
 import { BookOpen, CalendarDays, Check, Compass, Files, Fingerprint, Timer, Users, X } from 'lucide-react'
 import { cases, discover, useTrail } from '../trail'
@@ -29,11 +30,12 @@ export function Casebook(){
   const tab=useDesk(s=>s.activeTab)
   const [index,setIndex]=useState(false)
   const showing=!!current && !index
-  function open(){
+  function open(event: React.MouseEvent<HTMLButtonElement>){
     setIndex(!current)
     setHint(-1)
     setWrong(-1)
     dialog.current?.showModal()
+    liftFrom(event.currentTarget,dialog.current,false,560)
   }
   function start(i:number){
     update({active:i})

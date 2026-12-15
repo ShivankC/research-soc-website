@@ -26,6 +26,8 @@ export class PageTurn extends Component<Props> {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
     const surface = this.surface.current!
     const leaf = surface.cloneNode(true) as HTMLElement
+    // A tab switch can interrupt an entry turn. Never clone its curl bands.
+    leaf.querySelectorAll('.turning-leaf').forEach(node=>node.remove())
     leaf.inert = true
     leaf.setAttribute('aria-hidden', 'true')
     leaf.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'))

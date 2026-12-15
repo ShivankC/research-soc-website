@@ -114,6 +114,7 @@ function Notes({ focus }: { focus: boolean }) {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   }
   return (
+    <PageTurn page={index+"/"+revision} position={index}>
     <div className={`notes-page ${focus ? 'notes-spread' : ''}`} data-ink={entry.ink}>
       <div className="journal-head"><span>Research notebook</span>
         <IconButton size="sm" variant="ghost" label="Delete entry" tooltip="Delete entry" onClick={removeEntry} icon={<Trash2 size={15}/>}/>
@@ -146,6 +147,7 @@ function Notes({ focus }: { focus: boolean }) {
         <Button size="sm" label="New entry" onClick={()=>select(entries.length)} icon={<Plus size={16}/>}/>
       </div>
     </div>
+    </PageTurn>
   )
 }
 type ArticleRecord = { page: number }

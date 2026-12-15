@@ -1,4 +1,4 @@
-import { followLight } from './components/deskMotion'
+import { followLight, reflectedLight } from './components/deskMotion'
 import { WritingPen } from './components/Writing'
 import { lazy, Suspense, useEffect, useState, useRef } from 'react'
 import { DeskFooter, DeskHeader } from './components/Chrome'
@@ -29,7 +29,10 @@ export function App() {
   const reducedMotion = useReducedMotion()
   const light = useRef<HTMLDivElement>(null)
   useEffect(()=>{
-    if (!reducedMotion && light.current) return followLight(light.current)
+    if (reducedMotion || !light.current) return
+    const stopDesk = followLight(light.current)
+    const stopGloss = reflectedLight()
+    return () => { stopDesk(); stopGloss() }
   },[reducedMotion])
   const [revealing, setRevealing] = useState(false)
   const tab = useDesk(state => state.activeTab)
