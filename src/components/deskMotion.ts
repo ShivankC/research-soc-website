@@ -73,11 +73,7 @@ function animateDetails(sheet:HTMLElement, seconds:number) {
     timeline.from(parts,{duration:.43,ease:'power3.out',stagger,opacity:0,
       ...from,clearProps:'transform,opacity,transformOrigin'},at*seconds)
   }
-  if (sheet.matches('.catalogue-shell')) {
-    reveal('.drawer-lip',{y:-48,rotationX:30,transformOrigin:'50% 100%'},.16)
-    reveal('.divider-tab',{y:24,rotationX:56,transformOrigin:'50% 100%'},.46)
-    reveal('.drawer-lip .catalogue-handle',{rotationX:80,transformOrigin:'50% 0%',ease:'back.out(2)'},.63)
-  } else if (sheet.matches('.portfolio')) {
+  if (sheet.matches('.portfolio')) {
     reveal('header svg,header h2',{x:14},.54)
     reveal('.print-plate',{y:10,duration:.65},.77,.11)
     reveal('.read-file',{x:-8},.94,.1)

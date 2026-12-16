@@ -350,3 +350,44 @@
 .footer-links small {display:block;font:600 .65rem var(--font-label);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 @media(max-width:620px){.desk-footer .footer-links {margin-left:0}}
 .footer-links a svg {display:inline;vertical-align:middle}
+
+/* Slide the leather face independently of the fixed rear stop. */
+.catalogue-cover,.drawer-lip {touch-action:none;user-select:none;cursor:grab;-webkit-user-select:none}
+.catalogue-cover:active,.drawer-lip:active {cursor:grabbing}
+.catalogue-cover .catalogue-front {translate:0 var(--travel,0px)}
+.catalogue-cover .catalogue-tray {overflow:hidden;top:0;height:calc(22px + var(--travel,0px));border-radius:4px}
+.catalogue-tray::before {background:linear-gradient(90deg,#291018,#b48b54 2%,#280d12 4% 96%,#b48b54 98%,#291018);clip-path:none}
+.catalogue-rest .catalogue-object .catalogue-cover[data-drag] .catalogue-tray i:nth-child(n) {
+  transform:translateY(calc(9px + var(--i) * var(--travel,0px) * .17));
+  transition:none;height:45px
+}
+.catalogue-rest:has([data-drag]) .hint-repository {opacity:0}
+.catalogue-rest:has([data-drag]) {z-index:10}
+.catalogue-cover[aria-expanded=true] {opacity:0}
+.drawer-open {
+  overflow:clip;
+  clip-path:inset(-12px -12px calc(var(--travel,0px) - 12px) -12px round 12px)
+}
+.drawer-open :is(.drawer-dividers,.drawer-well) {translate:0 calc(-1 * var(--travel,0px))}
+.drawer-open .drawer-well {padding-bottom:calc(var(--lip) + 22px)}
+.drawer-open::before {
+  content:"";position:absolute;inset:0 0 auto;height:15px;z-index:4;pointer-events:none;
+  background:linear-gradient(#13050bd9,transparent)
+}
+.drawer-open .drawer-lip::after {
+  content:"";position:absolute;inset:100% 0 auto;height:12px;
+  background:linear-gradient(#260912,#140508);border-bottom:1px solid #986233
+}
+.drawer-open .drawer-lip {
+  translate:0 calc(-1 * var(--travel,0px));padding:0;border:0;
+  box-shadow:inset 0 2px #eabb7575,0 -9px 15px #16030785;
+}
+.drawer-open[data-drag] .drawer-lip {cursor:grabbing}
+.drawer-lip:focus-visible {outline-offset:-6px}
+.drawer-lip:hover .catalogue-handle {filter:brightness(1.18)}
+@media(prefers-reduced-motion:no-preference){
+  .catalogue-cover:not([data-drag]) .catalogue-front {transition:translate .26s ease-out}
+  .catalogue-cover:not([data-drag]) .catalogue-tray {transition:height .26s ease-out}
+  .drawer-open:not([data-drag]):not([style*="--travel"]) {transition:clip-path .24s ease-out}
+  .drawer-open:not([data-drag]):not([style*="--travel"]) :is(.drawer-lip,.drawer-dividers,.drawer-well) {transition:translate .24s ease-out}
+}

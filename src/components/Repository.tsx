@@ -1,7 +1,8 @@
+import { slideDrawer, useDrawerPull } from './drawer'
 import { liftFrom } from './deskMotion'
 import { EvidenceStamp } from './Casebook'
 import { discover } from '../trail'
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import { ArrowUpRight, Undo2, X } from 'lucide-react'
 import { useDesk } from '../store'
 import { repository, repositoryIsDemo, type Resource } from '../data/repository'
@@ -9,20 +10,17 @@ import { repository, repositoryIsDemo, type Resource } from '../data/repository'
 const motionQuery = '(prefers-reduced-motion: reduce)'
 const reduceMotion = () => window.matchMedia(motionQuery).matches
 
-/*
-  Repository: one drawer of a library card catalogue. On the desk it rests tucked at the left edge;
-  hovering slides it out and the card tops rise. Opening it pulls the drawer out in a modal dialog
-  where tabbed divider cards sort the index cards by category.
-*/
 export function Repository() {
   const active = useDesk((state) => state.activePanel === 'repository')
   const toggle = useDesk((state) => state.togglePanel)
   const trigger = useRef<HTMLButtonElement>(null)
 
+  const pull=useDrawerPull(1,()=>toggle('repository'))
+
   return (
     <div className="catalogue-object">
       <button ref={trigger} type="button" className="catalogue-cover" aria-label="Repository: a card catalogue of resources"
-        aria-haspopup="dialog" aria-expanded={active} aria-controls={active ? 'panel-repository' : undefined} onClick={() => toggle('repository')}>
+        aria-haspopup="dialog" aria-expanded={active} aria-controls={active ? 'panel-repository' : undefined} {...pull} title="Pull down or click to open the repository">
         <span className="catalogue-tray" aria-hidden="true">
           {[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}
         </span>
@@ -50,12 +48,12 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
   const [leaving, setLeaving] = useState(false)
   const category = repository[tab]
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current
     if (!element) return
     if (!element.open) {
       element.showModal()
-      liftFrom(trigger.current,element.querySelector('.catalogue-shell'))
+      if(trigger.current)slideDrawer(element,trigger.current)
     }
     tabRefs.current[0]?.focus({ preventScroll: true })
   }, [])
@@ -75,10 +73,12 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
   const requestClose = useCallback(() => {
     if (closing.current) return
     closing.current = true
-    liftFrom(trigger.current,dialog.current?.querySelector<HTMLElement>('.catalogue-shell') ?? null,true,340)
     setLeaving(true)
-    window.setTimeout(finish, reduceMotion() ? 0 : 340)
+    if(dialog.current && trigger.current)slideDrawer(dialog.current,trigger.current,true,finish)
+    else finish()
   }, [finish])
+
+  const push=useDrawerPull(-1,requestClose)
 
   const putBack = useCallback(() => {
     if (!lifted || returning) return
@@ -158,10 +158,10 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
               ))}
             </ul>
           </div>
-          <div className="drawer-lip" aria-hidden="true">
+          <button type="button" className="drawer-lip" aria-label="Push drawer shut" title="Push up or click to close" {...push}>
             <span className="catalogue-label"><b>{category.name}</b><small>{repositoryIsDemo ? 'Demo drawer' : 'Repository'}</small></span>
             <span className="catalogue-handle" />
-          </div>
+          </button>
         </div>
 
         {lifted && (

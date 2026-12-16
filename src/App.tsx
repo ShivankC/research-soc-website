@@ -77,7 +77,7 @@ export function App() {
               {/* The repository: one drawer of a leather-bound card catalogue, resting below the pen. */}
               <div className="catalogue-rest">
                 <Repository />
-                <DeskHint className="hint-repository" text="the archive" arrow="down-left" />
+                <DeskHint className="hint-repository" text="pull to open" arrow="down-left" />
               </div>
             </div>
           </Folders>
