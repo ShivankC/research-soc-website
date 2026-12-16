@@ -4,7 +4,7 @@ export function crestTrails(root:HTMLElement) {
   const canvas=root.querySelector<HTMLCanvasElement>('.crest-trails')!
   const ctx=canvas.getContext('2d')
   if(!ctx) return ()=>{}
-  const tracks=Array.from(root.querySelectorAll<HTMLElement>('.spark-source'),anchor=>({anchor,x:NaN,y:NaN}))
+  const tracks=Array.from(root.querySelectorAll<HTMLElement>('.spark-source'),anchor=>({anchor,nib:!!anchor.closest('.crest-nib'),x:NaN,y:NaN}))
   type Spark={x:number;y:number;vx:number;vy:number;r:number;birth:number;life:number}
   let sparks:Spark[]=[]
   let w=0,h=0
@@ -24,13 +24,14 @@ export function crestTrails(root:HTMLElement) {
       const dx=x-track.x,dy=y-track.y
       const distance=Math.hypot(dx,dy)
       if(distance>.1 && time<3.01){
-        const count=Math.min(25,Math.ceil(distance*1.7))
+        const writing=track.nib && time>.44 && time<2.14
+        const count=Math.min(25,Math.ceil(distance*(writing ? .32 : 1.7)))
         const drift=Math.min(1,w/680)
         for(let i=0;i<count;i++){
           const f=(i+Math.random())/count
           sparks.push({x:x-f*dx,y:y-f*dy,vx:drift*((Math.random()-.5)*86-88*dx/distance),
             vy:drift*((Math.random()-.5)*86-88*dy/distance),
-            r:.5+Math.random()**3*2,birth:time,life:.48+Math.random()*.52})
+            r:.5+Math.random()**3*(writing ? 1 : 2),birth:time,life:writing ? .19 : .48+Math.random()*.52})
         }
       }
       track.x=x;track.y=y

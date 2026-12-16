@@ -1,3 +1,4 @@
+import { flap, signYear, Wing, WrittenYear } from './CrestFlight'
 import gsap from 'gsap'
 import { crestTrails } from './crestTrails'
 
@@ -6,15 +7,11 @@ import { crestTrails } from './crestTrails'
 const parts = [
   {name:'crown', center:[260,86], travel:[-12,-48,22,-16], shape:'M76 114 Q260 -42 446 114 L390 147 Q260 65 130 147Z'},
   {name:'society', center:[260,134], travel:[26,-30,15,18], shape:'M165 121 Q260 80 356 121 L349 177 H171Z'},
-  {name:'left', center:[168,295], travel:[-61,-8,60,-41], shape:'M152 142 L169 157 L179 229 L251 347 V442 H208 L65 349 V186Z'},
-  {name:'right', center:[353,295], travel:[61,6,46,39], shape:'M368 142 L353 157 L343 229 L271 347 V442 H312 L456 349 V186Z'},
-  {name:'date', center:[260,460], travel:[-17,43,19,12], shape:'M182 442 H225 L241 439 H285 L296 442 H343 V473 Q260 505 182 473Z'},
+  {name:'date', center:[260,460], travel:[-41,8,0,-12], shape:'M182 442 H225 L241 439 H260 V478 H215 L182 466Z'},
   {name:'nib', center:[261,284], travel:[6,52,90,-27], shape:'M213 209 H310 V304 L270 358 H252 L213 304Z'},
 ] as const
 
-// Emit at the trailing edges so the broad wings never hide their own sparks.
 const emitters={
-  left:[[153,153],[95,281]],right:[[369,153],[427,281]],
   crown:[[113,121],[396,121]],society:[[334,140]],
   date:[[215,455]],nib:[[257,348]],
 }
@@ -36,6 +33,9 @@ export function SealAssembly(){
       <i className="spark-source" style={{left:i<2?'82%':'18%',top:i===0||i===3?'18%':'82%'}}/>
       <svg viewBox="0 0 520 520"><path transform={`rotate(${i*90} 260 260)`} d="M260 24 A236 236 0 0 1 496 260" fill="none" stroke="#ffda8d" strokeWidth="4" strokeLinecap="round"/></svg>
     </div>)}
+    <WrittenYear/>
+    <div className="crest-piece crest-left"><Wing right={false}/></div>
+    <div className="crest-piece crest-right"><Wing right/></div>
     {parts.map(({name,center})=><div className={'crest-piece crest-'+name} key={name}
       style={{transformOrigin:center.map(v=>v/5.2+'%').join(' ')}}>
       {emitters[name].map(([x,y])=><i key={x} className="spark-source" style={{left:x/5.2+'%',top:y/5.2+'%'}}/>)}
@@ -51,9 +51,20 @@ export function assemble(root:HTMLElement){
   const pieces=[...root.querySelectorAll<HTMLElement>('.rim-piece,.crest-piece')]
   pieces.forEach((el,i)=>{
     const rim=i<4
+    if(el.matches('.crest-nib')){
+      motion.add(signYear(root,el),0)
+      return
+    }
+    if(el.matches('.crest-left,.crest-right')){
+      const beat=flap(el,el.matches('.crest-right'),reach)
+      const flight={t:0}
+      beat(0)
+      motion.to(flight,{t:1,duration:2.93,ease:'none',onUpdate:()=>beat(flight.t)},0)
+      return
+    }
     const phase=i*Math.PI/2
-    const [x,y,z,spin]=rim ? [Math.cos(phase)*17,Math.sin(phase)*17,20,45] : parts[i-4].travel
-    const delay=rim ? i*.035 : [ .15,.21,.08,.12,.17,.26 ][i-4]
+    const [x,y,z,spin]=rim ? [Math.cos(phase)*17,Math.sin(phase)*17,20,45] : parts[i-6].travel
+    const delay=rim ? i*.035 : [.15,.21,.17][i-6]
     const end=2.33+delay*2.54
     const state={t:0}
     function place(){
@@ -67,6 +78,7 @@ export function assemble(root:HTMLElement){
     place()
     motion.to(state,{t:1,duration:end,ease:'none',onUpdate:place},0)
   })
+  motion.fromTo('.crest-date',{opacity:0},{opacity:1,duration:.36},2.36)
   motion.fromTo('.seal-ground',{scale:.58,opacity:0},{scale:1,opacity:1,duration:1.15,ease:'sine.inOut'},1.25)
   const draw=crestTrails(root)
   const clock={time:0}

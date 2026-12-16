@@ -52,6 +52,20 @@ for i in range(19):
 air(6.64,1.05,-.48,.28,.105)
 air(6.88,.78,.4,.19,.3)
 chime(7.38,880,.048,-.36,3.6)
+# Three downstrokes and a lighter feather return, mirrored in stereo.
+for beat in range(3):
+    t=beat*2.93/(3*.87)
+    for side in [-1,1]:
+        air(t+.03,.5,side*.75,.37,.085)
+        air(t+.13,.29,side*.65,.15,.24)
+        air(t+.58,.32,side*.56,.14,.15)
+# Four separate nib contacts as the date is written.
+for digit in range(4):
+    t=(.45+digit*.435)/.87
+    pan=(digit-1.5)*.22
+    air(t,.054,pan,.096,.82)
+    air(t,.24,pan,.065,.74)
+    air(t+.18,.21,pan,.059,.65)
 # Short stereo reflections.
 for channel,signal in enumerate(mix):
     for delay,gain in [(.081,.2),(.138,.17),(.243,.13)]:
