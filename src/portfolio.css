@@ -123,3 +123,9 @@
   .portfolio .print-plate {height:90px}
   .portfolio .folder-articles button {padding:16px}
 }
+
+canvas.desk-flight {
+  inset:0;width:100%;height:100%;z-index:12;display:block;pointer-events:none;
+}
+.portfolio[open] .cover-hinge.mesh-active::after {visibility:hidden}
+@media(prefers-reduced-motion:reduce){canvas.desk-flight{display:none}}

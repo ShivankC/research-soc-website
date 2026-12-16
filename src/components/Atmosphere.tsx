@@ -1,4 +1,5 @@
-import { Component, useRef, type ReactNode } from 'react'
+import { installScene } from './deskScene'
+import { Component, useEffect, useRef, type ReactNode } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrthographicCamera } from '@react-three/drei'
 import type { Points } from 'three'
@@ -46,6 +47,10 @@ class CanvasBoundary extends Component<{ children: ReactNode }, { failed: boolea
 }
 
 export default function Atmosphere({ reducedMotion }: { reducedMotion: boolean }) {
+  useEffect(()=>{
+    if(reducedMotion) return
+    return installScene()
+  },[reducedMotion])
   return (
     <div className="atmosphere" aria-hidden="true">
       <CanvasBoundary>

@@ -43,8 +43,12 @@ export class PageTurn extends Component<Props> {
     surface.append(leaf)
     const calendar = this.props.calendar
     const duration = calendar ? 490 : 660
+    const bounds = surface.getBoundingClientRect()
+    const reverse = this.props.position < previous.position
+    const source = new DOMRect(reverse ? bounds.left : bounds.right, bounds.top + Math.min(bounds.height,innerHeight)*.66, 0, 0)
+    window.dispatchEvent(new CustomEvent('desk-flight',{detail:{sheet:surface,source,returning:false,duration}}))
     const stop = curlPaper(leaf, leaf, {
-      duration, vertical: calendar, reverse: this.props.position < previous.position, scroll,
+      duration, vertical: calendar, reverse, scroll,
     })
     const timer = window.setTimeout(() => leaf.remove(), duration + 10)
     this.cancel = () => { clearTimeout(timer); stop(); leaf.remove() }

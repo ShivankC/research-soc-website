@@ -32,6 +32,7 @@ export function liftFrom(source: HTMLElement | null, sheet: HTMLElement | null, 
     // Closing mid-flight must continue from the visible position.
     if (current) keyframes.splice(0,keyframes.length-1,{transform:current,opacity:1})
   }
+  window.dispatchEvent(new CustomEvent('desk-flight',{detail:{sheet,source:a,returning,duration}}))
   const animation=sheet.animate(keyframes,{duration,easing:current && returning?'ease-in':'linear',fill:returning?'forwards':'none'})
   details.get(sheet)?.revert()
   if (!returning) animateDetails(sheet,duration/1000)
