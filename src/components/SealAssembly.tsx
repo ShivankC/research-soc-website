@@ -1,4 +1,5 @@
 import gsap from 'gsap'
+import { crestTrails } from './crestTrails'
 
 // Regions follow the original crest in a 520-unit square. Isolate its gold
 // with a green-channel matte so the type, feather cuts and nib stay intact.
@@ -10,6 +11,13 @@ const parts = [
   {name:'date', center:[260,460], travel:[-17,43,19,12], shape:'M182 442 H225 L241 439 H285 L296 442 H343 V473 Q260 505 182 473Z'},
   {name:'nib', center:[261,284], travel:[6,52,90,-27], shape:'M213 209 H310 V304 L270 358 H252 L213 304Z'},
 ] as const
+
+// Emit at the trailing edges so the broad wings never hide their own sparks.
+const emitters={
+  left:[[153,153],[95,281]],right:[[369,153],[427,281]],
+  crown:[[113,121],[396,121]],society:[[334,140]],
+  date:[[215,455]],nib:[[257,348]],
+}
 
 export function SealAssembly(){
   return <div className="assembly" aria-hidden="true">
@@ -25,10 +33,12 @@ export function SealAssembly(){
     </svg>
     <div className="seal-ground"/>
     {[0,1,2,3].map(i=><div key={i} className="rim-piece">
+      <i className="spark-source" style={{left:i<2?'82%':'18%',top:i===0||i===3?'18%':'82%'}}/>
       <svg viewBox="0 0 520 520"><path transform={`rotate(${i*90} 260 260)`} d="M260 24 A236 236 0 0 1 496 260" fill="none" stroke="#ffda8d" strokeWidth="4" strokeLinecap="round"/></svg>
     </div>)}
     {parts.map(({name,center})=><div className={'crest-piece crest-'+name} key={name}
       style={{transformOrigin:center.map(v=>v/5.2+'%').join(' ')}}>
+      {emitters[name].map(([x,y])=><i key={x} className="spark-source" style={{left:x/5.2+'%',top:y/5.2+'%'}}/>)}
       <img src="/assets/society-seal.jpg" alt="" style={{clipPath:'url(#crest-'+name+')'}}/>
     </div>)}
   </div>
@@ -41,23 +51,25 @@ export function assemble(root:HTMLElement){
   const pieces=[...root.querySelectorAll<HTMLElement>('.rim-piece,.crest-piece')]
   pieces.forEach((el,i)=>{
     const rim=i<4
-    const phase=(i-.5)*Math.PI/2+Math.PI/4
+    const phase=i*Math.PI/2
     const [x,y,z,spin]=rim ? [Math.cos(phase)*17,Math.sin(phase)*17,20,45] : parts[i-4].travel
     const delay=rim ? i*.035 : [ .15,.21,.08,.12,.17,.26 ][i-4]
-    const start=.24+delay*.55
-    const end=1.77+delay*1.8
+    const end=2.33+delay*2.54
     const state={t:0}
-    // Outbound and inbound arcs pass on different sides of the resting point.
-    motion.to(state,{t:1,duration:end-start,ease:'none',onUpdate:()=>{
+    function place(){
       const t=state.t
-      const spread=t<.43 ? 1-(1-t/.43)**3 : (1+Math.cos(Math.PI*(t-.43)/.57))/2
-      const curve=Math.sin(2*Math.PI*t)*spread
-      const dx=(x*spread-y*curve*.38)*reach
-      const dy=y*spread+x*curve*.32
+      const spread=(1-t)**2*(1+1.7*t)
+      const curve=-Math.sin(Math.PI*t)*(1-t)*1.28
+      const dx=(x*spread-y*curve*.53)*reach
+      const dy=y*spread+x*curve*.48
       el.style.transform=`translate3d(${dx}%,${dy}%,${width*z*.003*spread}px) rotateZ(${spin*spread+curve*21}deg) rotateY(${spin*curve}deg) rotateX(${-32*curve}deg) scale(${rim?1-.42*spread:1})`
-    }},start)
+    }
+    place()
+    motion.to(state,{t:1,duration:end,ease:'none',onUpdate:place},0)
   })
-  motion.to('.seal-ground',{scale:.58,opacity:0,duration:.56,ease:'power2.inOut'},.25)
-    .to('.seal-ground',{scale:1,opacity:1,duration:.66,ease:'power2.out'},1.34)
+  motion.fromTo('.seal-ground',{scale:.58,opacity:0},{scale:1,opacity:1,duration:1.15,ease:'sine.inOut'},1.25)
+  const draw=crestTrails(root)
+  const clock={time:0}
+  motion.to(clock,{time:3.8,duration:3.8,ease:'none',onUpdate:()=>draw(clock.time)},0)
   return motion
 }

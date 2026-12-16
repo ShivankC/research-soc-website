@@ -65,3 +65,14 @@
 .crest-piece img {filter:url(#leaf-matte)}
 .crest-piece,.rim-piece {filter:drop-shadow(0 2px 2px #29050688) drop-shadow(0 0 5px #ffbb5530)}
 .seal-halo {position:absolute;inset:0;border-radius:50%;border:1px solid #ffe0a5;box-shadow:0 0 16px #f99c3580,inset 0 0 24px #ffbf5366;opacity:0}
+.crest-trails {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.spark-source {position:absolute;width:1px;height:1px;pointer-events:none}
+.intro-sound {
+  position:absolute;left:calc(var(--inset) + 12px);bottom:calc(var(--inset) + 1.6svh);
+  background:none;border:0;color:#ebce94;padding:10px;cursor:pointer;font:italic 500 18px var(--font-reading)
+}
+.intro-sound:hover,.intro-sound:focus-visible {color:#fff4d0;text-decoration:underline}
+@media(max-width:570px){
+  .preloader .skip-intro {right:calc(var(--inset) + 5px)}
+  .intro-sound,.preloader .skip-intro {bottom:calc(var(--inset) + 6svh);font-size:16px}
+}
