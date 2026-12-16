@@ -27,10 +27,11 @@
 .cover-frame svg:nth-child(2){right:0;transform:scaleX(-1)}
 .cover-frame svg:nth-child(3){bottom:0;transform:scaleY(-1)}
 .cover-frame svg:nth-child(4){bottom:0;right:0;transform:scale(-1)}
-.cover-medallion,.tooling,.inscription {position:absolute;top:var(--axis);left:50%;translate:-50% -50%;overflow:visible}
+.medallion-anchor,.tooling,.inscription {position:absolute;top:var(--axis);left:50%;translate:-50% -50%;overflow:visible}
 .tooling {width:calc(var(--seal)*1.8);fill:none;stroke:currentColor;filter:drop-shadow(0 1px 1px #1b0504)}
 .cover-bough {stroke-width:1.6}
-.cover-medallion {width:var(--seal);aspect-ratio:1;pointer-events:none}
+.medallion-anchor {width:var(--seal);aspect-ratio:1;pointer-events:none;perspective:1000px}
+.cover-medallion {position:absolute;inset:0}
 .intro-seal,.seal-film {position:absolute;aspect-ratio:1;opacity:0;display:block}
 .intro-seal {inset:0;width:100%;box-shadow:0 5px 12px #1305049e}
 .film-bed {position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 42% 36%,#52130f,#260607 73%,#150506);box-shadow:inset 0 0 12px #070102,0 5px 15px #15010494}

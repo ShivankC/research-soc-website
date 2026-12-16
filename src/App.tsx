@@ -1,3 +1,4 @@
+import { GoldLeaf } from './components/GoldLeaf'
 import { followLight, reflectedLight } from './components/deskMotion'
 import { WritingPen } from './components/Writing'
 import { lazy, Suspense, useEffect, useState, useRef } from 'react'
@@ -64,6 +65,7 @@ export function App() {
       {!introDone && <Preloader reducedMotion={reducedMotion} onReveal={setRevealing} onDone={finishIntro} />}
       <div className={`app-frame ${introDone || revealing ? 'entered' : ''} ${focus ? 'focus-mode' : ''}`} inert={!introDone}>
         <div ref={light} className="desk-glow" aria-hidden="true"/>
+        <GoldLeaf />
         <DeskHeader />
         <div data-view={focus || reducedMotion ? undefined : activePanel ?? (tab !== deskTab && tab !== notesTab ? 'reading' : undefined)}
           className={`desk-stage ${activePanel ? 'panel-open' : ''} ${activePanel === 'calendar' ? 'calendar-open' : ''}`}>

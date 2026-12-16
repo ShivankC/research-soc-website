@@ -1,3 +1,4 @@
+import { GoldLeaf } from './GoldLeaf'
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { society } from '../content'
@@ -72,7 +73,11 @@ export function Preloader({reducedMotion,onReveal,onDone}:Props){
       const dock={t:0}
       const open=1.22+signature.duration()+.15
       timeline.from('.folio-cover',{scale:1.58,rotationX:14,rotationZ:-4,transformOrigin:'50% 42%',duration:1.65,ease:'power2.out'},0)
-        .from('.cover-medallion',{scale:1.58,rotationX:14,rotationZ:-4,duration:1.65,ease:'power2.out'},0)
+        .fromTo('.cover-medallion',{scale:1.64,rotationX:24,rotationY:-23,rotationZ:-18,y:32},
+          {scale:1.06,rotationX:-5,rotationY:9,rotationZ:5,y:-8,duration:1.48,ease:'power2.out'},0)
+        .to('.cover-medallion',{scale:1,rotationX:0,rotationY:0,rotationZ:0,y:0,duration:.85,ease:'sine.inOut'},1.48)
+        .to('.cover-medallion',{scale:1.1,rotationY:-12,rotationZ:-6,y:-12,duration:.42,ease:'sine.in'},open-.84)
+        .to('.cover-medallion',{scale:1,rotationY:0,rotationZ:0,y:0,duration:.42,ease:'sine.out'},open-.42)
         .from('.cover-frame',{opacity:0,duration:1.1},0)
         .from('.tooling',{opacity:0,duration:.76,ease:'power2.out'},0)
         .from('.tooling circle[r="203"],.tooling circle[r="188"]',{strokeDashoffset:1,strokeDasharray:1,duration:1.32,ease:'power2.inOut'},0)
@@ -99,7 +104,9 @@ export function Preloader({reducedMotion,onReveal,onDone}:Props){
           const dx=target.left+target.width/2-origin.left-origin.width/2
           const dy=target.top+target.height/2-origin.top-origin.height/2
           const scale=1+(target.width/origin.width-1)*dock.t
-          seal.style.transform=`translate3d(${dx*dock.t}px,${dy*dock.t-42*Math.sin(dock.t*Math.PI)}px,0) scale(${scale})`
+          const arc=Math.sin(dock.t*Math.PI)
+          const lift=Math.min(innerHeight*.12,104)*arc
+          seal.style.transform=`translate3d(${dx*dock.t+arc*innerWidth*.045}px,${dy*dock.t-lift}px,0) rotateY(${arc*28}deg) rotateZ(${-arc*23}deg) scale(${scale})`
         }},open)
     },root)
     player.playbackRate=.79*.87
@@ -116,18 +123,21 @@ export function Preloader({reducedMotion,onReveal,onDone}:Props){
   return <div className="preloader" ref={overlay}>
     <div className="folio-shadow"/>
     <div className="folio-cover">
+      <GoldLeaf/>
       <Corners/>
       <Tooling/>
       <Inscription/>
       <div className="cover-shade"/>
       <div className="cover-glint"/>
     </div>
-    <div className="cover-medallion">
-      <div className="film-bed"><video className="seal-film" muted playsInline preload="auto" aria-hidden="true"
-        onPlaying={e=>e.currentTarget.classList.add('playing')} src="/assets/seal-unfold.mp4"/></div>
-      <div className="intro-seal seal-face">
-        <img src="/assets/society-seal.jpg" alt={society.name}/>
-        <div className="medal-shine"/>
+    <div className="medallion-anchor">
+      <div className="cover-medallion">
+        <div className="film-bed"><video className="seal-film" muted playsInline preload="auto" aria-hidden="true"
+          onPlaying={e=>e.currentTarget.classList.add('playing')} src="/assets/seal-unfold.mp4"/></div>
+        <div className="intro-seal seal-face">
+          <img src="/assets/society-seal.jpg" alt={society.name}/>
+          <div className="medal-shine"/>
+        </div>
       </div>
     </div>
     <button className="skip-intro" onClick={onDone}>Skip intro <span aria-hidden="true">→</span></button>
