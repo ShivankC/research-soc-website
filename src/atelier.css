@@ -26,11 +26,10 @@
 }
 .desk-header .header-seal {margin-left:4px}
 .desk-header .quiet-button:hover,.desk-header button:focus-visible {color:#ffe8ad;background:#fecc810f;outline-color:var(--leaf-gold)}
-.desk-header .quiet-button[aria-pressed=true],.desk-header .play-case {
+.desk-header .quiet-button[aria-pressed=true] {
   background:linear-gradient(115deg,#c38e49,#ffdfa2 45%,#e9bd79 85%,#bd8547);color:#3e1116;
   border:1px solid #ffc977;box-shadow:inset 0 0 0 2px #eac081,inset 0 0 0 3px #83532c98,0 3px 6px #13000880
 }
-.desk-header .play-case svg {color:inherit}
 .desk-footer .footer-links a:hover {color:white}
 .desk-header .focus-toggle {border-color:#dfb67870}
 .folders-heading h2 {color:var(--vellum);text-shadow:0 1px 3px #2c0b13}
@@ -75,7 +74,7 @@
 .notes-page::before {background:linear-gradient(90deg,#37070f,#771c30 23%,#54111e 65%,#35090c);border-inline:1px solid #ac7742}
 .calendar-cover .calendar-cover-title,.panel-calendar .panel-heading,
 .yearbook-cover,.leaf.is-cover .leaf-front,.book-intro,.chapter-index,dialog.reading-room header,
-.desk-stage .notes-page::before,.casebook header {
+.desk-stage .notes-page::before {
   background:var(--case-leather);background-blend-mode:soft-light;color:var(--vellum)
 }
 .panel-calendar .panel-heading {padding:.85rem 1.15rem;border-bottom:3px double var(--leaf-gold)}
@@ -90,9 +89,7 @@
 .book-cover-art {overflow:hidden}
 .book-cover-art .book-seal {border-radius:50%;box-shadow:0 0 0 1px #e4bc76,0 0 0 4px #330b13,0 0 0 5px #d39c5680,0 8px 13px #1102096b}
 .book-portrait-frame {box-shadow:0 2px 0 #e0c89e,2px 6px 9px #42191236}
-.casebook header {margin:-1px -.4rem 1rem;padding:.45rem .7rem .45rem 1rem}
-.casebook header button {color:var(--vellum)}
-.yearbook-dialog::backdrop,.catalogue-dialog::backdrop,.casebook::backdrop {
+.yearbook-dialog::backdrop,.catalogue-dialog::backdrop {
   background:radial-gradient(ellipse,#2a0b169c,#100205e8);backdrop-filter:blur(5px)
 }
 .reading-room .margin-panel {box-shadow:-4px 0 17px #2105083d}
@@ -110,27 +107,27 @@
   .entered .desk-home .home-seal {animation:seal-print .64s .58s var(--settle) backwards}
   .entered .desk-home .botanical-plate {animation:etch 1.35s .5s var(--settle) backwards}
   .entered .desk-home .featured {animation:register .56s .5s var(--settle) backwards}
-  .folder-label,.yearbook-cover,.play-case,.paper-button {position:relative;overflow:hidden}
-  .folder-label::after,.book-cover-art::after,.play-case::after,.paper-button::after {
+  .folder-label,.yearbook-cover,.paper-button {position:relative;overflow:hidden}
+  .folder-label::after,.book-cover-art::after,.paper-button::after {
     content:'';pointer-events:none;position:absolute;inset:0;
     background:linear-gradient(112deg,transparent 16%,#fff2b133 45%,#ffe89d73 49%,transparent 72%);
     mix-blend-mode:plus-lighter;transform:translateX(-115%)
   }
   .folder-cover:hover .folder-label::after,
-  .play-case:hover::after,.paper-button:hover::after {animation:polish .87s var(--settle)}
+  .paper-button:hover::after {animation:polish .87s var(--settle)}
   .yearbook-dialog[open] .book-cover-art::after {animation:polish 1s .16s var(--settle)}
   .desk-header .wordmark:hover .header-seal {animation:seal-nod .7s var(--settle)}
-  .paper-tab,.paper-button,.article-pagination button,.journal-foot button,.case-row,.society-index button {
+  .paper-tab,.paper-button,.article-pagination button,.journal-foot button,.society-index button {
     transition:translate .3s var(--settle),filter .3s,color .25s
   }
   .paper-tab:not(.current-tab):hover {translate:0 -2px}
   .paper-button:hover,.journal-foot button:hover:enabled {translate:0 -2px;filter:brightness(1.11)}
-  .case-row:hover,.article-pagination button:last-child:hover:enabled {translate:4px}
+  .article-pagination button:last-child:hover:enabled {translate:4px}
   .article-pagination button:first-child:hover:enabled {translate:-4px}
   .issue-list:not([hidden]) {animation:unfold-index .58s var(--settle);transform-origin:top}
-  .issue-list button,.chapter-index nav button,.thread section,.case-row {animation:register .46s var(--settle) backwards}
-  :is(.issue-list,.chapter-index nav,.casebook) button:nth-of-type(2){animation-delay:.055s}
-  :is(.issue-list,.chapter-index nav,.casebook) button:nth-of-type(3){animation-delay:.11s}
+  .issue-list button,.chapter-index nav button,.thread section {animation:register .46s var(--settle) backwards}
+  :is(.issue-list,.chapter-index nav) button:nth-of-type(2){animation-delay:.055s}
+  :is(.issue-list,.chapter-index nav) button:nth-of-type(3){animation-delay:.11s}
   :is(.issue-list,.chapter-index nav) button:nth-of-type(n+4){animation-delay:.16s}
   .article-sheet .sketch-ink,.manuscript .sketch-ink {stroke-dasharray:1;animation:draw-figure 1.5s .32s ease-in-out backwards}
   .article-plate img,.frontispiece figure,.manuscript figure {animation:etch 1.05s .25s var(--settle) backwards}
@@ -146,10 +143,7 @@
   .paper-spread .notes-page,.reading-room .margin-panel {animation:margin-in .52s var(--settle) backwards}
   .reading-room .manuscript {transform-origin:left center}
   .reading-room[open] .manuscript {animation:manuscript-in .75s var(--settle) backwards}
-  .chapter-index img,.casebook .verdict img {animation:seal-print .62s .22s var(--settle) backwards}
-  .casebook[open] section {animation:folio-in .52s var(--settle)}
-  .casebook .verdict img {animation-delay:0s}
-  .casebook .verdict b {animation-delay:.24s;animation-fill-mode:backwards}
+  .chapter-index img {animation:seal-print .62s .22s var(--settle) backwards}
 }
 @keyframes register {from{opacity:0;translate:0 10px}}
 @keyframes rule-in {from{opacity:0;translate:0 -5px}}
@@ -232,7 +226,7 @@
 @media(prefers-reduced-motion:reduce){
   .desk-glow {display:none}
   .desk-stage .folder-articles li,.paper-tabs button,.yearbook-dialog .book-shell,.catalogue-dialog *,
-  .casebook *, .right-side .panel-calendar,.yearbook-dialog::backdrop,.catalogue-dialog::backdrop {animation:none!important;transition:none!important}
+  .right-side .panel-calendar,.yearbook-dialog::backdrop,.catalogue-dialog::backdrop {animation:none!important;transition:none!important}
 }
 .right-side .panel-calendar {transform-origin:50% 50%}
 
@@ -262,14 +256,14 @@
 .app-frame .focus-toggle,.app-frame .paper-button:not(:disabled),
 .app-frame .paper-button:hover:not(:disabled),.lifted-actions .paper-button,
 .reading-room .quote-action,.editor-tools button[aria-pressed=true],
-.portfolio header button,.app-frame .play-case {
+.portfolio header button {
   background:var(--case-leather);background-blend-mode:soft-light;
   color:var(--vellum);border:1px solid #c79c5d;
   box-shadow:inset 0 0 0 2px #310a157d,inset 0 0 0 3px #f9d58930,0 2px 5px #22050d44;
   text-shadow:0 1px 2px #210408;
 }
 :is(.catalogue-dialog,.yearbook-dialog,.portfolio) button.book-button:hover,
-.app-frame .focus-toggle:hover,.app-frame .play-case:hover {filter:brightness(1.2)}
+.app-frame .focus-toggle:hover {filter:brightness(1.2)}
 @media(max-width:540px){
   .drawer-open .drawer-dividers {gap:3px;grid-template-columns:1fr 1.12fr 1.25fr .8fr 1.25fr}
   .drawer-dividers .divider-tab {padding-inline:2px;font-size:clamp(10px,3vw,13px)}

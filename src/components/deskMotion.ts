@@ -4,18 +4,18 @@ import lifts from '../desk-lifts.json'
 // Match the physical object on the desk to its open view. Re-measure both
 // ends for the return trip, since a phone may have rotated while reading.
 const moves = new WeakMap<HTMLElement, Animation>()
-export function liftFrom(source: HTMLElement | null, sheet: HTMLElement | null, returning=false, duration=650) {
+export function liftFrom(source: HTMLElement | null, sheet: HTMLElement | null, returning=false, duration=650, release?:DOMRect) {
   if (!source || !sheet || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const prior = moves.get(sheet)
   const current = prior && getComputedStyle(sheet).transform
   prior?.cancel()
-  const a = source.getBoundingClientRect()
+  const a = release && !returning ? release : source.getBoundingClientRect()
   const b = sheet.getBoundingClientRect()
   if (!a.width || !b.width) return
   const dx = Math.max(0, Math.min(innerWidth,a.left+a.width/2))-b.left-b.width/2
   const dy = Math.max(0, Math.min(innerHeight,a.top+a.height/2))-b.top-b.height/2
   const scale = Math.min(.88,Math.max(.14,Math.min(a.width/b.width,a.height/b.height)))
-  const loose = sheet.matches('.lifted-card,.panel-calendar,.casebook')
+  const loose = sheet.matches('.lifted-card,.panel-calendar')
   const track = loose ? lifts.loose : lifts.bound
   const side = dx < 0 ? -1 : 1
   const height = Math.min(42,b.height*.085,innerHeight*.05)
@@ -25,15 +25,19 @@ export function liftFrom(source: HTMLElement | null, sheet: HTMLElement | null, 
     const ty = dy*(1-y)-height*z
     const transform = `perspective(1500px) translate3d(${tx}px,${ty}px,0) rotateX(${pitch}deg) rotateY(${side*bank}deg) rotateZ(${side*roll}deg) scale(${size})`
     // Calendar dimming belongs to the editor, even during the lift.
-    return sheet.matches('.panel-calendar') ? {transform} : {transform, opacity:Math.min(1,i/6)}
+    return sheet.matches('.panel-calendar') ? {transform} : {transform, opacity:release && !returning ? 1 : Math.min(1,i/6)}
   })
   if (returning) {
     keyframes.reverse()
     // Closing mid-flight must continue from the visible position.
-    if (current) keyframes.splice(0,keyframes.length-1,{transform:current,opacity:1})
+    if (release) {
+      const x=release.left+release.width/2-b.left-b.width/2
+      const y=release.top+release.height/2-b.top-b.height/2
+      keyframes.splice(0,keyframes.length-1,{transform:`translate3d(${x}px,${y}px,0)`,opacity:1})
+    } else if (current) keyframes.splice(0,keyframes.length-1,{transform:current,opacity:1})
   }
   window.dispatchEvent(new CustomEvent('desk-flight',{detail:{sheet,source:a,returning,duration}}))
-  const animation=sheet.animate(keyframes,{duration,easing:current && returning?'ease-in':'linear',fill:returning?'forwards':'none'})
+  const animation=sheet.animate(keyframes,{duration,easing:(release || current) && returning?'ease-in':'linear',fill:returning?'forwards':'none'})
   details.get(sheet)?.revert()
   if (!returning) animateDetails(sheet,duration/1000)
   moves.set(sheet,animation)
@@ -86,8 +90,6 @@ function animateDetails(sheet:HTMLElement, seconds:number) {
     reveal('.almanac tbody tr',{y:-8},.62,.035)
   } else if (sheet.matches('.lifted-card')) {
     reveal('.lifted-head,h3,.lifted-actions',{y:9},.46,.08)
-  } else if (sheet.matches('.casebook')) {
-    reveal('.case-row svg,li svg',{scale:.55,rotation:-18},.54)
   }
   if (timeline.duration()) details.set(sheet,timeline)
 }

@@ -53,6 +53,7 @@ export function useDrawerPull(direction:1|-1, commit:()=>void) {
 // Keep the rear edge fixed while the front travels on its rails. The camera
 // moves in from the actual drawer on the desk, independently of the pull.
 export function slideDrawer(dialog:HTMLDialogElement,source:HTMLElement,close=false,done?:()=>void){
+  document.dispatchEvent(new CustomEvent('drawer-slide',{detail:{close}}))
   const shell=dialog.querySelector<HTMLElement>('.catalogue-shell')!
   const tray=dialog.querySelector<HTMLElement>('.drawer-open')!
   const lip=dialog.querySelector<HTMLElement>('.drawer-lip')!

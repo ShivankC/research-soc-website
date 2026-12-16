@@ -1,8 +1,7 @@
+import { useCardDrag } from './cardDrag'
 import { slideDrawer, useDrawerPull } from './drawer'
 import { liftFrom } from './deskMotion'
-import { EvidenceStamp } from './Casebook'
-import { discover } from '../trail'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import { ArrowUpRight, Undo2, X } from 'lucide-react'
 import { useDesk } from '../store'
 import { repository, repositoryIsDemo, type Resource } from '../data/repository'
@@ -39,6 +38,7 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
   const dialog = useRef<HTMLDialogElement>(null)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const release = useRef<DOMRect | undefined>(undefined)
   const liftedRef = useRef<HTMLHeadingElement>(null)
   const closing = useRef(false)
   const [tab, setTab] = useState(0)
@@ -58,10 +58,11 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
     tabRefs.current[0]?.focus({ preventScroll: true })
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!lifted) return
     if (!returning) liftedRef.current?.focus({ preventScroll: true })
-    liftFrom(cardRefs.current[lifted.id],dialog.current?.querySelector<HTMLElement>('.lifted-card') ?? null,returning,returning?310:530)
+    liftFrom(cardRefs.current[lifted.id],dialog.current?.querySelector<HTMLElement>('.lifted-card') ?? null,returning,returning?310:530,release.current)
+    release.current=undefined
   }, [lifted, returning])
 
   const finish = useCallback(() => {
@@ -90,6 +91,12 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
       cardRefs.current[id]?.focus({ preventScroll: true })
     }, reduceMotion() ? 0 : 310)
   }, [lifted, returning])
+
+  const dragCard=useCardDrag((item,from)=>{
+    release.current=from
+    setReturning(false)
+    setLifted(item)
+  },from=>{release.current=from;putBack()})
 
   function choose(index: number, focus = false) {
     const next = (index + repository.length) % repository.length
@@ -127,7 +134,7 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
         <div className="catalogue-bar">
           <h2 id="catalogue-title">Repository</h2>
           {repositoryIsDemo && <span className="catalogue-demo">Demo resources</span>}
-          <p id="catalogue-help" className="sr-only">Choose a divider to browse a category. Choose a card to lift it out and read it; links open in a new tab. Escape puts a lifted card back, then closes the drawer.</p>
+          <p id="catalogue-help" className="sr-only">Choose a divider to browse a category. Pull a card up or choose it to read. Drag it down to file it again. External links open in a new tab. Escape puts a lifted card back, then closes the drawer.</p>
           <button type="button" className="book-button catalogue-close" aria-label="Close repository" onClick={requestClose}><X size={18} /></button>
         </div>
 
@@ -143,12 +150,13 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
           </div>
           <div className="drawer-well" id="drawer-well" role="tabpanel" aria-labelledby={'divider-' + category.id} data-direction={direction}>
             <p className="drawer-blurb">{category.blurb}</p>
+            <div className="filing-cue" aria-hidden="true">↓ &nbsp; Return to {category.name}</div>
             <ul className="index-cards" key={category.id} style={{ '--n': category.resources.length } as CSSProperties}>
               {category.resources.map((resource, index) => (
                 <li key={resource.id} style={{ '--i': index } as CSSProperties} className={lifted?.id === resource.id ? 'is-empty' : undefined}>
-                  <button type="button" className="index-card" ref={(node) => { cardRefs.current[resource.id] = node }}
+                  <button type="button" className="index-card" title="Drag out or click to read" ref={(node) => { cardRefs.current[resource.id] = node }}
                     aria-expanded={lifted?.id === resource.id} aria-controls={lifted?.id === resource.id ? 'lifted-card' : undefined}
-                    onClick={() => { setReturning(false); setLifted(resource); discover(resource.id) }}>
+                    {...dragCard(resource)}>
                     <span className="index-card-type">{resource.type}</span>
                     <span className="index-card-title">{resource.title}</span>
                     {resource.demo && <span className="index-card-demo">Demo</span>}
@@ -166,14 +174,14 @@ function CatalogueDialog({ trigger }: { trigger: RefObject<HTMLButtonElement | n
 
         {lifted && (
           <div className={'lifted-backdrop' + (returning ? ' is-returning' : '')} onClick={putBack}>
-            <article id="lifted-card" className="lifted-card" aria-labelledby="lifted-title" onClick={(event) => event.stopPropagation()}>
-              <div className="lifted-head">
+            <article id="lifted-card" className="lifted-card" aria-labelledby="lifted-title" {...dragCard()}>
+              <div className="lifted-head" title="Drag down to put back">
                 <span>{lifted.type}</span>
                 <span>{category.name}</span>
               </div>
               <h3 id="lifted-title" ref={liftedRef} tabIndex={-1}>{lifted.title}</h3>
               <p>{lifted.description}</p>
-              <EvidenceStamp id={lifted.id}/>{lifted.demo && <p className="lifted-demo">Demo resource</p>}
+              {lifted.demo && <p className="lifted-demo">Demo resource</p>}
               <div className="lifted-actions">
                 {lifted.url
                   ? <a className="paper-button" href={lifted.url} target="_blank" rel="noopener noreferrer">Open resource <ArrowUpRight size={15} /><span className="sr-only"> (opens in a new tab)</span></a>

@@ -1,7 +1,5 @@
 import { liftFrom } from './deskMotion'
 import { Corners } from './FrontCover'
-import { EvidenceStamp } from './Casebook'
-import { discover } from '../trail'
 import { Corner } from './Corner'
 import { curlPaper } from './paperCurl'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
@@ -123,7 +121,6 @@ function FaceContent({ face }: { face: Face }) {
       <div className="book-portrait-frame"><Portrait member={member} /></div>
       <h3 className="book-name">{member.name}</h3>
       <p className="book-role">{member.role}</p>
-      <EvidenceStamp id={member.name}/>
       <span className="book-rule" aria-hidden="true" />
       <p className="book-group">{member.group}</p>
       {notes.length > 0 && <p className="book-notes">“{notes.map((note) => note.title).join(' · ')}”</p>}
@@ -149,14 +146,6 @@ export function YearbookBook({ trigger }: { trigger: RefObject<HTMLButtonElement
   const leaves = leavesFor(spread)
   const maxTurn = spread ? leaves.length : leaves.length - 1
   const current = Math.min(turned, maxTurn)
-  useEffect(()=>{
-    if (!current) return
-    const first = spread ? 2*current-3 : current-2
-    for (const person of [roster[first], spread && roster[first+1]]) {
-      if (person) discover(person.name)
-    }
-  },[current,spread])
-
   useLayoutEffect(() => {
     if (!move || reduced || move.fast) return
     const leaf = dialog.current?.querySelector<HTMLElement>('.leaf.is-flipping:not(.is-cover)')

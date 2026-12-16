@@ -391,3 +391,25 @@
   .drawer-open:not([data-drag]):not([style*="--travel"]) {transition:clip-path .24s ease-out}
   .drawer-open:not([data-drag]):not([style*="--travel"]) :is(.drawer-lip,.drawer-dividers,.drawer-well) {transition:translate .24s ease-out}
 }
+
+/* The gaps beside the cards remain available for scrolling on touchscreens. */
+.index-card,.lifted-card {touch-action:none;user-select:none;cursor:grab}
+.lifted-actions {cursor:auto;touch-action:auto}
+.catalogue-dialog .card-in-hand {
+  position:fixed;z-index:30;margin:0;pointer-events:none;transition:none;
+  box-shadow:0 20px 42px #17020ba6,0 2px 3px #18060a66;transform-origin:center;
+}
+.catalogue-dialog:has(.card-in-hand) {cursor:grabbing}
+.index-card[data-held] {opacity:.19}
+.lifted-card[data-held] {opacity:0}
+.catalogue-dialog[data-replacing] .lifted-backdrop {background:transparent}
+.catalogue-dialog[data-replacing] .index-cards li.is-empty .index-card {
+  opacity:.8;outline:2px dashed #ffce81;outline-offset:3px;transform:none
+}
+.filing-cue {display:none}
+.catalogue-dialog[data-replacing] .drawer-blurb {visibility:hidden}
+.catalogue-dialog[data-replacing] .filing-cue {
+  display:block;position:absolute;top:14px;left:0;width:100%;text-align:center;
+  color:var(--vellum);font:italic 18px var(--font-reading)
+}
+.catalogue-dialog .lifted-card {transform-origin:center}

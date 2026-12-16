@@ -1,3 +1,4 @@
+import { drawerSound } from './drawerSound'
 import { SpeakerHighIcon } from '@phosphor-icons/react/dist/csr/SpeakerHigh'
 import { SpeakerSlashIcon } from '@phosphor-icons/react/dist/csr/SpeakerSlash'
 import { useEffect, useRef, useState } from 'react'
@@ -33,8 +34,21 @@ export function DeskSound() {
   const [enabled, setEnabled] = useState(false)
   useEffect(() => {
     let lastStroke = 0
+    let slide:AudioBufferSourceNode | undefined
+    function onSlide(event:Event){
+      if(explicitlyMuted.current || !window.AudioContext)return
+      if(!audio.current){
+        audio.current=new AudioContext()
+        setEnabled(true)
+      }
+      void audio.current.resume()
+      slide?.stop()
+      slide=drawerSound(audio.current,(event as CustomEvent).detail.close)
+    }
+    document.addEventListener('drawer-slide',onSlide)
     function sound(event: Event) {
       if (!(event.target instanceof Element)) return
+      if(event.target.closest('.catalogue-cover,.catalogue-close,.drawer-lip'))return
       const notebook = event.target.matches('#notes-field,.journal-title')
       if (event.type === 'input' && notebook && !audio.current && !explicitlyMuted.current && window.AudioContext) {
         audio.current = new AudioContext()
@@ -54,6 +68,7 @@ export function DeskSound() {
     document.addEventListener('click', sound, true)
     document.addEventListener('input', sound)
     return () => {
+      document.removeEventListener('drawer-slide',onSlide)
       document.removeEventListener('click', sound, true)
       document.removeEventListener('input', sound)
       void audio.current?.close()

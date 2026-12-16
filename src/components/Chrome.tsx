@@ -1,4 +1,3 @@
-import { Casebook } from './Casebook'
 import { CornersInIcon } from '@phosphor-icons/react/dist/csr/CornersIn'
 import { CornersOutIcon } from '@phosphor-icons/react/dist/csr/CornersOut'
 import { EnvelopeSimpleIcon } from '@phosphor-icons/react/dist/csr/EnvelopeSimple'
@@ -27,7 +26,6 @@ export function DeskHeader() {
         <span className="header-affiliation">Global Indian International School</span>
         <span className="header-title">GIIS Research Society</span>
       </button>
-      <Casebook />
       <DeskTools>
         <DeskSound />
         <Tool hint="Contact the society">

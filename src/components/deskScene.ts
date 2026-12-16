@@ -117,7 +117,7 @@ export function installScene(){
     canvas.style.position=fixed?'fixed':'absolute'
     host.append(canvas)
     cover.visible=!!mount
-    thread.visible=!mount && !sheet.matches('.casebook')
+    thread.visible=!mount
     sun.position.x=-1
     if(mount){
       leather.map=binding(sheet,grain,seal)
