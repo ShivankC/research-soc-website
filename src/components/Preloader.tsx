@@ -1,3 +1,4 @@
+import { SealAssembly, assemble } from './SealAssembly'
 import { GoldLeaf } from './GoldLeaf'
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
@@ -59,37 +60,35 @@ export function Preloader({reducedMotion,onReveal,onDone}:Props){
   useLayoutEffect(()=>{
     if(reducedMotion){onDone();return}
     const root=overlay.current!
-    const player=root.querySelector('video')!
     const seal=root.querySelector<HTMLElement>('.intro-seal')!
     const skip=(event:KeyboardEvent)=>{if(event.key==='Escape')onDone()}
     window.addEventListener('keydown',skip)
-    const limit=window.setTimeout(onDone,7800)
-    let active=true
-    const still=()=>{if(active)root.classList.add('still-cover')}
-    const loadingLimit=window.setTimeout(()=>{if(!player.currentTime)still()},480)
+    const limit=window.setTimeout(onDone,9600)
     const ctx=gsap.context(()=>{
       const timeline=gsap.timeline({onComplete:onDone}).timeScale(.87)
       const signature=lettering(root)
       const dock={t:0}
-      const open=1.22+signature.duration()+.15
+      const write=2.38
+      const open=write+signature.duration()+.15
       timeline.from('.folio-cover',{scale:1.58,rotationX:14,rotationZ:-4,transformOrigin:'50% 42%',duration:1.65,ease:'power2.out'},0)
-        .fromTo('.cover-medallion',{scale:1.64,rotationX:24,rotationY:-23,rotationZ:-18,y:32},
-          {scale:1.06,rotationX:-5,rotationY:9,rotationZ:5,y:-8,duration:1.48,ease:'power2.out'},0)
-        .to('.cover-medallion',{scale:1,rotationX:0,rotationY:0,rotationZ:0,y:0,duration:.85,ease:'sine.inOut'},1.48)
+        .fromTo('.cover-medallion',{scale:1.2,rotationX:10,rotationZ:-6},
+          {scale:1,rotationX:0,rotationZ:0,duration:.84,ease:'sine.out'},0)
+        .add(assemble(root),0)
         .to('.cover-medallion',{scale:1.1,rotationY:-12,rotationZ:-6,y:-12,duration:.42,ease:'sine.in'},open-.84)
         .to('.cover-medallion',{scale:1,rotationY:0,rotationZ:0,y:0,duration:.42,ease:'sine.out'},open-.42)
-        .from('.cover-frame',{opacity:0,duration:1.1},0)
-        .from('.tooling',{opacity:0,duration:.76,ease:'power2.out'},0)
-        .from('.tooling circle[r="203"],.tooling circle[r="188"]',{strokeDashoffset:1,strokeDasharray:1,duration:1.32,ease:'power2.inOut'},0)
+        .from('.cover-frame',{opacity:0,duration:1.1},1.24)
+        .from('.tooling',{opacity:0,duration:.76,ease:'power2.out'},1.5)
+        .from('.tooling circle[r="203"],.tooling circle[r="188"]',{strokeDashoffset:1,strokeDasharray:1,duration:1.32,ease:'power2.inOut'},1.3)
         .from('.cover-ticks',{rotation:-32,duration:2.4,transformOrigin:'50% 50%',ease:'power3.out'},.1)
-        .from('.cover-bough',{opacity:0,duration:.85},.64)
-        .from('.seal-film',{scale:1.16,duration:1.45,ease:'power2.out'},0)
-        .to('.medal-shine',{xPercent:220,duration:1.15,ease:'sine.inOut'},1.63)
-        .to(seal,{opacity:1,duration:.29},1.55)
-        .to('.film-bed',{opacity:0,duration:.24},1.62)
-        .add(signature,1.22)
-        .fromTo('.cover-glint',{xPercent:-110},{xPercent:110,duration:1.92,ease:'sine.inOut'},1.24)
-        .to('.cover-shade',{opacity:.55,duration:2},1)
+        .from('.cover-bough',{opacity:0,duration:.85},1.76)
+        .to(seal,{opacity:1,duration:.16},2.24)
+        .fromTo('.seal-halo',{opacity:0,scale:.78},{opacity:.7,scale:.98,duration:.18,ease:'power2.in'},2.08)
+        .to('.seal-halo',{opacity:0,scale:1.46,duration:.52,ease:'power2.out'},2.26)
+        .set('.assembly',{visibility:'hidden'},2.41)
+        .to('.medal-shine',{xPercent:220,duration:1.04,ease:'sine.inOut'},2.23)
+        .add(signature,write)
+        .fromTo('.cover-glint',{xPercent:-110},{xPercent:110,duration:1.92,ease:'sine.inOut'},2.1)
+        .to('.cover-shade',{opacity:.55,duration:2},1.45)
         .to('.skip-intro',{opacity:0,duration:.22},open-.2)
         .call(()=>onReveal(true),[],open)
         .set('.folio-cover',{transformOrigin:'0% 50%'},open)
@@ -109,12 +108,8 @@ export function Preloader({reducedMotion,onReveal,onDone}:Props){
           seal.style.transform=`translate3d(${dx*dock.t+arc*innerWidth*.045}px,${dy*dock.t-lift}px,0) rotateY(${arc*28}deg) rotateZ(${-arc*23}deg) scale(${scale})`
         }},open)
     },root)
-    player.playbackRate=.79*.87
-    player.play().catch(still)
     return ()=>{
-      active=false
       window.clearTimeout(limit)
-      window.clearTimeout(loadingLimit)
       window.removeEventListener('keydown',skip)
       ctx.revert()
     }
@@ -132,8 +127,8 @@ export function Preloader({reducedMotion,onReveal,onDone}:Props){
     </div>
     <div className="medallion-anchor">
       <div className="cover-medallion">
-        <div className="film-bed"><video className="seal-film" muted playsInline preload="auto" aria-hidden="true"
-          onPlaying={e=>e.currentTarget.classList.add('playing')} src="/assets/seal-unfold.mp4"/></div>
+        <div className="seal-halo" aria-hidden="true"/>
+        <SealAssembly/>
         <div className="intro-seal seal-face">
           <img src="/assets/society-seal.jpg" alt={society.name}/>
           <div className="medal-shine"/>
