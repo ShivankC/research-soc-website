@@ -1,3 +1,4 @@
+import { departments } from './content'
 import { GoldLeaf } from './components/GoldLeaf'
 import { followLight, reflectedLight } from './components/deskMotion'
 import { WritingPen } from './components/Writing'
@@ -38,6 +39,7 @@ export function App() {
   const [revealing, setRevealing] = useState(false)
   const tab = useDesk(state => state.activeTab)
   const activePanel = useDesk((state) => state.activePanel)
+  const browsing = departments.some(file=>file.id===activePanel)
   const focus = useDesk((state) => state.focusMode)
   const introDone = useDesk((state) => state.introDone)
   const finishIntro = useDesk((state) => state.finishIntro)
@@ -67,10 +69,10 @@ export function App() {
         <div ref={light} className="desk-glow" aria-hidden="true"/>
         <GoldLeaf />
         <DeskHeader />
-        <div data-view={focus || reducedMotion ? undefined : activePanel ?? (tab !== deskTab && tab !== notesTab ? 'reading' : undefined)}
+        <div data-view={focus || reducedMotion || browsing ? undefined : activePanel ?? (tab !== deskTab && tab !== notesTab ? 'reading' : undefined)}
           className={`desk-stage ${activePanel ? 'panel-open' : ''} ${activePanel === 'calendar' ? 'calendar-open' : ''}`}>
           <Suspense fallback={null}><Atmosphere reducedMotion={reducedMotion} /></Suspense>
-          <Folders onRead={readArticle}>
+          <Folders>
             <div className="pen-rest">
               <FountainPen animate={revealing && !reducedMotion} onWrite={openEditor} />
               <DeskHint className="hint-pen" text="jot a note" arrow="up-right" />

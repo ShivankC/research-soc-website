@@ -77,11 +77,7 @@ function animateDetails(sheet:HTMLElement, seconds:number) {
     timeline.from(parts,{duration:.43,ease:'power3.out',stagger,opacity:0,
       ...from,clearProps:'transform,opacity,transformOrigin'},at*seconds)
   }
-  if (sheet.matches('.portfolio')) {
-    reveal('header svg,header h2',{x:14},.54)
-    reveal('.print-plate',{y:10,duration:.65},.77,.11)
-    reveal('.read-file',{x:-8},.94,.1)
-  } else if (sheet.matches('.book-shell')) {
+  if (sheet.matches('.book-shell')) {
     reveal('.book-seal',{scale:1.24,rotation:-10},.23)
     reveal('.book-cover-title,.book-cover-edition',{y:12},.35)
     reveal('.book-controls',{y:16},.78)

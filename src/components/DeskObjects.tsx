@@ -1,11 +1,10 @@
 import { liftFrom } from './deskMotion'
 import { Calendar as DateGrid, AnimatedList, dayKey } from './ui/Almanac'
 import { lazy, Suspense } from 'react'
-import { Engraving } from './Engraving'
 import { PageTurn } from './PageTurn'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ArrowUpRight, Atom, BookOpen, ChevronLeft, ChevronRight, Cpu, Sprout, X } from 'lucide-react'
-import { articles, departments, events, eventTypes, type PanelId } from '../content'
+import { departments, events, eventTypes, type PanelId } from '../content'
 import { notesTab, useDesk } from '../store'
 import { YearbookBook } from './YearbookBook'
 
@@ -70,39 +69,14 @@ function Panel({ id, title, children, trigger }: { id: PanelId; title: string; c
   )
 }
 
-function Folder({ item, onRead }: { item: typeof departments[number]; onRead: (id: string) => void }) {
-  const active = useDesk((state) => state.activePanel === item.id)
-  const toggle = useDesk((state) => state.togglePanel)
-  const trigger = useRef<HTMLButtonElement>(null)
+function Folder({ item }: { item: typeof departments[number] }) {
+  const active = useDesk(state => state.activePanel === item.id)
+  const toggle = useDesk(state => state.togglePanel)
   const Icon = folderIcons[item.icon]
-  const dialog = useRef<HTMLDialogElement>(null)
   const number = String(departments.indexOf(item)+1).padStart(2,'0')
-  const papers = articles.filter(article => article.department === item.id)
-
-  useLayoutEffect(() => {
-    const file = dialog.current
-    if (!active || !file) return
-    file.showModal()
-    liftFrom(trigger.current,file,false,790)
-    return () => file.close()
-  }, [active])
-
-  function putAway() {
-    const file = dialog.current
-    if (!file || file.dataset.closing) return
-    const done = () => {
-      if (file.isConnected && useDesk.getState().activePanel === item.id) toggle(item.id)
-    }
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done()
-    file.dataset.closing = 'true'
-    const motion = liftFrom(trigger.current,file,true,480)
-    if (motion) motion.finished.then(done,done)
-    else done()
-  }
-
   return (
     <div className={`folder-object folder-${item.id}`}>
-      <button type="button" ref={trigger} className="folder-cover" aria-expanded={active} aria-haspopup="dialog"
+      <button type="button" className="folder-cover" aria-expanded={active} aria-controls={active ? "file-browser" : undefined}
         onClick={() => toggle(item.id)}>
         <span className="file-tab" aria-hidden="true">{number}</span>
         <span className="folder-lining" aria-hidden="true"><i /><i /></span>
@@ -113,44 +87,16 @@ function Folder({ item, onRead }: { item: typeof departments[number]; onRead: (i
           </span>
         </span>
       </button>
-      {active && <dialog ref={dialog} className="portfolio" aria-label={item.name}
-        onCancel={e=>{e.preventDefault();putAway()}}
-        onClick={e=>{
-          const box=e.currentTarget.getBoundingClientRect()
-          if (e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom) {
-            if (e.target===e.currentTarget) putAway()
-          }
-        }}>
-        <header><Icon aria-hidden="true"/><h2>{item.name}</h2>
-          <button type="button" aria-label="Close folder" onClick={putAway}><X/></button>
-        </header>
-        <ul className="folder-articles">
-          {papers.map((article,i) => (
-            <li key={article.id}>
-              <button type="button" onClick={() => onRead(article.id)}>
-                <span className="file-code">GIIS Research Society <b>{number} / {String(i+1).padStart(2,'0')}</b></span>
-                <span className="print-plate">{article.id==='quiet-life'
-                  ? <img src="/assets/fern-plate.webp" alt=""/> : <Engraving id={article.id}/>}</span>
-                <strong>{article.title}</strong>
-                <em>{article.author}{article.core && ' · Core member'}</em>
-                <span className="read-file">Read article <ArrowUpRight size={16}/></span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="cover-hinge" aria-hidden="true" />
-        <div className="file-pocket" aria-hidden="true"><span>Department file &nbsp; {number}</span></div>
-      </dialog>}
     </div>
   )
 }
 
-export function Folders({ onRead, children }: { onRead: (id: string) => void; children?: ReactNode }) {
+export function Folders({ children }: { children?: ReactNode }) {
   return (
     <aside className="folders-side desk-side" aria-labelledby="folders-heading">
       <div className="folders-heading"><h2 id="folders-heading">Departments</h2></div>
       <div className="folder-stack">
-        {departments.map((item) => <Folder key={item.id} item={item} onRead={onRead} />)}
+        {departments.map((item) => <Folder key={item.id} item={item} />)}
       </div>
       {/* The fountain pen rests on the desk just below the department folders. */}
       {children}

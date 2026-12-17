@@ -12,9 +12,9 @@ import { ScrollIcon } from '@phosphor-icons/react/dist/csr/Scroll'
 import * as Toolbar from '@radix-ui/react-toolbar'
 import { PageTurn } from './PageTurn'
 import { DeskTitle } from './DeskTitle'
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { ChevronLeft, ChevronRight, ChevronUp, Plus, Trash2, Download, ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, MessageSquare, NotebookPen, X } from 'lucide-react'
-import { aboutId, articles, sectionName, type Article } from '../content'
+import { useEffect, useLayoutEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { FolderOpen, ChevronLeft, ChevronRight, ChevronUp, Plus, Trash2, Download, ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, MessageSquare, NotebookPen, X } from 'lucide-react'
+import { aboutId, articles, departments, sectionName, type Article } from '../content'
 import { deskTab, notesTab, useDesk } from '../store'
 
 const WritingEditor = lazy(() => import('./JournalEditor'))
@@ -156,6 +156,8 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
   const department = { name: sectionName(article) }
   const society = article.department === 'society'
   const openTab = useDesk((state) => state.openTab)
+  const folder = article.department
+  const papers = articles.filter(a=>a.department===folder)
   const isLast = record.page === article.pages.length - 1
   const [room, setRoom] = useState<'read'|'comment'|null>(null)
   const [discussion, update] = useState(()=>readDiscussion(article.id))
@@ -200,7 +202,22 @@ function ArticlePage({ article, record, onChange }: { article: Article; record: 
         event.stopPropagation()
         closeNotes()
       }}>
-      <div className="paper-masthead"><span>{department?.name}</span><span>{society ? 'The society' : 'Field note № 0' + (articles.indexOf(article)+1)}</span></div>
+      {folder === 'society' ? <div className="paper-masthead"><span>{department.name}</span><span>The society</span></div> :
+        <nav className="paper-directory" aria-label={department.name + ' papers'}>
+          <button type="button" className="index-heading" onClick={()=>{
+            useDesk.setState({activePanel:folder,previewId:article.id,focusMode:false})
+          }}><FolderOpen size={16}/>{department.name}</button>
+          <div>{papers.map((paper,i)=>
+            <button key={paper.id} type="button" aria-current={paper.id===article.id?'page':undefined}
+              onClick={()=>{
+                if(paper.id===article.id)return
+                openTab(paper.id,true)
+                requestAnimationFrame(()=>document.getElementById('article-title')?.focus({preventScroll:true}))
+              }}>
+              <span>{String(i+1).padStart(2,'0')}</span>{paper.title}
+            </button>
+          )}</div>
+        </nav>}
       <section className="reader-bar">
         <HStack hAlign="between" vAlign="center" gap={1} wrap="wrap">
           {society && <Button size="sm" variant="ghost" label="Front page" icon={<ArrowLeft size={15}/>} onClick={()=>openTab(deskTab)}/>}
@@ -307,18 +324,22 @@ export function Notepad({ onRead, onNotes }: { onRead: (id: string) => void; onN
   const reading = useDesk((state) => state.readingTab)
   const focus = useDesk((state) => state.focusMode)
   const tabs = useDesk((state) => state.openTabs)
+  const panel = useDesk(state=>state.activePanel)
+  const file = departments.find(d=>d.id===panel)
   const current = focus ? reading : active
   const article = articles.find((item) => item.id === current)
   const page = records[current]?.page ?? 0
 
   return (
     <main className="notepad" id="notepad">
+      {file && <FileBrowser key={file.id} file={file} read={onRead}/>}
+      <div hidden={!!file} style={file ? undefined : {display:'contents'}}>
       <PaperTabs onNotes={onNotes} />
       <div className="notepad-stack">
         <div aria-hidden="true" className="paper-under paper-under-one" />
         <div aria-hidden="true" className="paper-under paper-under-two" />
         <div className={`paper-sheet ${focus ? 'paper-spread' : ''}`}>
-          <PageTurn page={current + '/' + page} position={tabs.indexOf(current) + page / (article?.pages.length ?? 1)}>
+          <PageTurn panel={panel} department={article?.department} page={current + '/' + page} position={tabs.indexOf(current) + page / (article?.pages.length ?? 1)}>
             <div key={current}>
               <span className="staples" aria-hidden="true"><i /><i /></span>
               {article && <ArticlePage article={article} record={records[article.id] ?? emptyRecord} onChange={(record) => setRecords((existing) => ({ ...existing, [article.id]: record }))} />}
@@ -328,6 +349,7 @@ export function Notepad({ onRead, onNotes }: { onRead: (id: string) => void; onN
           </PageTurn>
           {focus && <Notes focus />}
         </div>
+      </div>
       </div>
     </main>
   )
@@ -343,4 +365,70 @@ function FieldSketch({ article }: { article: Article }) {
     return <img className="field-fern" src="/assets/fern-plate.webp" alt="Fern frond" />
   }
   return <Engraving id={article.id}/>
+}
+
+function FileBrowser({file,read}:{file:typeof departments[number];read:(id:string)=>void}) {
+  const papers=articles.filter(a=>a.department===file.id)
+  const last=useDesk(s=>s.previewId)
+  const selected=papers.find(a=>a.id===last) ?? papers[0]
+  const root=useRef<HTMLElement>(null)
+  const choose=(paper:Article)=>useDesk.setState({previewId:paper.id})
+
+  function close(){
+    useDesk.getState().dismissPanel()
+    document.querySelector<HTMLButtonElement>(`.folder-${file.id} .folder-cover`)?.focus()
+  }
+  useLayoutEffect(()=>{
+    const element=root.current!
+    element.focus({preventScroll:true})
+    if(element.getBoundingClientRect().top<0 || element.getBoundingClientRect().top>innerHeight*.22)
+      element.scrollIntoView({block:'start',behavior:'instant'})
+    const source=document.querySelector(`.folder-stack .folder-${file.id} .folder-cover`)
+    if(source && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const start=source.getBoundingClientRect()
+      const end=element.getBoundingClientRect()
+      // A folder offscreen on a small device enters from the top edge.
+      const nearby=start.bottom>0 && start.top<innerHeight
+      const x=nearby ? start.left+start.width/2-end.left-end.width/2 : 0
+      const y=nearby ? start.top+start.height/2-end.top-end.height/2 : -55
+      element.animate([
+        {transform:`translate(${x}px,${y}px) rotate(-4deg) scale(${nearby?start.width/end.width:.94},${nearby?start.height/end.height:.9})`,opacity:.25},
+        {transform:'translate(0,0) rotate(0) scale(1)',opacity:1}
+      ],{duration:410,easing:'cubic-bezier(.16,.8,.25,1)'})
+    }
+    function escape(e:KeyboardEvent){
+      if(e.key==='Escape' && !document.querySelector('dialog[open]'))close()
+    }
+    document.addEventListener('keydown',escape)
+    return ()=>{
+      document.removeEventListener('keydown',escape)
+      element.getAnimations().forEach(animation=>animation.cancel())
+    }
+  },[file])
+
+  return <section ref={root} id="file-browser" tabIndex={-1} aria-label={file.name+' files'}
+    className={`folio folder-${file.id}`}>
+    <header><h2>{file.name}</h2>
+      <button aria-label="Close folder" onClick={close}><X size={19}/></button>
+    </header>
+    <div className="folio-spread">
+      <nav aria-label="Papers">
+        <small>Contents</small>
+        {papers.map((paper,i)=><button key={paper.id} aria-pressed={paper===selected}
+          onPointerMove={e=>{if(e.pointerType==='mouse' && selected!==paper)choose(paper)}}
+          onFocus={()=>choose(paper)} onClick={()=>choose(paper)}>
+          <small>№ {String(i+1).padStart(2,'0')}</small>
+          {paper.title}<em>{paper.author}</em>
+        </button>)}
+      </nav>
+      <article key={selected.id} className="specimen" aria-live="polite">
+        <small>Field note &nbsp; / &nbsp; {selected.pages.length} pages</small>
+        <figure><FieldSketch article={selected}/></figure>
+        <h3>{selected.title}</h3>
+        <em>By {selected.author}</em>
+        <p>{selected.pages[0]}</p>
+        <button onClick={()=>read(selected.id)}>Read article <ArrowRight size={17}/></button>
+      </article>
+    </div>
+  </section>
 }

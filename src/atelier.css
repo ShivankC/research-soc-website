@@ -160,11 +160,20 @@
 @keyframes folio-in {from{opacity:0;transform:perspective(1200px) rotateX(12deg) rotateZ(-3deg) translateY(50px) scale(.89)}}
 .binding-seal {display:none}
 @media (min-width:921px){
-  .desk-stage .right-side {width:min(13.2cqw,192px);left:4.3%;--tuck-edge:2.5cqw}
-  .desk-stage .right-side .tuck-slot {--sliver:100%}
-  .desk-stage .right-side .desk-hint {left:34%}
-  .desk-stage .right-side .tuck-calendar {--tuck-tilt:4deg}
-  .desk-stage .right-side .tuck-yearbook {--tuck-tilt:-4deg}
+  /* Anchor the resting covers to the viewport even beyond the desk's 1440px cap. */
+  .desk-stage .right-side {
+    --inset:clamp(2cqw, 16cqw - 150px, 4.3cqw);
+    width:min(13.2cqw,192px);left:var(--inset);
+    --tuck-edge:calc(var(--inset) + max(0px, 50vw - 50cqw));
+  }
+  .desk-stage .right-side .tuck-calendar {--sliver:50%;--tuck-tilt:6deg}
+  .desk-stage .right-side .tuck-yearbook {--sliver:54%;--tuck-tilt:-6deg}
+  .desk-stage[data-view=reading] .right-side {--tuck-edge:calc(var(--inset) + 45.87vw - 50cqw)}
+  /* Keep the hover path continuous while the cover moves away from the pointer. */
+  .right-side .is-out .tuck-item::before {
+    content:"";position:absolute;right:100%;top:0;bottom:0;width:calc(var(--tuck-edge) + 36px);
+  }
+  .right-side .desk-hint {margin-left:clamp(-28px, 10cqw - 120px, 0px)}
   .right-side .yearbook-cover {aspect-ratio:.8;gap:6px;padding:20px 8px 15px 16px}
   .yearbook-cover .binding-seal {display:block;border-radius:50%;width:40%;border:1px solid #e3bf6a;box-shadow:0 0 0 3px #e1b35935}
   .yearbook-cover > svg,.yearbook-cover-type {display:none}

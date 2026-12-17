@@ -5,6 +5,8 @@ interface Props {
   page: string
   position: number
   calendar?: boolean
+  department?: string
+  panel?: string | null
   children: ReactNode
 }
 
@@ -25,6 +27,10 @@ export class PageTurn extends Component<Props> {
     }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
     const surface = this.surface.current!
+    if (this.props.department && this.props.department !== 'society' &&
+        (previous.panel === this.props.department || previous.department === this.props.department) && previous.page.split('/')[0] !== this.props.page.split('/')[0]) {
+      return {slide:true} as const
+    }
     const leaf = surface.cloneNode(true) as HTMLElement
     // A tab switch can interrupt an entry turn. Never clone its curl bands.
     leaf.querySelectorAll('.turning-leaf').forEach(node=>node.remove())
@@ -36,8 +42,16 @@ export class PageTurn extends Component<Props> {
     return { leaf, scroll: surface.querySelector('.article-scroll')?.scrollTop ?? 0 }
   }
 
-  componentDidUpdate(previous: Props, _: unknown, snapshot: { leaf: HTMLElement; scroll: number } | null) {
+  componentDidUpdate(previous: Props, _: unknown, snapshot: { leaf: HTMLElement; scroll: number } | {slide:true} | null) {
     if (!snapshot) return
+    if ('slide' in snapshot) {
+      const sheet=this.surface.current?.querySelector('.article-scroll')
+      const shift=this.props.position < previous.position ? -24 : 24
+      const animation=sheet?.animate([{transform:`translateX(${shift}px)`,opacity:.45},{transform:'none',opacity:1}],
+        {duration:175,easing:'ease-out'})
+      this.cancel=()=>animation?.cancel()
+      return
+    }
     const { leaf, scroll } = snapshot
     const surface = this.surface.current!
     surface.append(leaf)
