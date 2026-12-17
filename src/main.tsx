@@ -21,6 +21,8 @@ import './catalogue.css'
 import { App } from './App'
 import './atelier.css'
 import './portfolio.css'
+import './mobile.css'
+import './components/paper-intake.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

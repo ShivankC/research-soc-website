@@ -1,3 +1,4 @@
+import { PaperIntake } from './PaperIntake'
 import { Engraving } from './Engraving'
 import { Button } from '@astryxdesign/core/Button'
 import { IconButton } from '@astryxdesign/core/IconButton'
@@ -29,7 +30,7 @@ function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: 
     <div className="desk-home">
       {/* A faint embossed impression of the society seal, like a blind stamp in the paper. */}
       <span className="home-seal" aria-hidden="true"><i/></span>
-      <div className="paper-masthead"><span>The Research Desk</span><span>January 2027 · Demo issue</span></div>
+      <div className="paper-masthead"><span>The Research Desk</span><PaperIntake/></div>
       <div className="paper-title">
         <DeskTitle />
       </div>
@@ -61,7 +62,7 @@ function DeskHome({ onRead, onNotes }: { onRead: (id: string) => void; onNotes: 
       </>}
       <div className="paper-bottom">
         <button type="button" className="text-button" onClick={onNotes}><NotebookPen size={16} strokeWidth={1.5} /> Open my notes</button>
-        <span className="established">Est. 2025</span>
+        <span className="desk-issue">January 2027 · Demo issue</span>
       </div>
     </div>
   )

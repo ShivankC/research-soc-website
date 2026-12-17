@@ -1,0 +1,142 @@
+/* A single shelf above the paper, with the pen resting beside the tabs. */
+@media (max-width:920px) {
+  .app-frame {--desk-width:min(680px, 100% - clamp(24px,7vw,40px))}
+  .app-frame :is(.desk-header,.desk-footer,.desk-stage) {width:var(--desk-width)}
+  .app-frame .desk-header {min-height:60px;padding-block:4px;gap:4px}
+  .desk-header .wordmark {min-width:0;padding:0}
+  .desk-header .header-seal {width:32px;margin-inline:1px 9px}
+  .desk-header .header-title {font-size:clamp(17px,4.7vw,24px);line-height:1.03}
+  .desk-header .header-actions {gap:2px}
+  .desk-header .header-actions .quiet-button {min-width:40px;height:42px;padding:0 6px}
+  .app-frame .desk-stage {
+    grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;
+    gap:12px clamp(9px,3vw,20px);padding:20px 0 18px;min-height:0
+  }
+  .desk-stage .folders-side,.desk-stage .pen-rest,.desk-stage .right-side {display:contents}
+  .desk-stage .folders-side .folder-stack {
+    grid-row:1;grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px clamp(10px,3vw,20px)
+  }
+  .folder-stack .folder-cover {min-height:46px;width:100%}
+  .folder-stack .folder-cover .folder-flap {padding:4px 7px;min-height:46px;height:100%}
+  .folder-stack .folder-cover .folder-label {padding:0 4px;gap:6px;min-height:36px}
+  .folder-stack .folder-cover .folder-label span {font-size:clamp(14px,4.05vw,19px);line-height:1.02}
+  .folder-stack .folder-cover .folder-label svg {width:16px}
+  .folder-stack .file-tab {font-size:9px}
+  .desk-stage :is(.calendar-object,.yearbook-object,.catalogue-rest) {grid-row:2;align-self:end;min-width:0}
+  .desk-stage .calendar-object {grid-column:1}
+  .desk-stage .yearbook-object {grid-column:2}
+  .desk-stage .catalogue-rest {grid-column:3}
+  .desk-stage :is(.calendar-cover,.yearbook-cover,.catalogue-cover) {width:100%;height:60px;min-height:0;box-sizing:border-box}
+  .desk-stage .calendar-cover .range-plate {height:32px}
+  .desk-stage .calendar-cover-title {min-height:0;padding:7px 2px 4px}
+  .desk-stage .calendar-prefix {display:none}
+  .desk-stage .yearbook-cover {padding:6px 4px;gap:3px}
+  .desk-stage .catalogue-cover {padding-top:10px}
+  .desk-stage .catalogue-tray {top:-6px}
+  .desk-stage .catalogue-front {min-height:50px;height:50px;padding:5px 3px;gap:4px}
+  .desk-stage .catalogue-label {padding:2px 4px}
+  .desk-stage .catalogue-label b {font-size:clamp(10px,2.9vw,14px);letter-spacing:.045em}
+  .desk-stage .notepad {grid-column:1/-1;grid-row:3;width:100%;min-width:0}
+  .desk-stage .desk-pen {grid-row:3;grid-column:3;align-self:start;width:100%;height:38px;margin:0;top:-3px}
+  .desk-stage .desk-pen img {transform:rotate(-6deg)}
+  .desk-stage:has(.folio,.paper-tab:nth-child(3),.notes-page,.article-page) .desk-pen {display:none}
+  .notepad .paper-tabs {margin-inline:8px}
+  .desk-home .home-seal {top:59px;right:7%;width:18%}
+  .app-frame:not(.focus-mode) .desk-home {min-height:0;padding:20px 5% 8px}
+  .desk-home .paper-masthead {padding-bottom:7px;font-size:clamp(7px,2vw,10px)}
+  .app-frame:not(.focus-mode) .desk-home .paper-title {margin-top:14px}
+  .app-frame:not(.focus-mode) .desk-home .paper-title h1 {font-size:clamp(30px,9.2vw,49px);line-height:.94}
+  .desk-home .desk-flourish {width:54%;margin-top:4px}
+  .desk-home .desk-blurb {margin-top:8px;font-size:16px;line-height:1.3;display:block;overflow:visible}
+  .desk-home .society-index {margin-top:2px}
+  .desk-home .society-index button {font-size:clamp(16px,4.5vw,19px);min-height:42px;padding-block:6px}
+  .app-frame:not(.focus-mode) .desk-home .featured {width:54%;margin-top:8px;padding-block:12px}
+  .desk-home .featured h2 {font-size:clamp(22px,6vw,29px);line-height:1}
+  .desk-home .featured-author {margin:5px 0 8px;font-size:14px}
+  .desk-home .featured .paper-button {padding:7px 9px;gap:6px;min-height:38px;font-size:12px;white-space:nowrap}
+  .app-frame:not(.focus-mode) .desk-home .botanical-plate {width:41%;right:3%;bottom:72px}
+  .desk-home .paper-bottom {padding:0;min-height:40px}
+  .desk-home .paper-bottom .text-button {font-size:13px;min-height:40px}
+  .app-frame .desk-footer {min-height:50px;padding:5px 0 max(5px,env(safe-area-inset-bottom));justify-content:center}
+  .desk-footer .footer-identity {display:none}
+  .desk-footer .footer-links {margin:0}
+  .desk-footer .footer-links a {font-size:clamp(14px,4.1vw,17px);display:flex;align-items:center;gap:5px;min-height:40px}
+  .desk-footer .footer-links small {font-size:9px;margin-right:4px}
+}
+@media(max-width:370px){
+  .desk-header .header-actions .quiet-button {min-width:36px;width:36px}
+  .desk-header .header-seal {width:29px}
+  .folder-stack .folder-cover .folder-label {gap:4px;padding:0 2px}
+  .desk-home .featured .paper-button {font-size:11px}
+}
+
+@media (max-width:920px) {
+  .desk-stage .article-page {height:clamp(470px,100dvh - 64px,840px);padding-top:18px}
+  .article-page .paper-directory .index-heading {min-height:34px}
+  .article-page .paper-directory>div {gap:0 14px}
+  .article-page .paper-directory>div button {min-height:34px;padding-block:5px}
+  .article-page .reader-bar button {padding-inline:5px}
+  .notes-page .journal-head {gap:2px;padding-right:10%}
+  .notes-page .journal-head>span {min-width:0;letter-spacing:.06em}
+  .notes-page .journal-head button {flex-shrink:0;padding-inline:6px}
+  .desk-stage .folio {padding:6px 10px 16px}
+  .folio header {padding:2px 3px 6px 6px}
+  .folio header h2 {font-size:clamp(21px,6.2vw,29px)}
+  .folio .specimen {padding:15px 16px}
+  .folio .specimen figure {margin-block:10px;height:clamp(74px,15dvh,145px)}
+  .folio .specimen p {margin:8px 0 12px}
+  .folio .specimen button {min-height:44px}
+  .desk-stage.calendar-open:has(.notes-page) .right-side {display:contents}
+  .desk-stage.calendar-open:has(.notes-page) .calendar-object {display:contents}
+  .desk-stage.calendar-open:has(.notes-page) .calendar-cover {grid-area:2/1}
+  .desk-stage.calendar-open:has(.notes-page) .yearbook-object {grid-area:2/2;justify-self:stretch}
+  .desk-stage.calendar-open:has(.notes-page) .panel-calendar {grid-area:3/1/4/-1;position:relative;inset:auto;width:100%}
+  .desk-stage.calendar-open:has(.notes-page) .notepad {grid-row:4}
+}
+@media(max-width:600px) {
+  .drawer-open .drawer-dividers {grid-template-columns:1fr 1fr 1.5fr .85fr 1.2fr}
+  .drawer-open .drawer-dividers .divider-tab {font-size:clamp(11px,3.15vw,14px);min-height:43px}
+  .drawer-open .index-card-demo {grid-area:1/2;justify-self:end}
+  .drawer-open .index-card-type {grid-area:1/1}
+  .drawer-open .index-card-title {grid-column:1/-1}
+  .drawer-open .drawer-lip .catalogue-label b {font-size:13px}
+  .app-frame .desk-stage {row-gap:9px;padding-block:17px 15px}
+  .desk-home .paper-masthead {padding-bottom:5px}
+  .app-frame:not(.focus-mode) .desk-home .paper-title {margin-top:11px}
+  .desk-home .home-seal {top:50px}
+  .app-frame:not(.focus-mode) .desk-home .featured {margin-top:3px;padding-block:8px}
+  .app-frame .desk-footer {min-height:44px;padding-block:1px max(1px,env(safe-area-inset-bottom))}
+  .desk-stage .notepad .paper-tabs {scrollbar-width:none}
+  .desk-stage .paper-tabs .tab-close {min-width:31px;min-height:32px}
+}
+@media(max-width:600px) and (max-height:820px) {
+  .app-frame .desk-header {min-height:52px}
+  .desk-stage .folder-stack .folder-cover,.desk-stage .folder-stack .folder-cover .folder-flap {min-height:44px}
+  .desk-stage .folder-stack .folder-cover .folder-flap {padding-block:3px}
+  .desk-home .desk-blurb {font-size:15px;line-height:1.24}
+  .desk-home .desk-flourish {margin-top:0;width:46%}
+  .desk-home .featured h2 {font-size:21px}
+  .app-frame:not(.focus-mode) .desk-home .paper-title h1 {font-size:clamp(30px,8.3vw,36px)}
+  .desk-home .home-seal {width:16%}
+  .desk-home .featured-author {font-size:13px}
+}
+@media(max-width:355px) {
+  .desk-stage .folio nav button {padding:8px 7px;font-size:16px}
+  .desk-stage .folio .specimen h3 {font-size:24px}
+  .drawer-open .drawer-dividers .divider-tab {letter-spacing:-.025em;padding-inline:0}
+}
+@media(max-width:600px) {
+  .drawer-open .index-card {background-position:0 -12px,0 0,0 0}
+  .desk-stage .article-page {height:max(460px,100dvh - 58px)}
+  .desk-stage .article-page .article-scroll {overscroll-behavior-y:auto}
+  .desk-stage .article-page .article-pagination button {min-height:36px}
+  .desk-stage .folio nav {overflow-x:auto;scrollbar-width:thin}
+  .desk-stage .folio nav button {min-width:44%}
+  .desk-stage .calendar-cover .range-plate {overflow:hidden;height:30px}
+}
+@media(max-width:600px) and (min-height:860px){
+  .app-frame .desk-stage {row-gap:clamp(10px,4svh - 24px,19px);padding-block:22px}
+  .app-frame:not(.focus-mode) .desk-home .featured {margin-top:10px;padding-block:14px}
+  .desk-home .desk-blurb {font-size:17px;line-height:1.36}
+  .app-frame:not(.focus-mode) .desk-home .botanical-plate {bottom:78px}
+}

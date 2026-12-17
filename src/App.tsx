@@ -55,7 +55,8 @@ export function App() {
     requestAnimationFrame(() => {
       document.getElementById('article-title')?.focus({ preventScroll: true })
       const pad = document.getElementById('notepad')
-      if (pad && (pad.getBoundingClientRect().top > innerHeight * .28 || pad.getBoundingClientRect().top < 0)) {
+      const threshold = matchMedia('(max-width:920px)').matches ? 20 : innerHeight * .28
+      if (pad && (pad.getBoundingClientRect().top > threshold || pad.getBoundingClientRect().top < 0)) {
         pad.scrollIntoView({block:'start',behavior:reducedMotion ? 'instant' : 'smooth'})
       }
     })
