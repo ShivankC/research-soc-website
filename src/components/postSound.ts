@@ -1,4 +1,4 @@
-type Cue = 'paper' | 'fold' | 'wax' | 'stamp' | 'lift' | 'break'
+type Cue = 'paper' | 'fold' | 'wax' | 'stamp' | 'lift' | 'break' | 'flight'
 
 export function postSound(cue:Cue) {
   document.dispatchEvent(new CustomEvent('paper-post',{detail:cue}))
@@ -6,7 +6,7 @@ export function postSound(cue:Cue) {
 
 // Fibre friction, short liquid impacts, and the brass and wood modes of the stamp.
 export function playPost(context:AudioContext, cue:Cue) {
-  const duration = {paper:.63,fold:.46,wax:.2,stamp:.58,lift:.35,break:.31}[cue]
+  const duration = {paper:.63,fold:.46,wax:.2,stamp:.58,lift:.35,break:.31,flight:2.35}[cue]
   const rate=context.sampleRate
   const buffer=context.createBuffer(1,Math.ceil(rate*duration),rate)
   const samples=buffer.getChannelData(0)
@@ -28,6 +28,15 @@ export function playPost(context:AudioContext, cue:Cue) {
           v+=(white*.22+Math.sin(tau*183*hit)*.16)*Math.exp(-55*hit)
         }
         break
+      case 'flight': {
+        const gust=Math.exp(-((t-.27)**2)/.035)+1.6*Math.exp(-((t-1.45)**2)/.18)
+        v=(low*.44+friction*.09)*gust
+        for(const [at,hz] of [[.8,1319],[1.19,1976],[1.47,2637],[1.68,3951]]){
+          const a=t-at
+          if(a>0)v+=.034*Math.sin(tau*hz*a)*Math.exp(-6*a)*Math.min(1,a*100)
+        }
+        break
+      }
       case 'wax':
         v=.19*Math.sin(tau*(230*t+1600*t*t))*Math.exp(-36*t)+low*.4*Math.exp(-24*t)
         break

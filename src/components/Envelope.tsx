@@ -1,6 +1,7 @@
+import { postFlight } from './postFlight'
 import { feather } from './CrestFlight'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowDown, Stamp } from 'lucide-react'
+import { ArrowLeft, ArrowDown, Stamp, Send } from 'lucide-react'
 import { gsap } from 'gsap'
 import { postSound } from './postSound'
 import './envelope.css'
@@ -11,7 +12,7 @@ const captions:Record<Step,string>={
   inserting:'Folding the flap…',
   ready:'Press the seal to imprint the society crest.',
   pressing:'Setting the wax…',
-  sealed:'Sealed on this device. Nothing has been sent.',
+  sealed:'Ready for a practice flight.',
   opening:'Lifting the flap…'
 }
 
@@ -19,6 +20,7 @@ export function Envelope({title,author,file,edit}:{title:string;author:string;fi
   const [step,setStep]=useState<Step>('open')
   const scene=useRef<HTMLDivElement>(null)
   const motion=useRef<gsap.core.Timeline|null>(null)
+  const stopFlight=useRef<(() => void) | undefined>(undefined)
   const drag=useRef<{id:number;top:number;travel:number;progress:number} | undefined>(undefined)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   const busy=step==='inserting'||step==='pressing'||step==='opening'
@@ -28,7 +30,7 @@ export function Envelope({title,author,file,edit}:{title:string;author:string;fi
     if(!reduced)motion.current=gsap.timeline()
       .fromTo(root.querySelector('.post-packet'),{y:24,opacity:0},{y:0,opacity:1,duration:.42,ease:'power3.out'})
       .fromTo(root.querySelector('.post-paper'),{yPercent:-15,rotation:6,opacity:0},{yPercent:0,rotation:-3,opacity:1,ease:'power3.out',duration:.65},.05)
-    return ()=>{motion.current?.kill()}
+    return ()=>{motion.current?.kill();stopFlight.current?.()}
   },[reduced])
 
   function sequence(next:Step,done:Step){
@@ -99,6 +101,10 @@ export function Envelope({title,author,file,edit}:{title:string;author:string;fi
       .to(find('.post-paper'),{yPercent:0,rotation:-3,clearProps:'boxShadow',duration:.58})
     if(reduced)tl.progress(1)
   }
+  function sendOff(){
+    if(!scene.current || step!=='sealed' || stopFlight.current)return
+    stopFlight.current=postFlight(scene.current,reduced)
+  }
   function cancelDrag(){
     if(!drag.current)return
     drag.current=undefined
@@ -144,13 +150,15 @@ export function Envelope({title,author,file,edit}:{title:string;author:string;fi
     <div role="status">{captions[step]}</div>
     <details><summary>{file}</summary><strong>{title}</strong><br/>{author}</details>
     <footer>
-      <button type="button" disabled={busy} onClick={edit}><ArrowLeft size={16}/> Edit</button>
+      {step==='sealed' ?
+        <button type="button" onClick={reopen}>Break seal</button> :
+        <button type="button" disabled={busy} onClick={edit}><ArrowLeft size={16}/> Edit</button>}
       {step==='ready'||step==='pressing' ?
         <button type="button" disabled={busy} onClick={press}><Stamp size={17}/> Press wax seal</button> :
-        step==='sealed'||step==='opening' ?
-        <button type="button" disabled={busy} onClick={reopen}>Break seal</button> :
+        step==='sealed' ?
+        <button type="button" onClick={sendOff}><Send size={16}/> Send off</button> :
         <button type="button" disabled={busy} onClick={()=>insert()}><ArrowDown size={16}/> Insert paper</button>}
     </footer>
-    <small>Local preview only · No files are sent</small>
+    <small>{step==='sealed'?'Animation only · Clears this preview without sending files':'Local preview only · No files are sent'}</small>
   </div>
 }
