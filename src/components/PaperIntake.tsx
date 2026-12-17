@@ -1,6 +1,8 @@
+import { Envelope } from './Envelope'
+import { postSound } from './postSound'
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, ArrowRight, FileText, Paperclip, Upload, X } from 'lucide-react'
+import { ArrowRight, FileText, Paperclip, Upload, X } from 'lucide-react'
 
 export function PaperIntake() {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -44,19 +46,10 @@ export function PaperIntake() {
           <button type="button" aria-label="Close submission" onClick={()=>dialog.current?.close()}><X size={19}/></button>
         </header>
         <section>
-          <h2 id="intake-title">{review ? 'Submission preview' : 'Submit a paper'}</h2>
-          <p>Preview only. Files and details stay on this device and are cleared when you close this window.</p>
-          {review && file ? <>
-            <dl>
-              <dt>Paper title</dt><dd>{title}</dd>
-              <dt>Authors</dt><dd>{author}</dd>
-              <dt>Attachment</dt><dd>{file.name}</dd>
-            </dl>
-            <footer>
-              <button type="button" onClick={()=>setReview(false)}><ArrowLeft size={16}/> Edit</button>
-              <button type="button" disabled>Send for review</button>
-            </footer>
-          </> : <>
+          {review && file ? <Envelope title={title} author={author} file={file.name}
+            edit={()=>{setReview(false);dialog.current?.scrollTo(0,0)}}/> : <>
+            <h2 id="intake-title">Submit a paper</h2>
+            <p>Preview only. Your paper stays on this device. Closing the window clears your entries.</p>
             <label>Paper title<input value={title} maxLength={250} onChange={event=>setTitle(event.target.value)} placeholder="Title of your research paper"/></label>
             <label>Authors<input value={author} maxLength={400} onChange={event=>setAuthor(event.target.value)} placeholder="Names as they appear on the paper"/></label>
             <input ref={picker} type="file" hidden accept=".pdf,application/pdf" onChange={event=>{
@@ -76,7 +69,11 @@ export function PaperIntake() {
               {file && <button type="button" aria-label="Remove file" onClick={()=>{setFile(undefined);setError('')}}><X size={18}/></button>}
             </div>
             {error && <p role="alert">{error}</p>}
-            <footer><button type="button" disabled={!file || !!error || !title.trim() || !author.trim()} onClick={()=>setReview(true)}>Preview submission <ArrowRight size={16}/></button></footer>
+            <footer><button type="button" disabled={!file || !!error || !title.trim() || !author.trim()} onClick={()=>{
+              postSound('paper')
+              setReview(true)
+              dialog.current?.scrollTo(0,0)
+            }}>Prepare envelope <ArrowRight size={16}/></button></footer>
           </>}
         </section>
       </dialog>, document.body)}

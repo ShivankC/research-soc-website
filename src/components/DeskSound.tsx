@@ -1,3 +1,4 @@
+import { playPost } from './postSound'
 import { drawerSound } from './drawerSound'
 import { SpeakerHighIcon } from '@phosphor-icons/react/dist/csr/SpeakerHigh'
 import { SpeakerSlashIcon } from '@phosphor-icons/react/dist/csr/SpeakerSlash'
@@ -35,16 +36,26 @@ export function DeskSound() {
   useEffect(() => {
     let lastStroke = 0
     let slide:AudioBufferSourceNode | undefined
-    function onSlide(event:Event){
+    function getAudio(){
       if(explicitlyMuted.current || !window.AudioContext)return
       if(!audio.current){
         audio.current=new AudioContext()
         setEnabled(true)
       }
       void audio.current.resume()
-      slide?.stop()
-      slide=drawerSound(audio.current,(event as CustomEvent).detail.close)
+      return audio.current
     }
+    function onPost(event:Event){
+      const ctx=getAudio()
+      if(ctx)playPost(ctx,(event as CustomEvent).detail)
+    }
+    function onSlide(event:Event){
+      const ctx=getAudio()
+      if(!ctx)return
+      slide?.stop()
+      slide=drawerSound(ctx,(event as CustomEvent).detail.close)
+    }
+    document.addEventListener('paper-post',onPost)
     document.addEventListener('drawer-slide',onSlide)
     function sound(event: Event) {
       if (!(event.target instanceof Element)) return
@@ -68,6 +79,7 @@ export function DeskSound() {
     document.addEventListener('click', sound, true)
     document.addEventListener('input', sound)
     return () => {
+      document.removeEventListener('paper-post',onPost)
       document.removeEventListener('drawer-slide',onSlide)
       document.removeEventListener('click', sound, true)
       document.removeEventListener('input', sound)
